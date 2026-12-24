@@ -32,6 +32,12 @@ public sealed class KingdomsDemo : MonoBehaviour
         GUILayout.Label($"阶段：{_game.Phase}    模拟时间：{_game.NowMs / 1000f:0.0}s    波次：{_game.Wave}/50");
         GUILayout.Label($"玩家 生命 {player.Hp}    金币 {player.Gold}    石像 {player.Statues.Count}    士兵 {player.Soldiers.Count}");
         GUILayout.Label($"电脑 生命 {computer.Hp}    金币 {computer.Gold}    石像 {computer.Statues.Count}    士兵 {computer.Soldiers.Count}");
+            if (_game.Outcome is { } outcome) GUILayout.Label($"结果：{outcome.Kind}    获胜方：{outcome.Winner?.ToString() ?? "平局"}");
+            if (_game.CombatEvents.Count > 0)
+            {
+                var last = _game.CombatEvents[^1];
+                GUILayout.Label($"最近事件：{(last.Breach ? "突破" : "击杀")} {last.UnitId} @ {last.AtMs / 1000f:0.0}s");
+            }
         GUILayout.Space(10);
         GUILayout.Label("规则验证场景，未接入正式美术和完整 UI。");
         GUILayout.BeginHorizontal();
