@@ -48,6 +48,49 @@ AssertEx.True(!game.Move(Side.Player, 2, new Cell(1, 2), out _), "move locked af
 AssertEx.True(!game.Sell(Side.Player, 2, 0, out _), "stale quote rejected after spawn");
 AssertEx.True(game.Sell(Side.Player, 2, 1, out _), "sell after spawn with half refund");
 AssertEx.Equal(640, game.GetSide(Side.Player).Gold, "half refund");
+
+var hit = Combat.ResolveHit(100, AttackType.Normal, ArmorType.Medium, 25, rules, 1, 1);
+AssertEx.Equal(104, hit.Damage, "normal damage against medium armor");
+AssertEx.Equal(80, Combat.ResolveHit(100, AttackType.Normal, ArmorType.Light, 0, rules).Damage, "normal/light counter");
+AssertEx.Equal(130, Combat.ResolveHit(100, AttackType.Pierce, ArmorType.Light, 0, rules).Damage, "pierce/light counter");
+AssertEx.Equal(130, Combat.ResolveHit(100, AttackType.Magic, ArmorType.Heavy, 0, rules).Damage, "magic/heavy counter");
+
+var battle = new GameController(rules, new Random(9));
+AssertEx.True(battle.ConfirmDeck(deck, Difficulty.Normal, out var battleError), battleError);
+ #pragma warning disable CS0618
+ battle.SetDeckForTest(Side.Computer, new[] { "O1", "O2", "O3", "O4", "O5", "O6", "O7" });
+ #pragma warning restore CS0618
+AssertEx.True(battle.Build(Side.Player, "H1", new Cell(1, 1), out _), "build player attacker");
+AssertEx.True(battle.Build(Side.Computer, "O1", new Cell(1, 1), out _), "build computer attacker");
+battle.Advance(RuleConfig.PreparationMs);
+AssertEx.Equal(1, battle.Wave, "battle first wave");
+battle.SetSoldierPositionForTest(Side.Player, 1, new Vec2(15.9, 3));
+battle.Advance(1_000);
+AssertEx.Equal(99, battle.GetSide(Side.Computer).Hp, "low-cost breach damage");
+AssertEx.Equal(644, battle.GetSide(Side.Player).Gold, "breach reward is doubled kill reward");
+AssertEx.Equal(0, battle.GetSide(Side.Player).Soldiers.Count, "breaching soldier leaves battle");
+
+var simultaneous = new GameController(rules, new Random(11));
+AssertEx.True(simultaneous.ConfirmDeck(deck, Difficulty.Normal, out var simultaneousError), simultaneousError);
+ simultaneous.SetDeckForTest(Side.Computer, deck);
+AssertEx.True(simultaneous.Build(Side.Player, "H1", new Cell(1, 1), out _), "build simultaneous player");
+AssertEx.True(simultaneous.Build(Side.Computer, "H1", new Cell(1, 1), out _), "build simultaneous computer");
+simultaneous.SetSideHpForTest(Side.Player, 1);
+simultaneous.SetSideHpForTest(Side.Computer, 1);
+simultaneous.Advance(RuleConfig.PreparationMs);
+simultaneous.SetSoldierPositionForTest(Side.Player, 1, new Vec2(15.9, 3));
+simultaneous.SetSoldierPositionForTest(Side.Computer, 2, new Vec2(8.1, 3));
+simultaneous.Advance(1_000);
+AssertEx.True(simultaneous.Outcome.HasValue, "simultaneous outcome exists");
+AssertEx.Equal(OutcomeKind.Draw, simultaneous.Outcome!.Value.Kind, "simultaneous zero hp is draw");
+AssertEx.Equal(1, simultaneous.FinalReportCount, "final report published once");
+
+var empty = new GameController(rules, new Random(13));
+AssertEx.True(empty.ConfirmDeck(deck, Difficulty.Normal, out var emptyError), emptyError);
+empty.Advance(RuleConfig.PreparationMs + RuleConfig.RoundMs * RuleConfig.MaxRounds);
+AssertEx.Equal(50, empty.Wave, "empty match ends on wave 50");
+AssertEx.Equal(9_525, empty.GetSide(Side.Player).Gold, "round rewards respect the gold cap");
+AssertEx.Equal(OutcomeKind.Deadline, empty.Outcome!.Value.Kind, "empty match deadline result");
 Console.WriteLine("Core tests passed");
 }
 }
