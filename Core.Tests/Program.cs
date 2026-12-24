@@ -117,6 +117,20 @@ AssertEx.True(spawned.First(x => x.Definition.Id == "H1").FormationIds.Contains(
 AssertEx.True(spawned.Where(x => x.Definition.Id == "H4").Any(x => x.FormationIds.Contains("Cover")), "cover effect");
 AssertEx.True(spawned.Where(x => x.Definition.Id == "H4").Any(x => x.FormationIds.Contains("Volley")), "volley effect");
 AssertEx.Equal(21, spawned.First(x => x.Definition.Id == "H1").Shield, "iron wall shield uses birth hp");
+
+var strategy = new GameController(rules, new Random(23));
+AssertEx.True(strategy.ConfirmDeck(deck, Difficulty.Normal, out var strategyError), strategyError);
+AssertEx.True(strategy.Build(Side.Player, "H1", new Cell(1, 1), out _), "build strategy soldier");
+strategy.Advance(RuleConfig.PreparationMs);
+AssertEx.True(strategy.UseStrategy(Side.Player, StrategyKind.Charge, out var chargeError), chargeError);
+AssertEx.Equal(45_900L, strategy.GetStrategyCooldownRemaining(Side.Player), "strategy shared cooldown");
+AssertEx.True(!strategy.UseStrategy(Side.Player, StrategyKind.Hold, out _), "strategy cannot be reused during cooldown");
+var strategySoldier = strategy.GetSide(Side.Player).Soldiers.Values.Single();
+var beforeCharge = strategySoldier.Position;
+strategy.Advance(1_000);
+AssertEx.True(strategySoldier.Position.X > beforeCharge.X + 1, "charge doubles movement");
+strategy.Advance(45_000);
+AssertEx.Equal(0L, strategy.GetStrategyCooldownRemaining(Side.Player), "strategy cooldown expires");
 Console.WriteLine("Core tests passed");
 }
 }

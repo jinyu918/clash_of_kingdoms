@@ -14,6 +14,7 @@ public enum ArmorType { Light, Medium, Heavy }
 public enum Phase { DeckSelection, Preparation, Battle, Finished }
 public enum LedgerKind { Build, SellRefund, RoundReward, KillReward, BreachReward }
 public enum OutcomeKind { Elimination, Draw, Deadline }
+public enum StrategyKind { Charge, Hold }
 public readonly record struct Outcome(OutcomeKind Kind, Side? Winner);
 public readonly record struct HitResult(int Damage, int ShieldLoss, int HpLoss, bool Lethal);
 public readonly record struct CombatEvent(long AtMs, Side Side, long SoldierId, string UnitId, int Cost, bool Breach, Side? AttackerSide);
@@ -186,6 +187,8 @@ public sealed class SoldierState
     public bool FirstHitPending { get; set; }
     public double AttackIntervalMultiplier { get; set; } = 1;
     public IReadOnlyList<string> FormationIds { get; internal set; } = Array.Empty<string>();
+    public long ChargeUntilMs { get; internal set; }
+    public long HoldUntilMs { get; internal set; }
     public int MaxHp { get; }
     public int Attack { get; }
     public long NextAttackMs { get; set; }
@@ -203,6 +206,7 @@ public sealed class GameController
     private long _nowMs;
     private bool _finished;
     private readonly List<CombatEvent> _combatEvents = new();
+    private readonly Dictionary<Side, long> _strategyReadyAt = new() { [Side.Player] = 0, [Side.Computer] = 0 };
     public Phase Phase { get; private set; } = Phase.DeckSelection;
     public int Wave { get; private set; }
     public long NowMs => _nowMs;
@@ -263,6 +267,22 @@ public sealed class GameController
         statue.EvolutionRouteId = routeId; statue.EvolutionTier = targetTier;
         error = $"进化成功，下一波生效"; StateChanged?.Invoke(); return true;
     }
+
+    public bool UseStrategy(Side side, StrategyKind strategy, out string error)
+    {
+        if (_nowMs < _strategyReadyAt[side]) { error = "策略冷却中"; return false; }
+        var soldiers = _sides[side].Soldiers.Values.Where(x => x.Alive && IsOwnBattlefield(side, x.Position)).ToArray();
+        if (soldiers.Length == 0) { error = "己方战场没有可影响的士兵"; return false; }
+        foreach (var soldier in soldiers)
+        {
+            if (strategy == StrategyKind.Charge) soldier.ChargeUntilMs = _nowMs + 2_500;
+            else soldier.HoldUntilMs = _nowMs + 2_000;
+        }
+        _strategyReadyAt[side] = _nowMs + 45_900;
+        error = string.Empty; return true;
+    }
+
+    public long GetStrategyCooldownRemaining(Side side) => Math.Max(0, _strategyReadyAt[side] - _nowMs);
 
     public IReadOnlyDictionary<string, IReadOnlyList<string>> GetFormationPreview(Side side, IReadOnlyList<(string unitId, Cell cell)> layout)
     {
@@ -369,6 +389,7 @@ public sealed class GameController
     }
     private bool CanAcceptBuild(out string error) { if (Phase is Phase.Preparation or Phase.Battle && Wave < RuleConfig.MaxRounds) { error = string.Empty; return true; } error = "当前阶段不可建造"; return false; }
     private bool IsValidCell(Cell cell) => cell.Row is >= 1 and <= RuleConfig.GridRows && cell.Col is >= 1 and <= RuleConfig.GridColumns;
+    private bool IsOwnBattlefield(Side side, Vec2 position) => side == Side.Player ? position.X < 8 : position.X > 16;
     private bool TryFindStatue(Side side, long id, out StatueState statue, out Cell source, out string error)
     { foreach (var item in _sides[side].Statues) if (item.Value.Id == id) { statue = item.Value; source = item.Key; error = string.Empty; return true; } statue = null!; source = default; error = "石像不存在"; return false; }
     private bool TrySpend(SideState state, LedgerKind kind, int amount, out string error)
@@ -417,7 +438,8 @@ public sealed class GameController
                 else
                 {
                     var direction = soldier.Side == Side.Player ? 1 : -1;
-                    soldier.Position = new Vec2(soldier.Position.X + direction * soldier.Definition.Speed * seconds, soldier.Position.Y);
+                    var speedMultiplier = soldier.HoldUntilMs > _nowMs ? 0 : soldier.ChargeUntilMs > _nowMs ? 2 : 1;
+                    soldier.Position = new Vec2(soldier.Position.X + direction * soldier.Definition.Speed * speedMultiplier * seconds, soldier.Position.Y);
                     if ((soldier.Side == Side.Player && soldier.Position.X >= 16) || (soldier.Side == Side.Computer && soldier.Position.X <= 8)) breaches.Add((soldier.Side, soldier));
                 }
             }
