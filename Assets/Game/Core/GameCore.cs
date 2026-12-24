@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.IO;
 using System.Linq;
 
 namespace ClashOfKingdoms
@@ -15,9 +16,41 @@ public enum Phase { DeckSelection, Preparation, Battle, Finished }
 public enum LedgerKind { Build, SellRefund, RoundReward, KillReward, BreachReward }
 public enum OutcomeKind { Elimination, Draw, Deadline }
 public enum StrategyKind { Charge, Hold }
-public readonly record struct Outcome(OutcomeKind Kind, Side? Winner);
-public readonly record struct HitResult(int Damage, int ShieldLoss, int HpLoss, bool Lethal);
-public readonly record struct CombatEvent(long AtMs, Side Side, long SoldierId, string UnitId, int Cost, bool Breach, Side? AttackerSide);
+public readonly struct Outcome : IEquatable<Outcome>
+{
+    public OutcomeKind Kind { get; }
+    public Side? Winner { get; }
+    public Outcome(OutcomeKind kind, Side? winner) { Kind = kind; Winner = winner; }
+    public bool Equals(Outcome other) => Kind == other.Kind && Winner == other.Winner;
+    public override bool Equals(object obj) => obj is Outcome other && Equals(other);
+    public override int GetHashCode() => HashCode.Combine((int)Kind, Winner);
+}
+public readonly struct HitResult : IEquatable<HitResult>
+{
+    public int Damage { get; }
+    public int ShieldLoss { get; }
+    public int HpLoss { get; }
+    public bool Lethal { get; }
+    public HitResult(int damage, int shieldLoss, int hpLoss, bool lethal) { Damage = damage; ShieldLoss = shieldLoss; HpLoss = hpLoss; Lethal = lethal; }
+    public bool Equals(HitResult other) => Damage == other.Damage && ShieldLoss == other.ShieldLoss && HpLoss == other.HpLoss && Lethal == other.Lethal;
+    public override bool Equals(object obj) => obj is HitResult other && Equals(other);
+    public override int GetHashCode() => HashCode.Combine(Damage, ShieldLoss, HpLoss, Lethal);
+}
+public readonly struct CombatEvent : IEquatable<CombatEvent>
+{
+    public long AtMs { get; }
+    public Side Side { get; }
+    public long SoldierId { get; }
+    public string UnitId { get; }
+    public int Cost { get; }
+    public bool Breach { get; }
+    public Side? AttackerSide { get; }
+    public CombatEvent(long atMs, Side side, long soldierId, string unitId, int cost, bool breach, Side? attackerSide)
+    { AtMs = atMs; Side = side; SoldierId = soldierId; UnitId = unitId; Cost = cost; Breach = breach; AttackerSide = attackerSide; }
+    public bool Equals(CombatEvent other) => AtMs == other.AtMs && Side == other.Side && SoldierId == other.SoldierId && UnitId == other.UnitId && Cost == other.Cost && Breach == other.Breach && AttackerSide == other.AttackerSide;
+    public override bool Equals(object obj) => obj is CombatEvent other && Equals(other);
+    public override int GetHashCode() => HashCode.Combine(AtMs, (int)Side, SoldierId, UnitId, Cost, Breach, AttackerSide);
+}
 public sealed record SideReport(Side Side, int Hp, int Gold, int Statues, int Spawned, int Kills, int Breaches, int HpLoss);
 public sealed record FinalReport(long DurationMs, int Wave, Outcome Outcome, IReadOnlyList<SideReport> Sides, IReadOnlyList<LedgerEntry> Ledger, IReadOnlyList<CombatEvent> Events);
 public sealed record UserSettings(double Volume, bool Fullscreen, bool ShowDamage, bool ScreenShake, int Width, int Height)
@@ -39,8 +72,11 @@ public sealed class SettingsStore
         try
         {
             if (!File.Exists(_path)) return UserSettings.Default;
-            var value = System.Text.Json.JsonSerializer.Deserialize<UserSettings>(File.ReadAllText(_path));
-            return value != null && value.Validate(out _) ? value : UserSettings.Default;
+            var parts = File.ReadAllText(_path).Split('|');
+            if (parts.Length != 6) return UserSettings.Default;
+            var value = new UserSettings(double.Parse(parts[0], System.Globalization.CultureInfo.InvariantCulture),
+                bool.Parse(parts[1]), bool.Parse(parts[2]), bool.Parse(parts[3]), int.Parse(parts[4]), int.Parse(parts[5]));
+            return value.Validate(out _) ? value : UserSettings.Default;
         }
         catch { return UserSettings.Default; }
     }
@@ -50,17 +86,31 @@ public sealed class SettingsStore
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(_path)!);
-            File.WriteAllText(_path, System.Text.Json.JsonSerializer.Serialize(value));
+            File.WriteAllText(_path, string.Join("|", value.Volume.ToString(System.Globalization.CultureInfo.InvariantCulture), value.Fullscreen, value.ShowDamage, value.ScreenShake, value.Width, value.Height));
             return true;
         }
         catch (Exception exception) { error = exception.Message; return false; }
     }
 }
 
-public readonly record struct Cell(int Row, int Col);
-public readonly record struct Vec2(double X, double Y)
+public readonly struct Cell : IEquatable<Cell>
 {
+    public int Row { get; }
+    public int Col { get; }
+    public Cell(int row, int col) { Row = row; Col = col; }
+    public bool Equals(Cell other) => Row == other.Row && Col == other.Col;
+    public override bool Equals(object obj) => obj is Cell other && Equals(other);
+    public override int GetHashCode() => HashCode.Combine(Row, Col);
+}
+public readonly struct Vec2 : IEquatable<Vec2>
+{
+    public double X { get; }
+    public double Y { get; }
+    public Vec2(double x, double y) { X = x; Y = y; }
     public double DistanceSquared(Vec2 other) { var dx = X - other.X; var dy = Y - other.Y; return dx * dx + dy * dy; }
+    public bool Equals(Vec2 other) => X.Equals(other.X) && Y.Equals(other.Y);
+    public override bool Equals(object obj) => obj is Vec2 other && Equals(other);
+    public override int GetHashCode() => HashCode.Combine(X, Y);
 }
 
 public sealed record UnitDefinition(
@@ -104,8 +154,8 @@ public sealed class RuleConfig
         if (Units.Values.Any(x => x.Cost <= 0 || x.MaxHp <= 0 || x.AttacksPerSecond <= 0 || x.Speed <= 0 || x.Reach <= 0)) errors.Add("Unit positive-value validation failed");
         if (Units.Values.Select(x => x.Speed).Distinct().Count() != 1) errors.Add("Base movement speed must be shared");
         if (BaseGold <= 0) errors.Add("BaseGold must be positive");
-        foreach (var attack in Enum.GetValues<AttackType>())
-            foreach (var armor in Enum.GetValues<ArmorType>())
+        foreach (AttackType attack in Enum.GetValues(typeof(AttackType)))
+            foreach (ArmorType armor in Enum.GetValues(typeof(ArmorType)))
                 if (!Counters.TryGetValue(attack, out var row) || !row.ContainsKey(armor)) errors.Add($"Missing counter {attack}/{armor}");
         issues = errors;
         return errors.Count == 0;
@@ -501,7 +551,7 @@ public sealed class GameController
                 }
             }
         }
-        foreach (var (side, soldier) in breaches.DistinctBy(x => x.soldier.Id).ToArray()) ResolveBreach(side, soldier);
+        foreach (var item in breaches.GroupBy(x => x.soldier.Id).Select(x => x.First()).ToArray()) ResolveBreach(item.side, item.soldier);
         CheckEliminationOutcome();
         RemoveDeadSoldiers();
     }
