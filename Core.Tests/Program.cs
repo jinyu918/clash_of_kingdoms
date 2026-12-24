@@ -138,6 +138,14 @@ AssertEx.True(ai.ComputerAct(Difficulty.Easy, out aiError), aiError);
 AssertEx.Equal(1, ai.GetSide(Side.Computer).Statues.Count, "easy computer builds");
 AssertEx.True(ai.ComputerAct(Difficulty.Normal, out aiError), aiError);
 AssertEx.Equal(2, ai.GetSide(Side.Computer).Statues.Count, "normal computer builds");
+
+var settingsPath = Path.Combine(Path.GetTempPath(), "clash-of-kingdoms-settings.json");
+var settingsStore = new SettingsStore(settingsPath);
+AssertEx.True(settingsStore.Save(new UserSettings(.5, false, false, true, 1280, 720), out var settingsError), settingsError);
+var loadedSettings = settingsStore.Load();
+AssertEx.Equal(1280, loadedSettings.Width, "settings width persists");
+AssertEx.True(!settingsStore.Save(new UserSettings(2, false, false, false, 1280, 720), out _), "invalid settings rejected");
+File.Delete(settingsPath);
 Console.WriteLine("Core tests passed");
 }
 }

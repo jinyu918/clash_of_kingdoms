@@ -20,6 +20,42 @@ public readonly record struct HitResult(int Damage, int ShieldLoss, int HpLoss, 
 public readonly record struct CombatEvent(long AtMs, Side Side, long SoldierId, string UnitId, int Cost, bool Breach, Side? AttackerSide);
 public sealed record SideReport(Side Side, int Hp, int Gold, int Statues, int Spawned, int Kills, int Breaches, int HpLoss);
 public sealed record FinalReport(long DurationMs, int Wave, Outcome Outcome, IReadOnlyList<SideReport> Sides, IReadOnlyList<LedgerEntry> Ledger, IReadOnlyList<CombatEvent> Events);
+public sealed record UserSettings(double Volume, bool Fullscreen, bool ShowDamage, bool ScreenShake, int Width, int Height)
+{
+    public static UserSettings Default => new(.8, true, true, false, 1920, 1080);
+    public bool Validate(out string error)
+    {
+        if (Volume < 0 || Volume > 1) { error = "音量必须在 0 到 1 之间"; return false; }
+        if ((Width, Height) is not (1920, 1080) and not (1280, 720)) { error = "只支持 1920x1080 或 1280x720"; return false; }
+        error = string.Empty; return true;
+    }
+}
+public sealed class SettingsStore
+{
+    private readonly string _path;
+    public SettingsStore(string? path = null) { _path = path ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ClashOfKingdoms", "settings.json"); }
+    public UserSettings Load()
+    {
+        try
+        {
+            if (!File.Exists(_path)) return UserSettings.Default;
+            var value = System.Text.Json.JsonSerializer.Deserialize<UserSettings>(File.ReadAllText(_path));
+            return value != null && value.Validate(out _) ? value : UserSettings.Default;
+        }
+        catch { return UserSettings.Default; }
+    }
+    public bool Save(UserSettings value, out string error)
+    {
+        if (!value.Validate(out error)) return false;
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(_path)!);
+            File.WriteAllText(_path, System.Text.Json.JsonSerializer.Serialize(value));
+            return true;
+        }
+        catch (Exception exception) { error = exception.Message; return false; }
+    }
+}
 
 public readonly record struct Cell(int Row, int Col);
 public readonly record struct Vec2(double X, double Y)
