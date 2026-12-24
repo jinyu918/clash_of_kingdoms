@@ -11,6 +11,7 @@ public sealed class KingdomsDemo : MonoBehaviour
     private string _status = "等待开始";
     private float _timeScale = 1f;
         private string _selectedUnit = "H3";
+        private Difficulty _difficulty = Difficulty.Normal;
 
     private void Awake()
     {
@@ -46,6 +47,10 @@ public sealed class KingdomsDemo : MonoBehaviour
             if (GUILayout.Button(_selectedUnit == "H4" ? "✓ 弓箭手" : "弓箭手", GUILayout.Height(32))) _selectedUnit = "H4";
         GUILayout.EndHorizontal();
             GUILayout.Label($"当前选择：{_selectedUnit}。点击空格建造");
+            GUILayout.BeginHorizontal();
+            if (GUILayout.Button($"难度：{_difficulty}")) _difficulty = _difficulty == Difficulty.Hard ? Difficulty.Easy : _difficulty + 1;
+            if (GUILayout.Button("电脑建造")) _status = _game.ComputerAct(_difficulty, out var aiError) ? $"电脑按 {_difficulty} 难度建造" : aiError;
+            GUILayout.EndHorizontal();
             DrawGrid(player);
         GUILayout.BeginHorizontal();
         if (GUILayout.Button("推进 1 秒")) _game.Advance(1_000);
