@@ -12,10 +12,14 @@ public sealed class KingdomsDemo : MonoBehaviour
     private float _timeScale = 1f;
         private string _selectedUnit = "H3";
         private Difficulty _difficulty = Difficulty.Normal;
+        private UserSettings _settings = UserSettings.Default;
 
     private void Awake()
     {
         _game = NewGame();
+            _settings = new SettingsStore().Load();
+            Screen.fullScreen = _settings.Fullscreen;
+            Screen.SetResolution(_settings.Width, _settings.Height, _settings.Fullscreen);
     }
 
     private void Update()
@@ -67,6 +71,11 @@ public sealed class KingdomsDemo : MonoBehaviour
         if (GUILayout.Button("速度 4x")) _timeScale = 4f;
         if (GUILayout.Button("重开")) Restart();
         GUILayout.EndHorizontal();
+            GUILayout.BeginHorizontal();
+            GUILayout.Label($"分辨率：{_settings.Width}x{_settings.Height}");
+            if (GUILayout.Button("切换分辨率")) ToggleResolution();
+            if (GUILayout.Button("保存设置")) SaveSettings();
+            GUILayout.EndHorizontal();
         GUILayout.Label($"状态：{_status}");
         GUILayout.EndArea();
     }
@@ -103,6 +112,17 @@ public sealed class KingdomsDemo : MonoBehaviour
             _status = _game!.UseStrategy(Side.Player, strategy, out var error)
                 ? $"已使用{(strategy == StrategyKind.Charge ? "冲锋" : "固守")}"
                 : error;
+        }
+
+        private void ToggleResolution()
+        {
+            _settings = _settings with { Width = _settings.Width == 1920 ? 1280 : 1920, Height = _settings.Height == 1080 ? 720 : 1080 };
+            Screen.SetResolution(_settings.Width, _settings.Height, _settings.Fullscreen);
+        }
+
+        private void SaveSettings()
+        {
+            _status = new SettingsStore().Save(_settings, out var error) ? "设置已保存" : error;
         }
 
         private void DrawGrid(SideState player)
