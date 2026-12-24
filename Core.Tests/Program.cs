@@ -91,6 +91,32 @@ empty.Advance(RuleConfig.PreparationMs + RuleConfig.RoundMs * RuleConfig.MaxRoun
 AssertEx.Equal(50, empty.Wave, "empty match ends on wave 50");
 AssertEx.Equal(9_525, empty.GetSide(Side.Player).Gold, "round rewards respect the gold cap");
 AssertEx.Equal(OutcomeKind.Deadline, empty.Outcome!.Value.Kind, "empty match deadline result");
+
+var evolution = new GameController(rules, new Random(17));
+AssertEx.True(evolution.ConfirmDeck(deck, Difficulty.Normal, out var evolutionError), evolutionError);
+AssertEx.True(evolution.Build(Side.Player, "H3", new Cell(1, 1), out _), "build evolution knight");
+AssertEx.True(evolution.Evolve(Side.Player, 1, "H3-A", 1, out var evolutionMessage), evolutionMessage);
+AssertEx.Equal(560, evolution.GetSide(Side.Player).Gold, "evolution cost");
+AssertEx.Equal(1, evolution.GetSide(Side.Player).Statues.Single().Value.EvolutionTier, "evolution tier");
+evolution.Advance(RuleConfig.PreparationMs);
+AssertEx.Equal(345, evolution.GetSide(Side.Player).Soldiers.Single().Value.MaxHp, "evolved birth snapshot");
+AssertEx.True(evolution.GetFormationPreview(Side.Player, new[] { ("H4", new Cell(1, 1)), ("H3", new Cell(1, 2)) }).ContainsKey("H4"), "cover formation preview");
+
+var formations = new GameController(rules, new Random(19));
+AssertEx.True(formations.ConfirmDeck(deck, Difficulty.Normal, out var formationsError), formationsError);
+AssertEx.True(formations.Build(Side.Player, "H1", new Cell(1, 1), out _), "build iron wall one");
+AssertEx.True(formations.Build(Side.Player, "H2", new Cell(2, 1), out _), "build iron wall two");
+AssertEx.True(formations.Build(Side.Player, "H3", new Cell(3, 1), out _), "build iron wall three");
+AssertEx.True(formations.Build(Side.Player, "H4", new Cell(1, 4), out _), "build cover ranged");
+AssertEx.True(formations.Build(Side.Player, "H5", new Cell(2, 4), out _), "build volley ranged one");
+AssertEx.True(formations.Build(Side.Player, "H4", new Cell(3, 4), out _), "build volley ranged two");
+AssertEx.True(formations.Build(Side.Player, "H1", new Cell(1, 5), out _), "build cover melee");
+formations.Advance(RuleConfig.PreparationMs);
+var spawned = formations.GetSide(Side.Player).Soldiers.Values.ToArray();
+AssertEx.True(spawned.First(x => x.Definition.Id == "H1").FormationIds.Contains("IronWall"), "iron wall effect");
+AssertEx.True(spawned.Where(x => x.Definition.Id == "H4").Any(x => x.FormationIds.Contains("Cover")), "cover effect");
+AssertEx.True(spawned.Where(x => x.Definition.Id == "H4").Any(x => x.FormationIds.Contains("Volley")), "volley effect");
+AssertEx.Equal(21, spawned.First(x => x.Definition.Id == "H1").Shield, "iron wall shield uses birth hp");
 Console.WriteLine("Core tests passed");
 }
 }

@@ -40,6 +40,8 @@ public sealed record UnitDefinition(
     AttackType AttackType,
     ArmorType ArmorType,
     int Armor);
+public sealed record EvolutionTier(int Price, double MaxHpMultiplier = 1, double AttackMultiplier = 1);
+public sealed record EvolutionRoute(string Id, IReadOnlyList<EvolutionTier> Tiers);
 
 public sealed class RuleConfig
 {
@@ -54,6 +56,7 @@ public sealed class RuleConfig
     public int BaseGold { get; init; } = 100;
     public IReadOnlyDictionary<string, UnitDefinition> Units { get; init; } = new ReadOnlyDictionary<string, UnitDefinition>(new Dictionary<string, UnitDefinition>());
     public IReadOnlyDictionary<AttackType, IReadOnlyDictionary<ArmorType, double>> Counters { get; init; } = DefaultCounters();
+    public IReadOnlyDictionary<string, IReadOnlyList<EvolutionRoute>> Evolutions { get; init; } = new ReadOnlyDictionary<string, IReadOnlyList<EvolutionRoute>>(new Dictionary<string, IReadOnlyList<EvolutionRoute>>());
 
     public bool Validate(out IReadOnlyList<string> issues)
     {
@@ -97,7 +100,13 @@ public sealed class RuleConfig
             U("O6","巫医","兽族",RangeClass.Ranged,150,145,32,0.80,1.0,4.0,AttackType.Magic,ArmorType.Medium,10),
             U("O7","双足飞龙","兽族",RangeClass.Ranged,280,325,58,0.75,1.0,3.8,AttackType.Magic,ArmorType.Light,10)
         };
-        return new RuleConfig { Units = new ReadOnlyDictionary<string, UnitDefinition>(rows.ToDictionary(x => x.Id)) };
+        var units = rows.ToDictionary(x => x.Id);
+        var routes = units.Keys.ToDictionary(id => id, id => (IReadOnlyList<EvolutionRoute>)new[]
+        {
+            new EvolutionRoute($"{id}-A", new[] { new EvolutionTier(20, 1.15), new EvolutionTier(40, 1.35) }),
+            new EvolutionRoute($"{id}-B", new[] { new EvolutionTier(20, 1, 1.10), new EvolutionTier(40, 1, 1.25) })
+        });
+        return new RuleConfig { Units = new ReadOnlyDictionary<string, UnitDefinition>(units), Evolutions = new ReadOnlyDictionary<string, IReadOnlyList<EvolutionRoute>>(routes) };
     }
 
     private static UnitDefinition U(string id, string name, string kingdom, RangeClass range, int cost, int hp, int attack, double aps, double speed, double reach, AttackType attackType, ArmorType armorType, int armor) => new(id, name, kingdom, range, cost, hp, attack, aps, speed, reach, attackType, armorType, armor);
@@ -161,6 +170,8 @@ public sealed class StatueState
     public Cell Cell { get; internal set; }
     public bool HasSpawned { get; internal set; }
     public long QuoteVersion => HasSpawned ? 1 : 0;
+    public string? EvolutionRouteId { get; internal set; }
+    public int EvolutionTier { get; internal set; }
     public StatueState(long id, Side side, string unitId, Cell cell) { Id = id; Side = side; UnitId = unitId; Cell = cell; }
 }
 public sealed class SoldierState
@@ -171,9 +182,15 @@ public sealed class SoldierState
     public UnitDefinition Definition { get; }
     public Vec2 Position { get; set; }
     public int Hp { get; set; }
+    public int Shield { get; set; }
+    public bool FirstHitPending { get; set; }
+    public double AttackIntervalMultiplier { get; set; } = 1;
+    public IReadOnlyList<string> FormationIds { get; internal set; } = Array.Empty<string>();
+    public int MaxHp { get; }
+    public int Attack { get; }
     public long NextAttackMs { get; set; }
     public bool Alive => Hp > 0;
-    public SoldierState(long id, Side side, long statueId, UnitDefinition definition, Vec2 position) { Id = id; Side = side; StatueId = statueId; Definition = definition; Position = position; Hp = definition.MaxHp; }
+    public SoldierState(long id, Side side, long statueId, UnitDefinition definition, Vec2 position, int maxHp, int attack) { Id = id; Side = side; StatueId = statueId; Definition = definition; Position = position; MaxHp = maxHp; Attack = attack; Hp = maxHp; }
 }
 
 public sealed class GameController
@@ -234,6 +251,29 @@ public sealed class GameController
         var refund = statue.HasSpawned ? cost / 2 : cost;
         _sides[side].Statues.Remove(source); TryPost(_sides[side], LedgerKind.SellRefund, refund, out error); StateChanged?.Invoke(); return true;
     }
+    public bool Evolve(Side side, long statueId, string routeId, int targetTier, out string error)
+    {
+        if (!TryFindStatue(side, statueId, out var statue, out _, out error)) return false;
+        if (!_rules.Evolutions.TryGetValue(statue.UnitId, out var routes) || routes.All(x => x.Id != routeId)) { error = "进化路线不存在"; return false; }
+        var route = routes.Single(x => x.Id == routeId);
+        if (targetTier != statue.EvolutionTier + 1 || targetTier < 1 || targetTier > route.Tiers.Count) { error = "进化阶数无效"; return false; }
+        if (statue.EvolutionRouteId != null && statue.EvolutionRouteId != routeId) { error = "路线已锁定"; return false; }
+        var price = route.Tiers[targetTier - 1].Price;
+        if (!TrySpend(_sides[side], LedgerKind.Build, price, out error)) return false;
+        statue.EvolutionRouteId = routeId; statue.EvolutionTier = targetTier;
+        error = $"进化成功，下一波生效"; StateChanged?.Invoke(); return true;
+    }
+
+    public IReadOnlyDictionary<string, IReadOnlyList<string>> GetFormationPreview(Side side, IReadOnlyList<(string unitId, Cell cell)> layout)
+    {
+        var result = new Dictionary<string, IReadOnlyList<string>>();
+        foreach (var item in layout)
+        {
+            var covered = layout.Where(x => x.cell.Row == item.cell.Row && x.cell.Col == item.cell.Col + 1 && _rules.Units[x.unitId].Range == RangeClass.Melee && _rules.Units[item.unitId].Range == RangeClass.Ranged).Select(x => "Cover").ToArray();
+            if (covered.Length > 0) result[item.unitId] = covered;
+        }
+        return result;
+    }
     public void Advance(long deltaMs)
     {
         if (deltaMs < 0 || _finished || Phase is not (Phase.Preparation or Phase.Battle)) return;
@@ -259,15 +299,42 @@ public sealed class GameController
     {
         foreach (var state in _sides.Values)
         {
-            foreach (var statue in state.Statues.Values.ToArray())
+            var layout = state.Statues.Values.ToArray();
+            var formation = EvaluateFormations(layout);
+            foreach (var statue in layout)
             {
                 var unit = _rules.Units[statue.UnitId];
                 statue.HasSpawned = true;
                 var pos = PositionFor(state.Side, statue.Cell);
-                var soldier = new SoldierState(_nextSoldierId++, state.Side, statue.Id, unit, pos) { NextAttackMs = _nowMs };
+                var attributes = GetEvolvedAttributes(statue, unit);
+                var soldier = new SoldierState(_nextSoldierId++, state.Side, statue.Id, unit, pos, attributes.maxHp, attributes.attack) { NextAttackMs = _nowMs };
+                var effects = formation.TryGetValue(statue.Id, out var effectSet) ? effectSet : Array.Empty<string>();
+                soldier.FormationIds = effects;
+                soldier.Shield = effects.Contains("IronWall") ? (int)Math.Floor(attributes.maxHp * .15) : 0;
+                soldier.FirstHitPending = effects.Contains("Cover");
+                soldier.AttackIntervalMultiplier = effects.Contains("Volley") ? .9 : 1;
                 state.Soldiers.Add(soldier.Id, soldier);
             }
         }
+    }
+
+    private IReadOnlyDictionary<long, IReadOnlyList<string>> EvaluateFormations(IReadOnlyList<StatueState> statues)
+    {
+        var result = new Dictionary<long, HashSet<string>>();
+        foreach (var statue in statues) result[statue.Id] = new HashSet<string>();
+        foreach (var column in statues.GroupBy(x => x.Cell.Col))
+        {
+            var rows = column.Where(x => _rules.Units[x.UnitId].Range == RangeClass.Melee).Select(x => x.Cell.Row).ToHashSet();
+            foreach (var statue in column.Where(x => Enumerable.Range(x.Cell.Row - 2, 5).Any(start => start >= 1 && rows.Contains(start) && rows.Contains(start + 1) && rows.Contains(start + 2)))) result[statue.Id].Add("IronWall");
+            rows = column.Where(x => _rules.Units[x.UnitId].Range == RangeClass.Ranged).Select(x => x.Cell.Row).ToHashSet();
+            foreach (var statue in column.Where(x => Enumerable.Range(x.Cell.Row - 2, 5).Any(start => start >= 1 && rows.Contains(start) && rows.Contains(start + 1) && rows.Contains(start + 2)))) result[statue.Id].Add("Volley");
+        }
+        foreach (var statue in statues)
+        {
+            var unit = _rules.Units[statue.UnitId];
+            if (unit.Range == RangeClass.Ranged && statues.Any(x => x.Cell.Row == statue.Cell.Row && x.Cell.Col == statue.Cell.Col + 1 && _rules.Units[x.UnitId].Range == RangeClass.Melee)) result[statue.Id].Add("Cover");
+        }
+        return result.ToDictionary(x => x.Key, x => (IReadOnlyList<string>)x.Value.ToArray());
     }
     private void Finish(OutcomeKind kind, Side? winner)
     {
@@ -294,6 +361,12 @@ public sealed class GameController
         return new FinalReport(_nowMs, Wave, outcome, reports, ledger, _combatEvents.ToArray());
     }
     private Vec2 PositionFor(Side side, Cell cell) => new(side == Side.Player ? cell.Col - .5 : 24 - cell.Col + .5, 6.5 - cell.Row);
+    private (int maxHp, int attack) GetEvolvedAttributes(StatueState statue, UnitDefinition unit)
+    {
+        if (statue.EvolutionRouteId == null || statue.EvolutionTier == 0) return (unit.MaxHp, unit.Attack);
+        var tier = _rules.Evolutions[unit.Id].Single(x => x.Id == statue.EvolutionRouteId).Tiers[statue.EvolutionTier - 1];
+        return ((int)Math.Round(unit.MaxHp * tier.MaxHpMultiplier), (int)Math.Round(unit.Attack * tier.AttackMultiplier));
+    }
     private bool CanAcceptBuild(out string error) { if (Phase is Phase.Preparation or Phase.Battle && Wave < RuleConfig.MaxRounds) { error = string.Empty; return true; } error = "当前阶段不可建造"; return false; }
     private bool IsValidCell(Cell cell) => cell.Row is >= 1 and <= RuleConfig.GridRows && cell.Col is >= 1 and <= RuleConfig.GridColumns;
     private bool TryFindStatue(Side side, long id, out StatueState statue, out Cell source, out string error)
@@ -338,7 +411,7 @@ public sealed class GameController
                     if (_nowMs + deltaMs >= soldier.NextAttackMs)
                     {
                         ResolveAttack(soldier, enemy);
-                        soldier.NextAttackMs = _nowMs + (long)Math.Ceiling(1000d / soldier.Definition.AttacksPerSecond);
+                        soldier.NextAttackMs = _nowMs + (long)Math.Ceiling(1000d / soldier.Definition.AttacksPerSecond * soldier.AttackIntervalMultiplier);
                     }
                 }
                 else
@@ -362,8 +435,14 @@ public sealed class GameController
 
     private void ResolveAttack(SoldierState attacker, SoldierState target)
     {
-        var hit = Combat.ResolveHit(attacker.Definition.Attack, attacker.Definition.AttackType, target.Definition.ArmorType, target.Definition.Armor, _rules);
-        target.Hp = Math.Max(0, target.Hp - hit.Damage);
+        var firstHitMultiplier = attacker.FirstHitPending ? 1.25 : 1;
+        var hit = Combat.ResolveHit(attacker.Attack, attacker.Definition.AttackType, target.Definition.ArmorType, target.Definition.Armor, _rules, 1, firstHitMultiplier);
+        attacker.FirstHitPending = false;
+        var shieldLoss = Math.Min(attacker.Shield, hit.Damage);
+        var targetDamage = hit.Damage;
+        var targetShieldLoss = Math.Min(target.Shield, targetDamage);
+        target.Shield -= targetShieldLoss;
+        target.Hp = Math.Max(0, target.Hp - (targetDamage - targetShieldLoss));
         if (target.Hp == 0) {
             _combatEvents.Add(new CombatEvent(_nowMs, attacker.Side, target.Id, target.Definition.Id, target.Definition.Cost, false, attacker.Side));
             TryPost(_sides[attacker.Side], LedgerKind.KillReward, Economy.KillReward(target.Definition.Cost), out _);
