@@ -10,6 +10,7 @@ public sealed class KingdomsDemo : MonoBehaviour
     private bool _paused;
     private string _status = "等待开始";
     private float _timeScale = 1f;
+        private string _selectedUnit = "H3";
 
     private void Awake()
     {
@@ -41,9 +42,11 @@ public sealed class KingdomsDemo : MonoBehaviour
         GUILayout.Space(10);
         GUILayout.Label("规则验证场景，未接入正式美术和完整 UI。");
         GUILayout.BeginHorizontal();
-        if (GUILayout.Button("建造骑士", GUILayout.Height(32))) Build("H3", new Cell(1, 1));
-        if (GUILayout.Button("建造弓箭手", GUILayout.Height(32))) Build("H4", new Cell(1, 2));
+            if (GUILayout.Button(_selectedUnit == "H3" ? "✓ 骑士" : "骑士", GUILayout.Height(32))) _selectedUnit = "H3";
+            if (GUILayout.Button(_selectedUnit == "H4" ? "✓ 弓箭手" : "弓箭手", GUILayout.Height(32))) _selectedUnit = "H4";
         GUILayout.EndHorizontal();
+            GUILayout.Label($"当前选择：{_selectedUnit}。点击空格建造");
+            DrawGrid(player);
         GUILayout.BeginHorizontal();
         if (GUILayout.Button("推进 1 秒")) _game.Advance(1_000);
         if (GUILayout.Button("推进到下一波")) AdvanceToNextWave();
@@ -95,6 +98,21 @@ public sealed class KingdomsDemo : MonoBehaviour
             _status = _game!.UseStrategy(Side.Player, strategy, out var error)
                 ? $"已使用{(strategy == StrategyKind.Charge ? "冲锋" : "固守")}"
                 : error;
+        }
+
+        private void DrawGrid(SideState player)
+        {
+            for (var row = 1; row <= RuleConfig.GridRows; row++)
+            {
+                GUILayout.BeginHorizontal();
+                for (var col = 1; col <= RuleConfig.GridColumns; col++)
+                {
+                    var cell = new Cell(row, col);
+                    var label = player.Statues.TryGetValue(cell, out var statue) ? statue.UnitId : $"{row},{col}";
+                    if (GUILayout.Button(label, GUILayout.Width(52), GUILayout.Height(28)) && statue == null) Build(_selectedUnit, cell);
+                }
+                GUILayout.EndHorizontal();
+            }
         }
 }
 
