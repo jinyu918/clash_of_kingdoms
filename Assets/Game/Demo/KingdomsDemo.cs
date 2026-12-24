@@ -49,6 +49,11 @@ public sealed class KingdomsDemo : MonoBehaviour
         if (GUILayout.Button("推进到下一波")) AdvanceToNextWave();
         if (GUILayout.Button(_paused ? "恢复" : "暂停")) _paused = !_paused;
         GUILayout.EndHorizontal();
+            GUILayout.BeginHorizontal();
+            if (GUILayout.Button("冲锋")) UseStrategy(StrategyKind.Charge);
+            if (GUILayout.Button("固守")) UseStrategy(StrategyKind.Hold);
+            GUILayout.Label($"策略冷却：{_game.GetStrategyCooldownRemaining(Side.Player) / 1000f:0.0}s");
+            GUILayout.EndHorizontal();
         GUILayout.BeginHorizontal();
         if (GUILayout.Button("速度 1x")) _timeScale = 1f;
         if (GUILayout.Button("速度 4x")) _timeScale = 4f;
@@ -84,6 +89,13 @@ public sealed class KingdomsDemo : MonoBehaviour
         _paused = false;
         _status = "已重开";
     }
+
+        private void UseStrategy(StrategyKind strategy)
+        {
+            _status = _game!.UseStrategy(Side.Player, strategy, out var error)
+                ? $"已使用{(strategy == StrategyKind.Charge ? "冲锋" : "固守")}"
+                : error;
+        }
 }
 
 }
