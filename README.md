@@ -1,6 +1,6 @@
 # 铸军纪元
 
-当前仓库包含第一个可交付版本的核心规则骨架和 Unity 演示场景。工程按本机 Unity Hub 版本清单中可识别的 Unity 2022.3.62f3 生成。
+当前仓库包含第一个可交付版本的核心规则骨架和 Unity 演示场景。工程使用 Unity 2022.3.62f3c1 验证。
 
 ## 当前范围
 
@@ -33,7 +33,7 @@ dotnet run --project Core.Tests/Core.Tests.csproj
 
 ## Unity
 
-用 Unity 2022.3.62f3 打开仓库目录。打开 `Assets/Scenes/Main.unity`，运行场景即可看到规则验证面板。当前工作环境没有安装 Unity Editor，因此尚未执行编辑器导入、PlayMode 或 Windows 构建验证。
+用 Unity 2022.3.62f3c1 打开仓库目录。打开 `Assets/Scenes/Main.unity`，运行场景即可看到规则验证面板。已在编辑器中完成导入和 PlayMode 冒烟验证，点击格位后石像数从 0 增加到 1，运行时 Console 无错误或警告。尚未执行独立 Windows 构建和干净机器验证。
 
 ## 提交顺序
 
@@ -41,4 +41,4 @@ dotnet run --project Core.Tests/Core.Tests.csproj
 - `feat: add Unity demo scene`
 - `docs: add first deliverable readme`
 
-每个提交均保持可回滚和可单独检查。当前工作区未执行 Unity Editor 导入、PlayMode 或 Windows 构建，原因是本机只有 Unity Hub 版本记录，没有 Unity Editor 可执行文件。
+每个提交均保持可回滚和可单独检查。最近一次 Unity 兼容性提交修复了 C# 9、Unity 内置运行时和 `.meta` 文件格式差异。

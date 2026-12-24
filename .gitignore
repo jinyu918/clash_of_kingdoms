@@ -11,3 +11,6 @@ MemoryCaptures/
 *.sln
 Core.Tests/bin/
 Core.Tests/obj/
+Assembly-CSharp.csproj
+*.csproj
+*.sln
