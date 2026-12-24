@@ -1,0 +1,84 @@
+using UnityEngine;
+using ClashOfKingdoms;
+
+namespace ClashOfKingdoms.Demo
+{
+
+public sealed class KingdomsDemo : MonoBehaviour
+{
+    private GameController? _game;
+    private bool _paused;
+    private string _status = "等待开始";
+    private float _timeScale = 1f;
+
+    private void Awake()
+    {
+        _game = NewGame();
+    }
+
+    private void Update()
+    {
+        if (_game == null || _paused) return;
+        _game.Advance(Mathf.RoundToInt(Time.deltaTime * 1000f * _timeScale));
+    }
+
+    private void OnGUI()
+    {
+        if (_game == null) return;
+        var player = _game.GetSide(Side.Player);
+        var computer = _game.GetSide(Side.Computer);
+        GUILayout.BeginArea(new Rect(24, 24, 480, Screen.height - 48), GUI.skin.box);
+        GUILayout.Label("铸军纪元 · 第一个可交付版本");
+        GUILayout.Label($"阶段：{_game.Phase}    模拟时间：{_game.NowMs / 1000f:0.0}s    波次：{_game.Wave}/50");
+        GUILayout.Label($"玩家 生命 {player.Hp}    金币 {player.Gold}    石像 {player.Statues.Count}    士兵 {player.Soldiers.Count}");
+        GUILayout.Label($"电脑 生命 {computer.Hp}    金币 {computer.Gold}    石像 {computer.Statues.Count}    士兵 {computer.Soldiers.Count}");
+        GUILayout.Space(10);
+        GUILayout.Label("规则验证场景，未接入正式美术和完整 UI。");
+        GUILayout.BeginHorizontal();
+        if (GUILayout.Button("建造骑士", GUILayout.Height(32))) Build("H3", new Cell(1, 1));
+        if (GUILayout.Button("建造弓箭手", GUILayout.Height(32))) Build("H4", new Cell(1, 2));
+        GUILayout.EndHorizontal();
+        GUILayout.BeginHorizontal();
+        if (GUILayout.Button("推进 1 秒")) _game.Advance(1_000);
+        if (GUILayout.Button("推进到下一波")) AdvanceToNextWave();
+        if (GUILayout.Button(_paused ? "恢复" : "暂停")) _paused = !_paused;
+        GUILayout.EndHorizontal();
+        GUILayout.BeginHorizontal();
+        if (GUILayout.Button("速度 1x")) _timeScale = 1f;
+        if (GUILayout.Button("速度 4x")) _timeScale = 4f;
+        if (GUILayout.Button("重开")) Restart();
+        GUILayout.EndHorizontal();
+        GUILayout.Label($"状态：{_status}");
+        GUILayout.EndArea();
+    }
+
+    private static GameController NewGame()
+    {
+        var game = new GameController(RuleConfig.CreateDefault(), new System.Random(7));
+        game.ConfirmDeck(new[] { "H1", "H2", "H3", "H4", "H5", "H6", "H7" }, Difficulty.Normal, out _);
+        return game;
+    }
+
+    private void Build(string unitId, Cell cell)
+    {
+        if (_game!.Build(Side.Player, unitId, cell, out var error)) _status = $"已建造 {unitId}，格位 {cell.Row},{cell.Col}";
+        else _status = error;
+    }
+
+    private void AdvanceToNextWave()
+    {
+        var target = _game!.Wave == 0 ? RuleConfig.PreparationMs : RuleConfig.PreparationMs + RuleConfig.RoundMs * _game.Wave;
+        _game.Advance(Math.Max(0, target - _game.NowMs));
+        _status = $"推进到波次 {_game.Wave}";
+    }
+
+    private void Restart()
+    {
+        _game = NewGame();
+        _paused = false;
+        _status = "已重开";
+    }
+}
+
+}
+
