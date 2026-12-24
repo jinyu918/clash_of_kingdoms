@@ -131,6 +131,13 @@ strategy.Advance(1_000);
 AssertEx.True(strategySoldier.Position.X > beforeCharge.X + 1, "charge doubles movement");
 strategy.Advance(45_000);
 AssertEx.Equal(0L, strategy.GetStrategyCooldownRemaining(Side.Player), "strategy cooldown expires");
+
+var ai = new GameController(rules, new Random(29));
+AssertEx.True(ai.ConfirmDeck(deck, Difficulty.Normal, out var aiError), aiError);
+AssertEx.True(ai.ComputerAct(Difficulty.Easy, out aiError), aiError);
+AssertEx.Equal(1, ai.GetSide(Side.Computer).Statues.Count, "easy computer builds");
+AssertEx.True(ai.ComputerAct(Difficulty.Normal, out aiError), aiError);
+AssertEx.Equal(2, ai.GetSide(Side.Computer).Statues.Count, "normal computer builds");
 Console.WriteLine("Core tests passed");
 }
 }

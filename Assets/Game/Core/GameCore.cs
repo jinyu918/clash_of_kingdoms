@@ -284,6 +284,27 @@ public sealed class GameController
 
     public long GetStrategyCooldownRemaining(Side side) => Math.Max(0, _strategyReadyAt[side] - _nowMs);
 
+    public bool ComputerAct(Difficulty difficulty, out string error)
+    {
+        var state = _sides[Side.Computer];
+        var cells = Enumerable.Range(1, RuleConfig.GridRows).SelectMany(row => Enumerable.Range(1, RuleConfig.GridColumns).Select(col => new Cell(row, col))).Where(cell => !state.Statues.ContainsKey(cell)).ToArray();
+        var choices = state.Deck.Where(id => _rules.Units[id].Cost <= state.Gold).ToArray();
+        if (choices.Length == 0 || cells.Length == 0) { error = "电脑没有合法建造项"; return false; }
+        string unitId;
+        if (difficulty == Difficulty.Easy) unitId = choices[_random.Next(choices.Length)];
+        else if (difficulty == Difficulty.Normal)
+        {
+            var meleeCount = state.Statues.Values.Count(x => _rules.Units[x.UnitId].Range == RangeClass.Melee);
+            unitId = choices.OrderBy(id => _rules.Units[id].Range == (meleeCount > state.Statues.Count / 2 ? RangeClass.Ranged : RangeClass.Melee) ? 0 : 1).ThenBy(id => _rules.Units[id].Cost).First();
+        }
+        else
+        {
+            var enemyUnits = _sides[Side.Player].Soldiers.Values.Select(x => x.Definition).ToArray();
+            unitId = choices.OrderByDescending(id => enemyUnits.Length == 0 ? 0 : enemyUnits.Average(enemy => _rules.Counters[_rules.Units[id].AttackType][enemy.ArmorType])).ThenBy(id => _rules.Units[id].Cost).First();
+        }
+        return Build(Side.Computer, unitId, cells[0], out error);
+    }
+
     public IReadOnlyDictionary<string, IReadOnlyList<string>> GetFormationPreview(Side side, IReadOnlyList<(string unitId, Cell cell)> layout)
     {
         var result = new Dictionary<string, IReadOnlyList<string>>();
