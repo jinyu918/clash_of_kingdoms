@@ -112,7 +112,7 @@ public sealed partial class KingdomsDemo : MonoBehaviour
         tactics=false;
         status="";
         switchTime=-1;
-        dragging=down=false;
+        tutorialPressed=dragging=down=false;
         preview=game.Preview(Side.Player);
     }
     private void ClearSelection()
@@ -147,7 +147,7 @@ public sealed partial class KingdomsDemo : MonoBehaviour
             if (selected!="" || moving!=null || spell!=null) ClearSelection();
             else popup=Popup.Pause;
         }
-        down=dragging=false;
+        tutorialPressed=down=dragging=false;
     }
     private void Update()
     {
@@ -222,7 +222,11 @@ public sealed partial class KingdomsDemo : MonoBehaviour
         interactive=popup==Popup.None;
         if (page==Page.Match && game.Report==null)
         {
-            if (interactive && button==0) HandleMap(type);
+            if (interactive && button==0 && !repaint)
+            {
+                if (HandleTutorialButton(type)) return;
+                HandleMap(type);
+            }
             DrawBattle();
         }
         else

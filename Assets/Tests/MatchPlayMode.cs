@@ -117,6 +117,50 @@ public class MatchPlayMode
         }
     }
 
+    [TestCase(1280,600)]
+    [TestCase(1920,619)]
+    public void SkippingCoverTutorialDisarmsPlacementWithoutSpending(int width,int skipY)
+    {
+        int previous=PlayerPrefs.GetInt("intro",-1);
+        try
+        {
+            PlayerPrefs.SetInt("intro",0);
+            viewport=new Vector2(width,width*9/16);
+            Click(140,500);
+            Click(400,595);
+            var team=StartGame(width).GetSide(Side.Player);
+            Click(700,650);
+            Click(448,324);
+            Click(214,650);
+            Click(584,324);
+            Assert.AreEqual(500,team.Gold);
+            Assert.AreEqual(2,team.Statues.Count);
+
+            Send(EventType.MouseDown,1218,skipY);
+            Send(EventType.MouseDrag,680,324);
+            Send(EventType.MouseUp,680,324);
+            Assert.AreEqual(0,PlayerPrefs.GetInt("intro"));
+            Assert.AreEqual(0,ui.CameraOffset);
+            Assert.AreEqual(2,team.Statues.Count);
+            Click(1218,skipY);
+            Assert.AreEqual(1,PlayerPrefs.GetInt("intro"),"Skip must dismiss the tutorial");
+            Assert.AreEqual(500,team.Gold);
+            Assert.AreEqual(2,team.Statues.Count);
+            Click(680,324);
+            Assert.AreEqual(500,team.Gold,"Skip must exit placement mode");
+            Assert.AreEqual(2,team.Statues.Count);
+            Click(214,650);
+            Click(680,324);
+            Assert.AreEqual("H3",team.Statues[new Cell(3,5)].UnitId);
+        }
+        finally
+        {
+            if (previous==-1) PlayerPrefs.DeleteKey("intro");
+            else PlayerPrefs.SetInt("intro",previous);
+            PlayerPrefs.Save();
+        }
+    }
+
     [Test]
     public void PannedBoardKeepsStoneAndGateClicksAligned()
     {

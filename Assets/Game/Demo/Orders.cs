@@ -7,6 +7,24 @@ namespace ClashOfKingdoms.Demo
 {
 public sealed partial class KingdomsDemo
 {
+    private static readonly Rect TutorialButton=new(1172,580,92,40);
+    private bool tutorialPressed;
+
+    private bool HandleTutorialButton(EventType type)
+    {
+        if (type==EventType.MouseDown) tutorialPressed=tutorial && TutorialButton.Contains(mouse);
+        if (!tutorialPressed) return false;
+        if (type!=EventType.MouseUp) return true;
+        tutorialPressed=false;
+        if (!TutorialButton.Contains(mouse)) return true;
+        tutorial=false;
+        ClearSelection();
+        PlayerPrefs.SetInt("intro",1);
+        PlayerPrefs.Save();
+        Notify(guideStep==4?"新手引导已完成":"已跳过新手引导");
+        return true;
+    }
+
     private void HandBar()
     {
         Plaque(14,580,366,40);
@@ -31,10 +49,11 @@ public sealed partial class KingdomsDemo
         float phase=Mathf.Clamp01((Time.unscaledTime-switchTime)/.25f);
         float y=618+108*(1-Mathf.Abs(phase*2-1));
         bool cards=phase<.5f?!tactics:tactics;
+        bool overTutorial=tutorial && TutorialButton.Contains(mouse);
         for(int i=0;i<7;i++)
         {
             int x=157+158*i;
-            bool hover=Over(x,y,150,98);
+            bool hover=!overTutorial && Over(x,y,150,98);
             if (!cards)
             {
                 var u=rules.Units[hand[i]];
@@ -47,7 +66,7 @@ public sealed partial class KingdomsDemo
                 Center(x+(game.Wave==50?0:18),y+63,game.Wave==50?150:134,24,game.Wave==50?"禁止建造":$"{u.Cost} 金",15,
                     active?Pitch:game.Wave==50 || u.Cost>Player.Gold?Red:Amber,true);
                 if (hover) hint=u.Passive+"    "+u.Description;
-                if (phase==1 && Tap(x,y,150,98))
+                if (phase==1 && hover && Tap(x,y,150,98))
                 {
                     ClearSelection();
                     if (game.Wave==50) Notify("末轮不再出兵");
@@ -67,7 +86,7 @@ public sealed partial class KingdomsDemo
                 Center(x,y+63,150,24,!owned?$"购买  {card!.Price} 金":cd>0?$"{cd/1000d:0.0} 秒":"可施放",15,active?Pitch:owned?cd>0?Steel:Mint:Amber);
                 if (hover) hint=card!=null ? $"{card.Detail}  ·  半径 {card.Radius} 格  ·  冷却 {card.CooldownMs/1000} 秒" :
                     i==5 ? "家园内友军移速翻倍 2.5 秒，策略共享 45.9 秒冷却" : "家园内友军停移 2 秒，仍可攻击，策略共享 45.9 秒冷却";
-                if (phase==1 && Tap(x,y,150,98))
+                if (phase==1 && hover && Tap(x,y,150,98))
                 {
                     ClearSelection();
                     if (cd>0) Notify("冷却尚未结束");
@@ -97,13 +116,9 @@ public sealed partial class KingdomsDemo
                 3=>"④  点击顶部「返回家园」，观察第二波增援。",
                 _=>"教学完成。点石像可进化，点击法术与策略可购买法术。"
             };
-            if (!notice && previewText=="" && spell==null && moving==null && !tactics && mouse.y<600) hint=tip;
-            if (Button(1172,580,92,40,guideStep==4?"完成":"跳过",false,true,14))
-            {
-                tutorial=false;
-                PlayerPrefs.SetInt("intro",1);
-                PlayerPrefs.Save();
-            }
+            if (!notice && previewText=="" && spell==null && moving==null && !tactics && (mouse.y<600 || overTutorial)) hint=tip;
+            if (repaint) Button(TutorialButton.x,TutorialButton.y,TutorialButton.width,TutorialButton.height,
+                guideStep==4?"完成":"跳过",false,true,14);
         }
         Center(394,579,teach?766:862,37,hint,16,notice?Amber:Ivory);
     }
