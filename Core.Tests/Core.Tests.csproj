@@ -8,6 +8,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="..\Assets\Game\Core\*.cs" />
-    <Compile Include="Program.cs" />
+    <Compile Include="*.cs" />
+    <None Include="../Assets/Resources/*.txt" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

@@ -1,3 +1,4 @@
+#nullable enable
 using System;
 using UnityEngine;
 using ClashOfKingdoms;
@@ -83,7 +84,7 @@ public sealed class KingdomsDemo : MonoBehaviour
 
     private static GameController NewGame()
     {
-        var game = new GameController(RuleConfig.CreateDefault(), new System.Random(7));
+        var game = new GameController(Resources.Load<GameRules>("GameRules").Load(), new System.Random(7));
         game.ConfirmDeck(new[] { "H1", "H2", "H3", "H4", "H5", "H6", "H7" }, Difficulty.Normal, out _);
         return game;
     }

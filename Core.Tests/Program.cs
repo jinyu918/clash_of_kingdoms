@@ -11,7 +11,12 @@ public static class Program
 {
 public static void Main()
 {
-var rules = RuleConfig.CreateDefault();
+var rules = RuleConfig.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Troops.txt")),
+    File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Upgrades.txt")),
+    File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Spells.txt")));
+AssertEx.Equal(100, rules.Evolutions.Values.SelectMany(x => x).Sum(x => x.Tiers.Count), "all upgrade steps");
+AssertEx.Equal(3, rules.Evolutions["O7"][0].Tiers.Count, "O7 A3");
+AssertEx.Equal(405, rules.Evolutions["H3"][0].Tiers[1].Apply(rules.Units["H3"]).MaxHp, "absolute tier growth");
 AssertEx.True(rules.Validate(out var issues), string.Join("; ", issues));
 AssertEx.Equal(21, rules.Units.Count, "unit count");
 AssertEx.Equal(10, rules.Units.Values.Count(x => x.Range == RangeClass.Melee), "melee count");
@@ -96,7 +101,7 @@ var evolution = new GameController(rules, new Random(17));
 AssertEx.True(evolution.ConfirmDeck(deck, Difficulty.Normal, out var evolutionError), evolutionError);
 AssertEx.True(evolution.Build(Side.Player, "H3", new Cell(1, 1), out _), "build evolution knight");
 AssertEx.True(evolution.Evolve(Side.Player, 1, "H3-A", 1, out var evolutionMessage), evolutionMessage);
-AssertEx.Equal(560, evolution.GetSide(Side.Player).Gold, "evolution cost");
+AssertEx.Equal(500, evolution.GetSide(Side.Player).Gold, "evolution cost");
 AssertEx.Equal(1, evolution.GetSide(Side.Player).Statues.Single().Value.EvolutionTier, "evolution tier");
 evolution.Advance(RuleConfig.PreparationMs);
 AssertEx.Equal(345, evolution.GetSide(Side.Player).Soldiers.Single().Value.MaxHp, "evolved birth snapshot");
@@ -116,7 +121,7 @@ var spawned = formations.GetSide(Side.Player).Soldiers.Values.ToArray();
 AssertEx.True(spawned.First(x => x.Definition.Id == "H1").FormationIds.Contains("IronWall"), "iron wall effect");
 AssertEx.True(spawned.Where(x => x.Definition.Id == "H4").Any(x => x.FormationIds.Contains("Cover")), "cover effect");
 AssertEx.True(spawned.Where(x => x.Definition.Id == "H4").Any(x => x.FormationIds.Contains("Volley")), "volley effect");
-AssertEx.Equal(21, spawned.First(x => x.Definition.Id == "H1").Shield, "iron wall shield uses birth hp");
+AssertEx.Equal(22, spawned.First(x => x.Definition.Id == "H1").Shield, "iron wall shield uses birth hp");
 
 var strategy = new GameController(rules, new Random(23));
 AssertEx.True(strategy.ConfirmDeck(deck, Difficulty.Normal, out var strategyError), strategyError);
