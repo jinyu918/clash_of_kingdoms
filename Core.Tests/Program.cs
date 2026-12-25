@@ -105,7 +105,11 @@ AssertEx.Equal(500, evolution.GetSide(Side.Player).Gold, "evolution cost");
 AssertEx.Equal(1, evolution.GetSide(Side.Player).Statues.Single().Value.EvolutionTier, "evolution tier");
 evolution.Advance(RuleConfig.PreparationMs);
 AssertEx.Equal(345, evolution.GetSide(Side.Player).Soldiers.Single().Value.MaxHp, "evolved birth snapshot");
-AssertEx.True(evolution.GetFormationPreview(Side.Player, new[] { ("H4", new Cell(1, 1)), ("H3", new Cell(1, 2)) }).ContainsKey("H4"), "cover formation preview");
+AssertEx.True(evolution.Preview(Side.Player,"H4",new Cell(1,2))[new Cell(1,2)].Count==0,"no backwards cover");
+AssertEx.True(evolution.Build(Side.Player,"H3",new Cell(1,3),out _),"build cover partner");
+AssertEx.True(evolution.Preview(Side.Player,"H4",new Cell(1,2))[new Cell(1,2)].Contains("Cover"),"preview cover");
+AssertEx.Equal(100,empty.Rounds.Count,"both reports for 50 waves");
+AssertEx.Equal(250,empty.Rounds.Last().Reward,"last income");
 
 var formations = new GameController(rules, new Random(19));
 AssertEx.True(formations.ConfirmDeck(deck, Difficulty.Normal, out var formationsError), formationsError);

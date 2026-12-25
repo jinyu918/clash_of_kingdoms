@@ -56,7 +56,7 @@ public sealed record SideReport(Side Side, int Hp, int Gold, int Statues, int Sp
 public sealed record FinalReport(long DurationMs, int Wave, Outcome Outcome, IReadOnlyList<SideReport> Sides, IReadOnlyList<LedgerEntry> Ledger, IReadOnlyList<CombatEvent> Events);
 public sealed record UserSettings(double Volume, bool Fullscreen, bool ShowDamage, bool ScreenShake, int Width, int Height)
 {
-    public static UserSettings Default => new(.8, true, true, false, 1920, 1080);
+    public static UserSettings Default => new(.8, false, true, false, 1280, 720);
     public bool Validate(out string error)
     {
         if (double.IsNaN(Volume) || Volume < 0 || Volume > 1) { error = "音量必须在 0 到 1 之间"; return false; }
@@ -162,6 +162,7 @@ public static class Combat
     }
 }
 
+public sealed record RoundReport(int Wave, Side Side, int Reward, int Kills, int BreachGold, int Breaches, int LostHp);
 public sealed record LedgerEntry(Side Side, LedgerKind Kind, int Requested, int Applied, int Overflow, int Balance);
 public sealed class SideState
 {
@@ -172,6 +173,7 @@ public sealed class SideState
     public Dictionary<Cell, StatueState> Statues { get; } = new();
     public Dictionary<long, SoldierState> Soldiers { get; } = new();
     internal Dictionary<SpellKind,long> SpellReady { get; } = new();
+    internal int FirstEntry, StartHp = RuleConfig.InitialHp;
     public int Spawned { get; internal set; }
     public List<LedgerEntry> Ledger { get; } = new();
     internal SideState(Side side, int gold) { Side = side; Gold = gold; }
@@ -309,37 +311,6 @@ public sealed partial class GameController
 
     public long GetStrategyCooldownRemaining(Side side) => Math.Max(0, _strategyReadyAt[side] - _nowMs);
 
-    public bool ComputerAct(Difficulty difficulty, out string error)
-    {
-        var state = _sides[Side.Computer];
-        var cells = Enumerable.Range(1, RuleConfig.GridRows).SelectMany(row => Enumerable.Range(1, RuleConfig.GridColumns).Select(col => new Cell(row, col))).Where(cell => !state.Statues.ContainsKey(cell)).ToArray();
-        var choices = state.Deck.Where(id => _rules.Units[id].Cost <= state.Gold).ToArray();
-        if (choices.Length == 0 || cells.Length == 0) { error = "电脑没有合法建造项"; return false; }
-        string unitId;
-        if (difficulty == Difficulty.Easy) unitId = choices[_random.Next(choices.Length)];
-        else if (difficulty == Difficulty.Normal)
-        {
-            var meleeCount = state.Statues.Values.Count(x => _rules.Units[x.UnitId].Range == RangeClass.Melee);
-            unitId = choices.OrderBy(id => _rules.Units[id].Range == (meleeCount > state.Statues.Count / 2 ? RangeClass.Ranged : RangeClass.Melee) ? 0 : 1).ThenBy(id => _rules.Units[id].Cost).First();
-        }
-        else
-        {
-            var enemyUnits = _sides[Side.Player].Soldiers.Values.Select(x => x.Definition).ToArray();
-            unitId = choices.OrderByDescending(id => enemyUnits.Length == 0 ? 0 : enemyUnits.Average(enemy => _rules.Counters[_rules.Units[id].AttackType][enemy.ArmorType])).ThenBy(id => _rules.Units[id].Cost).First();
-        }
-        return Build(Side.Computer, unitId, cells[0], out error);
-    }
-
-    public IReadOnlyDictionary<string, IReadOnlyList<string>> GetFormationPreview(Side side, IReadOnlyList<(string unitId, Cell cell)> layout)
-    {
-        var result = new Dictionary<string, IReadOnlyList<string>>();
-        foreach (var item in layout)
-        {
-            var covered = layout.Where(x => x.cell.Row == item.cell.Row && x.cell.Col == item.cell.Col + 1 && _rules.Units[x.unitId].Range == RangeClass.Melee && _rules.Units[item.unitId].Range == RangeClass.Ranged).Select(x => "Cover").ToArray();
-            if (covered.Length > 0) result[item.unitId] = covered;
-        }
-        return result;
-    }
     public void Advance(long deltaMs)
     {
         if (deltaMs < 0 || _finished || Phase is not (Phase.Preparation or Phase.Battle)) return;
@@ -360,9 +331,29 @@ public sealed partial class GameController
         }
         StateChanged?.Invoke();
     }
+    public long UntilBoundary => RuleConfig.PreparationMs + Wave*RuleConfig.RoundMs - _nowMs;
+    private readonly List<RoundReport> _rounds = new();
+    public IReadOnlyList<RoundReport> Rounds => _rounds;
+    private void CloseRound()
+    {
+        foreach (var state in _sides.Values)
+        {
+            if (Wave>0)
+            {
+                var entries = state.Ledger.Skip(state.FirstEntry).ToArray();
+                int Income(LedgerKind kind) => entries.Where(x=>x.Kind==kind).Sum(x=>x.Applied);
+                _rounds.Add(new RoundReport(Wave,state.Side,Income(LedgerKind.RoundReward),Income(LedgerKind.KillReward),
+                    Income(LedgerKind.BreachReward),entries.Count(x=>x.Kind==LedgerKind.BreachReward),state.StartHp-state.Hp));
+            }
+            state.FirstEntry=state.Ledger.Count;
+            state.StartHp=state.Hp;
+        }
+    }
+
     private void CompleteBoundary()
     {
         if (Wave > 0) foreach (var state in _sides.Values) TryPost(state, LedgerKind.RoundReward, Economy.RoundReward(_rules.BaseGold, Wave), out _);
+        CloseRound();
         if (Wave >= RuleConfig.MaxRounds) { var hp = GetSide(Side.Player).Hp.CompareTo(GetSide(Side.Computer).Hp);
             Finish(OutcomeKind.Deadline, hp == 0 ? (Side?)null : hp > 0 ? Side.Player : Side.Computer); return; }
         Wave++; Phase = Phase.Battle; SpawnWave();
@@ -415,9 +406,24 @@ public sealed partial class GameController
         }
         return result.ToDictionary(x => x.Key, x => (IReadOnlyList<string>)x.Value.ToArray());
     }
+    public IReadOnlyDictionary<Cell,IReadOnlyList<string>> Preview(Side side, string? unit=null, Cell? cell=null, long moving=0)
+    {
+        var layout = _sides[side].Statues.Values.Where(x=>x.Id!=moving).ToList();
+        if (unit!=null && cell.HasValue && IsValidCell(cell.Value) && !layout.Any(x=>x.Cell.Equals(cell.Value)))
+            layout.Add(new StatueState(0,side,unit,cell.Value));
+        var effects = EvaluateFormations(layout);
+        return layout.ToDictionary(x=>x.Cell,x=>effects[x.Id]);
+    }
+
     private void Finish(OutcomeKind kind, Side? winner)
     {
         if (_finished) return;
+        if (kind!=OutcomeKind.Deadline)
+        {
+            if (UntilBoundary==0)
+                foreach (var state in _sides.Values) TryPost(state,LedgerKind.RoundReward,Economy.RoundReward(_rules.BaseGold,Wave),out _);
+            CloseRound();
+        }
         _finished = true;
         Phase = Phase.Finished;
         Outcome = new Outcome(kind, winner);
@@ -480,6 +486,7 @@ public sealed partial class GameController
         var state = _sides[side];
         if (!state.Soldiers.Remove(soldier.Id)) return;
         var victim = side == Side.Player ? Side.Computer : Side.Player;
+        if (side == Side.Player) _threatRow = 7 - (int)Math.Ceiling(soldier.Position.Y);
         var damage = Economy.BreachDamage(soldier.Definition.Cost);
         _sides[victim].Hp = Math.Max(0, _sides[victim].Hp - damage);
         _combatEvents.Add(new CombatEvent(_nowMs, side, soldier.Id, soldier.Definition.Id, soldier.Definition.Cost, true, null));
