@@ -45,7 +45,8 @@ internal static class SkillChecks
             var f=s.Add("H1",false,10.4);
             f.Hp=500;
             f.Grant("冰",Slow,10,0,3000);
-            s.Add("H2",false,10.7).Hp=900;
+            var ally=s.Add("H2",false,10.7);
+            ally.Hp=900;
             double d=skill.Id switch
             {
                 "H3-B1" or "O1-B1" or "O1-B2"=>2.5,
@@ -68,9 +69,7 @@ internal static class SkillChecks
             Equal(skill.Name,a.LastSkill,skill.Id+" cast selected");
             Equal((long)skill.CooldownMs,a.Ready[i],skill.Id+" independent cooldown");
             Equal(1000L,a.NextCast,skill.Id+" global interval");
-            bool changed = a.Effects.Count>0 || b.Effects.Count!=2 || b.Hp!=750 || c.Hp!=2000 || c.Effects.Count>0 ||
-                f.Hp!=500 || f.Effects.Count!=1 || a.Hp!=750 || s.Field.Fires.Count>0;
-            True(changed, skill.Id+" must apply an effect");
+            CheckEffect(skill.Id,a,b,c,f,ally,s.Field);
             a.LastSkill="";
             a.NextCast=0;
             s.Field.AutoCast(a,target,b);
@@ -84,17 +83,141 @@ internal static class SkillChecks
                     s.Field.Step(1000,1);
                     Equal(721,b.Hp,"24 fire plus 5 poison after caster dies");
                     break;
-                case "H5-B2": Equal(0,b.TotalShield,"strip before hit"); Equal(740,b.Hp,"damage after strip"); break;
-                case "E5-B2": True(!f.Has(Slow) && f.Hp==530,"cleanse and heal"); break;
-                case "E5-A2": Equal(25,f.TotalShield,"full moon shield"); Equal(545,f.Hp,"full moon heal"); break;
-                case "O7-A1": Equal(8,c.Sum(Poison),"copy host poison"); break;
+                case "H5-B2": Equal(0,b.TotalShield,"strip before hit"); break;
+                case "E5-A2": Equal(545,f.Hp,"full moon heal"); break;
                 case "O7-A3": Equal(1000L,b.Effects.First(x=>x.Kind==Poison).Next,"detonation preserves tick"); break;
                 case "O3-A1": Equal(811,a.Hp,"leech actual damage"); break;
             }
         }
         Passives(rules);
         Spells(rules);
+        CoverAndPriority(rules);
         Console.WriteLine("Checked 100 active skills, 21 passives and five spells");
+    }
+
+    private static void CheckEffect(string id,SoldierState caster,SoldierState primary,SoldierState other,
+        SoldierState wounded,SoldierState ally,Battlefield field)
+    {
+        void Damage(int first,int second=0)
+        {
+            Equal(first,750-primary.Hp,id+" first damage");
+            Equal(second,2000-other.Hp,id+" second damage");
+        }
+        void Status(Modifier kind,int power,long end,params SoldierState[] targets)
+        {
+            foreach (var target in targets)
+            {
+                var effect=target.Effects.SingleOrDefault(e=>e.Kind==kind && (e.Name==id || kind==Poison));
+                True(effect!=null && effect.Power==power && effect.End==end,id+" "+kind+" on "+target.Id);
+            }
+        }
+        switch(id)
+        {
+            case "H1-A1": Status(Armor,15,3000,caster); break;
+            case "H1-A2": Status(Shield,30,4000,caster,wounded); Equal(0,ally.TotalShield,id); break;
+            case "H1-B1": Damage(90); break;
+            case "H1-B2": Status(Rate,-20,2000,primary); break;
+            case "H1-B3": Damage(113,72); break;
+            case "H2-A1": Status(Shield,45,4000,caster); break;
+            case "H2-A2": Status(Pierce,-30,4000,wounded,ally); break;
+            case "H2-B1": Status(Shield,50,4000,wounded); Equal(0,ally.TotalShield,id); break;
+            case "H2-B2": Damage(113); Status(Root,1,1500,primary); break;
+            case "H3-A1": Status(Shield,60,4000,caster); break;
+            case "H3-A2": Status(Taken,-20,3000,caster,wounded,ally); break;
+            case "H3-B1": Status(Move,70,2000,caster); break;
+            case "H3-B2": Damage(147,47); break;
+            case "H3-B3": Damage(234); break;
+            case "H4-A1": Damage(104); break;
+            case "H4-A2": Damage(52); Status(Root,1,1500,primary); break;
+            case "H4-B1": Damage(86); break;
+            case "H4-B2": Status(Rate,30,3000,caster); break;
+            case "H4-B3": Damage(87,64); break;
+            case "H5-A1": Damage(40,68); break;
+            case "H5-A2":
+                var fire=field.Fires.Single();
+                True(fire.Center.Equals(primary.Position) && fire.Next==1000 && fire.End==3000,id);
+                break;
+            case "H5-B1": Damage(61); break;
+            case "H5-B2": Damage(10); break;
+            case "H5-B3": Damage(97); break;
+            case "H6-A1": Status(Armor,-15,4000,primary); break;
+            case "H6-A2": Damage(85,62); break;
+            case "H6-B1": Damage(125); break;
+            case "H6-B2": Damage(75,55); Status(Slow,35,2000,primary,other); break;
+            case "H7-A1": Damage(37,62); break;
+            case "H7-A2": Damage(52,88); Status(Rate,-15,2000,primary,other); break;
+            case "H7-B1": Status(Shield,85,4000,wounded); Equal(0,ally.TotalShield,id); break;
+            case "H7-B2": Damage(33,57); Status(Root,1,1000,primary,other); break;
+            case "H7-B3": Status(Rate,25,4000,wounded,ally); break;
+            case "E1-A1": Damage(113); Status(Armor,-8,3000,primary); break;
+            case "E1-A2": Damage(226); Equal(750,caster.Hp,id); break;
+            case "E1-B1": Status(Taken,-20,2000,caster); break;
+            case "E1-B2": Damage(158); break;
+            case "E1-B3": Damage(146,94); break;
+            case "E2-A1": Status(Root,1,1500,primary); break;
+            case "E2-A2": Damage(96,35); break;
+            case "E2-B1": Status(Shield,45,4000,caster); break;
+            case "E2-B2": Status(Rate,-25,3000,primary,other); break;
+            case "E2-B3": Status(Armor,25,4000,caster,wounded,ally); break;
+            case "E3-A1": Status(Regen,25,3000,caster); break;
+            case "E3-A2": True(wounded.Hp==565 && ally.Hp==965 && caster.Hp==750,id); break;
+            case "E3-B1": Status(Root,1,1500,primary,other); break;
+            case "E3-B2": Status(Shield,110,5000,caster); break;
+            case "E3-B3": Status(Magic,-35,4000,wounded,ally); break;
+            case "E4-A1": Damage(113); break;
+            case "E4-A2": Status(Pierce,20,4000,primary); break;
+            case "E4-B1": Damage(52); Status(Slow,40,2000,primary); break;
+            case "E4-B2": Damage(61,45); break;
+            case "E4-B3": Damage(0,115); break;
+            case "E5-A1": True(wounded.Hp==560 && ally.Hp==900,id); break;
+            case "E5-A2": Status(Shield,25,3000,wounded,ally); Equal(945,ally.Hp,id); break;
+            case "E5-B1": Status(Rate,20,3000,wounded,ally); break;
+            case "E5-B2": True(!wounded.Has(Slow) && wounded.Hp==530 && ally.Hp==900,id); break;
+            case "E5-B3": Status(Attack,20,4000,wounded,ally); break;
+            case "E6-A1": Damage(0,143); break;
+            case "E6-A2": Damage(79,62); break;
+            case "E6-B1": Damage(55); break;
+            case "E6-B2": Damage(46,78); Status(Rate,-25,3000,primary,other); break;
+            case "E7-A1": Status(Slow,45,3000,primary,other); break;
+            case "E7-A2": Damage(65); Status(Root,1,1500,primary); break;
+            case "E7-B1": Damage(61,45); break;
+            case "E7-B2": Status(Armor,-15,4000,primary); break;
+            case "E7-B3": Damage(78,58); break;
+            case "O1-A1": Damage(79); Status(Rate,-15,2000,primary); break;
+            case "O1-A2": Status(Shield,25,3000,caster); Status(Rate,35,3000,caster); break;
+            case "O1-B1": Status(Move,50,2000,caster); break;
+            case "O1-B2": Damage(102); Status(Slow,30,2000,primary); break;
+            case "O1-B3": Damage(90,58); Status(Shield,30,3000,caster); break;
+            case "O2-A1": Status(Root,1,1500,primary); Status(Rate,-20,2000,primary); break;
+            case "O2-A2": Damage(139); Status(Heal,-40,3000,primary); break;
+            case "O2-B1": Status(Armor,25,4000,caster); break;
+            case "O2-B2": Status(Shield,45,4000,caster,wounded); Equal(0,ally.TotalShield,id); break;
+            case "O2-B3": Status(Rate,25,4000,wounded,ally); break;
+            case "O3-A1": Damage(102); break;
+            case "O3-A2": Damage(79,50); Equal(800,caster.Hp,id); break;
+            case "O3-B1": Status(Armor,-15,4000,primary); break;
+            case "O3-B2": Damage(136,58); break;
+            case "O3-B3": Damage(192); Status(Rate,-30,3000,primary); break;
+            case "O4-A1": Damage(62,40); Status(Slow,40,3000,primary,other); break;
+            case "O4-A2": Damage(96,61); Status(Root,1,1000,primary,other); break;
+            case "O4-B1": Status(Magic,-30,4000,caster); break;
+            case "O4-B2": Status(Shield,160,5000,caster); break;
+            case "O4-B3": Status(Taken,-25,4000,caster,wounded,ally); break;
+            case "O5-A1": Damage(61); Status(Heal,-35,4000,primary); break;
+            case "O5-A2": Damage(139); break;
+            case "O5-B1": Damage(70); Status(Slow,40,2000,primary); break;
+            case "O5-B2": Damage(96,38); break;
+            case "O6-A1": Status(Armor,-15,4000,other); break;
+            case "O6-A2": Status(Heal,-45,4000,primary,other); break;
+            case "O6-B1": Status(Rate,20,3000,wounded,ally); break;
+            case "O6-B2": Status(Attack,15,3000,wounded,ally); True(wounded.Hp==545 && ally.Hp==945,id); break;
+            case "O7-A1": Status(Poison,8,3000,other); break;
+            case "O7-A2": Status(Magic,15,4000,primary,other); break;
+            case "O7-A3": Damage(66); break;
+            case "O7-B1": Status(Shield,70,4000,caster); break;
+            case "O7-B2": Status(Pierce,-30,4000,caster,wounded,ally); break;
+            default: throw new InvalidOperationException(id);
+        }
     }
 
     private static void Passives(RuleConfig rules)
@@ -155,6 +278,38 @@ internal static class SkillChecks
                 default: throw new Exception(id);
             }
         }
+    }
+
+    private static void CoverAndPriority(RuleConfig rules)
+    {
+        foreach (bool mirrored in new[]{false,true})
+        {
+            var s=new Scene(rules);
+            var a=s.Add("H4",mirrored,mirrored?14:10);
+            var b=s.Add("H1",!mirrored,mirrored?10:14);
+            b.Grant("fixture",Armor,-10,0,5000);
+            a.FirstHitPending=true;
+            a.NextAttackMs=0;
+            s.Field.Step(1,1);
+            s.Field.Step(401,400);
+            Equal(1875,b.Hp,"covered first arrow");
+            s.Field.Step(1001,600);
+            s.Field.Step(1401,400);
+            Equal(1775,b.Hp,"second arrow");
+        }
+        var group=new Scene(rules);
+        var user=group.Add("H1",false,10);
+        user.Route=rules.Evolutions["H1"][1];
+        user.Tier=3;
+        group.Add("H2",true,10.5);
+        group.Add("H2",true,10.6);
+        group.Field.Step(1,1);
+        Equal("回旋连斩",user.LastSkill,"highest eligible tier");
+        group.Field.Step(1000,999);
+        Equal(0L,user.Ready[1],"lower tier waits for interval");
+        group.Field.Step(1001,1);
+        Equal("挑剑",user.LastSkill,"retained lower tier");
+        Equal(0,user.Hits,"active skills are not attacks");
     }
 
     private static void Spells(RuleConfig rules)

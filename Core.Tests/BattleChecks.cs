@@ -28,6 +28,27 @@ internal static class BattleChecks
         Equal(Side.Player,race.Outcome!.Value.Winner!.Value,"later crossing cannot force draw");
         Equal(1,race.CombatEvents.Count,"only first soldier crossed");
 
+        var simultaneous=Create(rules);
+        foreach (var s in simultaneous.Sides.Values)
+        {
+            simultaneous.Build(s.Side,"H1",new Cell(1,1),out _);
+            s.Hp=1;
+        }
+        simultaneous.Build(Side.Player,"H1",new Cell(2,1),out _);
+        simultaneous.Advance(35000);
+        var blue=simultaneous.GetSide(Side.Player);
+        var red=simultaneous.GetSide(Side.Computer);
+        blue.Soldiers[1].Position=new Vec2(20,1);
+        blue.Soldiers[2].Position=new Vec2(20,2);
+        blue.Soldiers[2].Hp=1;
+        blue.Soldiers[2].Grant("毒牙",Modifier.Poison,8,35000,3000,red.Soldiers[3]);
+        red.Soldiers[3].Position=new Vec2(4,1);
+        simultaneous.Advance(1050);
+        Equal(OutcomeKind.Draw,simultaneous.Outcome!.Value.Kind,"same-time breach draw");
+        Equal(2,simultaneous.CombatEvents.Count(e=>e.Breach),"two surviving breaches");
+        Equal(2L,simultaneous.CombatEvents.Single(e=>!e.Breach).SoldierId,"death beats crossing");
+        Equal(1,simultaneous.FinalReportCount,"single terminal result");
+
         var last=Create(rules);
         last.Advance(1357999);
         True(last.Build(Side.Player,"H3",new Cell(1,1),out _),"before last wave");
