@@ -25,7 +25,7 @@ internal static class BattleChecks
         race.SetSoldierPositionForTest(Side.Player,1,new Vec2(20.99,3));
         race.SetSoldierPositionForTest(Side.Computer,2,new Vec2(3.02,3));
         race.Advance(50);
-        Equal(35010L,race.NowMs,"earliest crossing wins inside a frame");
+        Equal(35013L,race.NowMs,"earliest crossing wins inside a frame");
         Equal(Side.Player,race.Outcome!.Value.Winner!.Value,"later crossing cannot force draw");
         Equal(1,race.CombatEvents.Count,"only first soldier crossed");
 
@@ -44,7 +44,7 @@ internal static class BattleChecks
         blue.Soldiers[2].Hp=1;
         blue.Soldiers[2].Grant("毒牙",Modifier.Poison,8,35000,3000,red.Soldiers[3]);
         red.Soldiers[3].Position=new Vec2(4,1);
-        simultaneous.Advance(1050);
+        simultaneous.Advance(1300);
         Equal(OutcomeKind.Draw,simultaneous.Outcome!.Value.Kind,"same-time breach draw");
         Equal(2,simultaneous.CombatEvents.Count(e=>e.Breach),"two surviving breaches");
         Equal(2L,simultaneous.CombatEvents.Single(e=>!e.Breach).SoldierId,"death beats crossing");
@@ -60,7 +60,7 @@ internal static class BattleChecks
         Equal(60,last.GetSide(Side.Player).Ledger.Last().Applied,"last sale refund");
         last.GetSide(Side.Computer).Hp=1;
         last.GetSide(Side.Player).Soldiers[1].HoldUntilMs=1372000;
-        last.GetSide(Side.Player).Soldiers[1].Position=new Vec2(8,3);
+        last.GetSide(Side.Player).Soldiers[1].Position=new Vec2(10.6,3);
         last.Advance(27000);
         Equal(1385000L,last.NowMs,"breach on deadline");
         Equal(OutcomeKind.Elimination,last.Outcome!.Value.Kind,"lethal takes priority");
@@ -120,7 +120,7 @@ internal static class BattleChecks
             Equal(guard.Id,fighter.LockedId,"acquire a target up to two rows away");
             True(fighter.Position.DistanceSquared(guard.Position)<1+rows*rows,"close on the target");
             True(guard.Hp==guard.MaxHp && fighter.Hits==0 && fighter.LastSkill=="","no attack or contact skill during pursuit");
-            for (int i=0;i<100 && guard.Hp==guard.MaxHp;i++) game.Advance(25);
+            for (int i=0;i<200 && guard.Hp==guard.MaxHp;i++) game.Advance(25);
             double dx=direction*(BattlefieldLayout.PixelX(guard.Position.X)-BattlefieldLayout.PixelX(fighter.Position.X));
             double dy=(guard.Position.Y-fighter.Position.Y)*72;
             True(dx>25 && dx*dx+dy*dy<=44*44,"first damage requires contact on the enemy's front");

@@ -21,6 +21,9 @@ AssertEx.True(rules.Validate(out var issues), string.Join("; ", issues));
 AssertEx.Equal(21, rules.Units.Count, "unit count");
 AssertEx.Equal(10, rules.Units.Values.Count(x => x.Range == RangeClass.Melee), "melee count");
 AssertEx.Equal(11, rules.Units.Values.Count(x => x.Range == RangeClass.Ranged), "ranged count");
+AssertEx.True(Math.Abs(rules.Units["H1"].Speed-.8)<.000001, "movement speed scale");
+AssertEx.True(Math.Abs(rules.Units["H4"].Reach-3)<.000001, "ranged reach scale");
+AssertEx.True(Math.Abs(rules.Evolutions["H4"][0].Tiers[0].Apply(rules.Units["H4"]).Reach-3.4)<.000001, "ranged reach growth scale");
 
 var deck = new[] { "H1", "H2", "H3", "H4", "H5", "H6", "H7" };
 AssertEx.True(DeckValidator.Validate(rules, deck, out _), "legal deck");

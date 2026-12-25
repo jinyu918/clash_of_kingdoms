@@ -101,7 +101,7 @@ internal sealed partial class Battlefield
             case "H3-B1": return !engaged && Close(4) && Self(Move,70,2);
             case "H3-B2": return Cleave(130,1,1,65);
             case "H3-B3": return t?.Health<=.4 && Main(180,20);
-            case "H4-A1": return t!=null && Distance(a,t)>=16 && Main(120);
+            case "H4-A1": return t!=null && Distance(a,t)>=RangedDistanceSquared(4) && Main(120);
             case "H4-A2": return Strike(60,Root,1,1.5);
             case "H4-B1": return t!=null && DoubleHit(t,50);
             case "H4-B2": return engaged && Self(Rate,30,3);
@@ -143,11 +143,11 @@ internal sealed partial class Battlefield
             case "E3-B1": return Area(2,3,x=>Buff(x,Root,1,1.5));
             case "E3-B2": return a.Health<=.75 && Self(Shield,110,5);
             case "E3-B3": return Allies(3,3,x=>Buff(x,Magic,-35,4),x=>x.Health<=.6);
-            case "E4-A1": return t!=null && Distance(a,t)>=16 && Main(130);
+            case "E4-A1": return t!=null && Distance(a,t)>=RangedDistanceSquared(4) && Main(130);
             case "E4-A2": return Strike(0,Pierce,20,4);
             case "E4-B1": return Strike(60,Slow,40,2);
             case "E4-B2": return Area(range,3,x=>Hit(x,70),2);
-            case "E4-B3": return Select(1,x=>Distance(a,x)>=25,x=>Hit(x,180),x=>-Distance(a,x));
+            case "E4-B3": return Select(1,x=>Distance(a,x)>=RangedDistanceSquared(5),x=>Hit(x,180),x=>-Distance(a,x));
             case "E5-A1": return Allies(4,1,x=>Restore(x,60),x=>x.Health<=.65);
             case "E5-A2": return Allies(4,3,x=> { Restore(x,45); Buff(x,Shield,25,3); },Wounded,2);
             case "E5-B1": return Inspire(2,Rate,20,3);
@@ -212,6 +212,9 @@ internal sealed partial class Battlefield
             case "O7-B2": return a.Health<=.65 && Aura(2,2,Pierce,-30,4);
             default: throw new InvalidOperationException(skill.Id);
         }
+
+        static double RangedDistanceSquared(double original格数)
+            => Math.Pow(original格数*BalanceScale.RangedReach,2);
     }
 }
 }

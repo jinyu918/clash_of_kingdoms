@@ -9,6 +9,11 @@ namespace ClashOfKingdoms
 {
 public enum Growth { Health, Attack, Rate, Speed, Armor, Reach, Passive }
 public enum SpellKind { Lightning, Frost, Heal, Barrier, Anthem }
+internal static class BalanceScale
+{
+    public const double RangedReach = 2d/3d;
+    public const double MoveSpeed = 4d/5d;
+}
 public sealed record Spell(SpellKind Kind, string Name, int Price, double Radius, int Power, int DurationMs, int CooldownMs)
 {
     public bool Friendly => Kind != SpellKind.Lightning && Kind != SpellKind.Frost;
@@ -34,7 +39,7 @@ public sealed record EvolutionTier(string Id, int Price, Growth Stat, double Val
             Growth.Attack => unit with { Attack = Increased(unit.Attack) },
             Growth.Rate => unit with { AttacksPerSecond = unit.AttacksPerSecond * (1 + Value / 100) },
             Growth.Speed => unit with { Speed = unit.Speed * (1 + Value / 100) },
-            Growth.Reach => unit with { Reach = unit.Reach + Value },
+            Growth.Reach => unit with { Reach = unit.Reach + Value * (unit.Range==RangeClass.Ranged ? BalanceScale.RangedReach : 1) },
             Growth.Armor => unit with { Armor = unit.Armor + (int)Value },
             _ => unit
         };
@@ -101,13 +106,18 @@ public sealed class RuleConfig
             yield return r;
         }
     }
-    private static UnitDefinition ParseUnit(string[] r) => new(r[0],r[1],r[0][0] switch
-        { 'H'=>"人类", 'E'=>"精灵", 'O'=>"兽族", _=>throw new InvalidDataException(r[0]) },
-        r[2] switch { "近战"=>RangeClass.Melee, "远程" or "远程飞行"=>RangeClass.Ranged, _=>throw new InvalidDataException(r[2]) },
-        int.Parse(r[4]),int.Parse(r[5]),int.Parse(r[6]),Number(r[7]),Number(r[8]),Number(r[9]),
-        r[10] switch { "普通"=>AttackType.Normal, "魔法"=>AttackType.Magic, "穿刺"=>AttackType.Pierce, _=>throw new InvalidDataException(r[10]) },
-        r[11] switch { "轻甲"=>ArmorType.Light, "中甲"=>ArmorType.Medium, "重甲"=>ArmorType.Heavy, _=>throw new InvalidDataException(r[11]) },
-        int.Parse(r[12]),r[13],r[14],r[3],r[2]=="远程飞行");
+    private static UnitDefinition ParseUnit(string[] r)
+    {
+        var range=r[2] switch { "近战"=>RangeClass.Melee, "远程" or "远程飞行"=>RangeClass.Ranged,
+            _=>throw new InvalidDataException(r[2]) };
+        return new UnitDefinition(r[0],r[1],r[0][0] switch
+            { 'H'=>"人类", 'E'=>"精灵", 'O'=>"兽族", _=>throw new InvalidDataException(r[0]) },
+            range,int.Parse(r[4]),int.Parse(r[5]),int.Parse(r[6]),Number(r[7]),
+            Number(r[8])*BalanceScale.MoveSpeed,Number(r[9])*(range==RangeClass.Ranged?BalanceScale.RangedReach:1),
+            r[10] switch { "普通"=>AttackType.Normal, "魔法"=>AttackType.Magic, "穿刺"=>AttackType.Pierce, _=>throw new InvalidDataException(r[10]) },
+            r[11] switch { "轻甲"=>ArmorType.Light, "中甲"=>ArmorType.Medium, "重甲"=>ArmorType.Heavy, _=>throw new InvalidDataException(r[11]) },
+            int.Parse(r[12]),r[13],r[14],r[3],r[2]=="远程飞行");
+    }
 
     public bool Validate(out IReadOnlyList<string> issues)
     {

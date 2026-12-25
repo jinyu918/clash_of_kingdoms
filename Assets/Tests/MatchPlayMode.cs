@@ -104,14 +104,14 @@ public class MatchPlayMode
         var soldier=game.GetSide(side).Soldiers.Values.Single();
         float start=ForgeMap.X(soldier.Position.X);
         Assert.AreEqual(side==Side.Player?256:3584,start,.001);
-        double step=side==Side.Player?15.6:-15.6;
-        for (int i=1;i<=196;i++)
+        double step=side==Side.Player?12.48:-12.48;
+        for (int i=1;i<=245;i++)
         {
             game.Advance(100);
             float current=ForgeMap.X(soldier.Position.X);
             Assert.AreEqual(start+i*step,current,.001,$"after {i*100} ms");
         }
-        game.Advance(66);
+        game.Advance(83);
         Assert.IsEmpty(game.CombatEvents);
         game.Advance(1);
         Assert.IsTrue(game.CombatEvents.Single().Breach);
@@ -128,9 +128,9 @@ public class MatchPlayMode
         Assert.AreEqual(968,ForgeMap.X(soldier.Position.X),.001);
         Assert.IsTrue(game.UseStrategy(Side.Player,StrategyKind.Charge,out error),error);
         game.Advance(2500);
-        Assert.AreEqual(1748,ForgeMap.X(soldier.Position.X),.001);
+        Assert.AreEqual(1592,ForgeMap.X(soldier.Position.X),.001);
         game.Advance(1000);
-        Assert.AreEqual(1904,ForgeMap.X(soldier.Position.X),.001);
+        Assert.AreEqual(1716.8f,ForgeMap.X(soldier.Position.X),.001f);
     }
 
     [Test]

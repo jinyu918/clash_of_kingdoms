@@ -144,10 +144,10 @@ internal static class AcceptanceChecks
             for (int i=0;i<3;i++)
             {
                 bool local=i==(side==Side.Player?0:2);
-                Equal(local ? (strategy==StrategyKind.Charge ? 2d:0d) : 1d,people[i].MoveRate(35000),"zone");
+                Equal(local ? (strategy==StrategyKind.Charge ? 1.6d:0d) : .8d,people[i].MoveRate(35000),"zone");
             }
             map.Advance(strategy==StrategyKind.Charge?2500:2000);
-            Equal(1d,people[side==Side.Player?0:2].MoveRate(map.NowMs),"effect expires");
+            Equal(.8d,people[side==Side.Player?0:2].MoveRate(map.NowMs),"effect expires");
             map.Advance(80900-map.NowMs-1);
             Equal(1L,map.GetStrategyCooldownRemaining(side),"one millisecond left");
             map.Advance(1);
@@ -239,13 +239,13 @@ internal static class AcceptanceChecks
         archer.Position=new Vec2(10,3);
         var first=red.Soldiers[2];
         var second=red.Soldiers[3];
-        first.Position=new Vec2(13,4);
-        second.Position=new Vec2(13,2);
+        first.Position=new Vec2(12.8,4);
+        second.Position=new Vec2(12.8,2);
         foreach (var u in red.Soldiers.Values) u.NextAttackMs=100000;
         g.Advance(25);
         Equal(first.Id,archer.LockedId,"tie");
         var next=archer.NextAttackMs;
-        second.Position=new Vec2(11,3);
+        second.Position=new Vec2(11.4,3);
         g.Advance(25);
         Equal(first.Id,archer.LockedId,"stable lock");
         first.Hp=1;

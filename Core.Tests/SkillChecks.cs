@@ -50,9 +50,9 @@ internal static class SkillChecks
             double d=skill.Id switch
             {
                 "H3-B1" or "O1-B1" or "O1-B2"=>2.5,
-                "H4-A1" or "E4-A1"=>4,
+                "H4-A1" or "E4-A1"=>2.7,
                 "E2-A1"=>1.4,
-                "E4-B3"=>5.3,
+                "E4-B3"=>3.4,
                 _=>.7
             };
             var b=s.Add("H6",true,10+d);
@@ -306,7 +306,7 @@ internal static class SkillChecks
         {
             var s=new Scene(rules);
             var a=s.Add("H4",mirrored,mirrored?14:10);
-            var b=s.Add("H1",!mirrored,mirrored?10:14);
+            var b=s.Add("H1",!mirrored,mirrored?11.3:12.7);
             b.Grant("fixture",Armor,-10,0,5000);
             a.FirstHitPending=true;
             a.NextAttackMs=0;
@@ -360,9 +360,9 @@ internal static class SkillChecks
             True(k switch {
                 SpellKind.Lightning=>x.Hp==62, SpellKind.Heal=>x.Hp==220,
                 SpellKind.Barrier=>x.TotalShield==85, SpellKind.Anthem=>Math.Abs(x.CurrentAttack-37.8)<1e-8,
-                SpellKind.Frost=>x.MoveRate(g.NowMs)==.4, _=>false },spell.Name);
+                SpellKind.Frost=>Math.Abs(x.MoveRate(g.NowMs)-.32)<1e-8, _=>false },spell.Name);
             g.Advance(spell.DurationMs);
-            True(x.TotalShield==0 && x.MoveRate(g.NowMs)==1 && x.CurrentAttack==28,"effects expire");
+            True(x.TotalShield==0 && Math.Abs(x.MoveRate(g.NowMs)-.8)<1e-8 && x.CurrentAttack==28,"effects expire");
         }
     }
 }
