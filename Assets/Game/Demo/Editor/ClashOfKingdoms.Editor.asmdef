@@ -1,0 +1,5 @@
+{
+    "name": "ClashOfKingdoms.Editor",
+    "references": ["ClashOfKingdoms"],
+    "includePlatforms": ["Editor"]
+}

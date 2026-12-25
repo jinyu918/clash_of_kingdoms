@@ -20,17 +20,16 @@ public sealed partial class KingdomsDemo
     private Cell HoverCell => new(1+(int)Math.Floor((mouse.y-Top)/Row),1+(int)Math.Floor(World.X));
     private bool OnMap => Over(0,Top,1280,Bottom-Top);
 
-    private void HandleMap(Event e)
+    private void HandleMap(EventType type)
     {
-        if (e.button!=0) return;
-        if (e.type==EventType.MouseDown)
+        if (type==EventType.MouseDown)
         {
             down=OnMap;
             dragging=false;
             origin=mouse;
             initialOffset=offset;
         }
-        if (down && e.type==EventType.MouseDrag)
+        if (down && type==EventType.MouseDrag)
         {
             if (Vector2.Distance(mouse,origin)>6) dragging=true;
             if (dragging) offset=Mathf.Clamp(initialOffset+(origin.x-mouse.x)/Col,0,16);
@@ -101,11 +100,11 @@ public sealed partial class KingdomsDemo
     private void DrawBattle()
     {
         UpdatePreview();
-        var before=GUI.matrix;
-        if (Time.unscaledTime<shakeUntil) GUI.matrix=before*Matrix4x4.Translate(new Vector3(Mathf.Sin(Time.unscaledTime*145)*4,0,0));
-        GUI.DrawTextureWithTexCoords(new Rect(0,Top,1280,Bottom-Top),pass,new Rect(offset/24,0,1f/3,1));
-        if (Event.current.type==EventType.Repaint)
+        if (repaint)
         {
+            var before=GUI.matrix;
+            if (Time.unscaledTime<shakeUntil) GUI.matrix=before*Matrix4x4.Translate(new Vector3(Mathf.Sin(Time.unscaledTime*145)*4,0,0));
+            GUI.DrawTextureWithTexCoords(new Rect(0,Top,1280,Bottom-Top),pass,new Rect(offset/24,0,1f/3,1));
             for (int col=1;col<=8;col++)
             for (int row=1;row<=6;row++)
             {
@@ -130,8 +129,8 @@ public sealed partial class KingdomsDemo
                 Circle(effectAt,cast.Radius,cast.Friendly ? Mint : Red);
                 Icon((int)cast.Kind,3,MapX(effectAt.X)-32,MapY(effectAt.Y)-32,64);
             }
+            GUI.matrix=before;
         }
-        GUI.matrix=before;
         Header();
         HandBar();
     }

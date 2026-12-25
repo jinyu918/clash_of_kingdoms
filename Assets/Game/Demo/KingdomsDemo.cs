@@ -4,12 +4,16 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("ClashOfKingdoms.PlayMode")]
+
 namespace ClashOfKingdoms.Demo
 {
 public sealed partial class KingdomsDemo : MonoBehaviour
 {
     private enum Page { Menu, Deck, Match }
     private enum Popup { None, Guide, Options, Pause, Leave, Statue, Evolve, Sell, Unit, Purchase, Report }
+    internal GameController? CurrentMatch => game;
+    internal float CameraOffset => offset;
     private Page page;
     private Popup popup, back;
     private RuleConfig rules = null!;
@@ -145,9 +149,13 @@ public sealed partial class KingdomsDemo : MonoBehaviour
     private void Update()
     {
         if (Input.GetKeyDown(KeyCode.Escape) || Input.GetMouseButtonDown(1)) Cancel();
+        AdvanceGame(Time.deltaTime);
+    }
+    internal void AdvanceGame(double seconds)
+    {
         if (page!=Page.Match || game.Report!=null ||
             popup is Popup.Pause or Popup.Leave or Popup.Options or Popup.Guide or Popup.Report) return;
-        clock+=Time.deltaTime*1000d*speed;
+        clock+=seconds*1000d*speed;
         while (clock>=25 && game.Report==null)
         {
             game.Advance(25);
@@ -180,24 +188,43 @@ public sealed partial class KingdomsDemo : MonoBehaviour
     {
         var e=Event.current;
         if (e.type is not (EventType.Repaint or EventType.MouseDown or EventType.MouseUp or EventType.MouseDrag)) return;
-        float scale=Mathf.Min(Screen.width/1280f,Screen.height/720f);
+        ProcessEvent(e.type,e.button,e.mousePosition,new Vector2(Screen.width,Screen.height));
+    }
+
+    private bool repaint;
+    internal void ProcessEvent(EventType type,int button,Vector2 point,Vector2 viewport)
+    {
+        float scale=Mathf.Min(viewport.x/1280f,viewport.y/720f);
         if (scale<=0) return;
-        var origin=new Vector2((Screen.width-1280*scale)/2,(Screen.height-720*scale)/2);
+        var origin=(viewport-new Vector2(1280,720)*scale)/2;
+        mouse=(point-origin)/scale;
+        repaint=type==EventType.Repaint;
+        if (!repaint)
+        {
+            click=type==EventType.MouseUp && button==0;
+            DrawPage(type,button);
+            return;
+        }
+        click=false;
         var previous=GUI.matrix;
-        mouse=(e.mousePosition-origin)/scale;
         GUI.matrix=Matrix4x4.TRS(origin,Quaternion.identity,new Vector3(scale,scale,1));
         label ??= new GUIStyle(GUI.skin.label) { font=font, padding=new RectOffset(), richText=false,
             clipping=TextClipping.Clip, wordWrap=true };
-        click=e.type==EventType.MouseUp && e.button==0;
+        DrawPage(type,button);
+        GUI.matrix=previous;
+    }
+
+    private void DrawPage(EventType type,int button)
+    {
         interactive=popup==Popup.None;
         if (page==Page.Match && game.Report==null)
         {
-            if (interactive) HandleMap(e);
+            if (interactive && button==0) HandleMap(type);
             DrawBattle();
         }
         else
         {
-            GUI.DrawTexture(new Rect(0,0,1280,720),city);
+            if (repaint) GUI.DrawTexture(new Rect(0,0,1280,720),city);
             if (page==Page.Menu) Menu();
             else if (page==Page.Deck) Deck();
             else Results();
@@ -213,24 +240,23 @@ public sealed partial class KingdomsDemo : MonoBehaviour
             Frame(397,12,486,38,Ink,Gold);
             Center(397,12,486,38,status,16,Gold);
         }
-        GUI.matrix=previous;
     }
 
-    private static void Box(float x,float y,float w,float h,Color color)
+    private void Box(float x,float y,float w,float h,Color color)
     {
-        if (Event.current.type!=EventType.Repaint || w<=0 || h<=0) return;
+        if (!repaint || w<=0 || h<=0) return;
         GUI.color=color;
         GUI.DrawTexture(new Rect(x,y,w,h),Texture2D.whiteTexture);
         GUI.color=Color.white;
     }
-    private static void Frame(float x,float y,float w,float h,Color bg,Color edge)
+    private void Frame(float x,float y,float w,float h,Color bg,Color edge)
     {
         Box(x,y,w,h,edge);
         Box(x+1,y+1,w-2,h-2,bg);
     }
     private void Write(float x,float y,float w,float h,string text,int size,Color color,TextAnchor align=TextAnchor.MiddleLeft,bool bold=false)
     {
-        if (Event.current.type!=EventType.Repaint) return;
+        if (!repaint) return;
         label.alignment=align;
         label.fontSize=size;
         label.fontStyle=bold?FontStyle.Bold:FontStyle.Normal;
@@ -257,7 +283,7 @@ public sealed partial class KingdomsDemo : MonoBehaviour
     }
     private void Icon(int column,int row,float x,float y,float size,bool flip=false)
     {
-        if (Event.current.type!=EventType.Repaint) return;
+        if (!repaint) return;
         GUI.DrawTextureWithTexCoords(new Rect(x,y,size,size),sheet,
             new Rect((column+(flip?1:0))/7f,(3-row)/4f,(flip?-1:1)/7f,.25f));
     }

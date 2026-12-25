@@ -1,0 +1,5 @@
+{
+    "name": "ClashOfKingdoms.PlayMode",
+    "references": ["ClashOfKingdoms"],
+    "optionalUnityReferences": ["TestAssemblies"]
+}
