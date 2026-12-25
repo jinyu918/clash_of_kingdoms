@@ -9,21 +9,27 @@ public sealed partial class KingdomsDemo
 {
     private void HandBar()
     {
-        Box(0,Bottom,1280,720-Bottom,Ink);
-        Box(0,Bottom,1280,2,Border);
-        Write(23,556,406,39,$"{Player.Gold} 金    ·    下轮 +{Economy.RoundReward(rules.BaseGold,Math.Max(1,game.Wave))}    ·    布阵 {Player.Statues.Count}/48",17,Gold,TextAnchor.MiddleLeft,true);
+        Plaque(14,580,366,40);
+        Glyph(Emblem.Coin,26,587,22);
+        Write(53,580,87,36,$"{Player.Gold} 金",17,Amber,TextAnchor.MiddleLeft,true);
+        Write(141,580,115,36,$"下轮 +{Economy.RoundReward(rules.BaseGold,Math.Max(1,game.Wave))}",15,Ivory);
+        Glyph(Emblem.Castle,263,588,20);
+        Write(291,580,83,36,$"{Player.Statues.Count} / 48",16,Ivory);
         string hint=spell!=null ? spell.Name+"    "+spell.Detail+"    点击战场施放" :
             previewText!="" ? previewText : moving!=null ? "点击空格移动，右键取消" :
             selected!="" ? $"已选{rules.Units[selected].Name}    点击空格建造，右键取消" :
             "点选石像进化或出售   ·   拖动查看战场   ·   右键取消";
-        if (Button(22,604,122,98,tactics?"切换到\n兵种":"切换到\n法术与策略",false,true,16))
+        Plaque(14,618,133,98,Over(14,618,133,98)?Trim.Active:Trim.Plain);
+        Glyph(Emblem.Switch,63,634,34);
+        Center(16,671,129,29,tactics?"兵种卡牌":"法术与策略",16,Amber,true);
+        if (Tap(14,618,133,98))
         {
             ClearSelection();
             switchTime=Time.unscaledTime;
             tactics=!tactics;
         }
         float phase=Mathf.Clamp01((Time.unscaledTime-switchTime)/.25f);
-        float y=604+118*(1-Mathf.Abs(phase*2-1));
+        float y=618+108*(1-Mathf.Abs(phase*2-1));
         bool cards=phase<.5f?!tactics:tactics;
         for(int i=0;i<7;i++)
         {
@@ -33,11 +39,13 @@ public sealed partial class KingdomsDemo
             {
                 var u=rules.Units[hand[i]];
                 bool active=selected==u.Id;
-                Frame(x,y,150,98,active?Hex("244549"):hover?Border:Panel,active?Gold:colors[Race(u.Id)]);
-                Unit(u.Id,x+4,y+9,50);
-                Write(x+57,y+10,90,28,u.Name,16,Text,TextAnchor.MiddleLeft,true);
-                Write(x+57,y+40,90,21,Range(u),14,colors[Race(u.Id)]);
-                Center(x,y+65,150,27,game.Wave==50?"禁止建造":$"{u.Cost} 金",16,game.Wave==50 || u.Cost>Player.Gold?Red:Gold,true);
+                BattleCard(x,y,active,hover,Race(u.Id) switch { 0=>Trim.Blue,1=>Trim.Green,_=>Trim.Red });
+                Unit(u.Id,x+10,y+10,52);
+                Write(x+65,y+11,80,26,u.Name,16,active?Pitch:Ivory,TextAnchor.MiddleLeft,true);
+                Write(x+65,y+37,80,22,Range(u),14,active?Pitch:colors[Race(u.Id)]);
+                if (game.Wave<50) Glyph(Emblem.Coin,x+38,y+67,18);
+                Center(x+(game.Wave==50?0:18),y+63,game.Wave==50?150:134,24,game.Wave==50?"禁止建造":$"{u.Cost} 金",15,
+                    active?Pitch:game.Wave==50 || u.Cost>Player.Gold?Red:Amber,true);
                 if (hover) hint=u.Passive+"    "+u.Description;
                 if (phase==1 && Tap(x,y,150,98))
                 {
@@ -52,11 +60,11 @@ public sealed partial class KingdomsDemo
                 bool owned=card==null || game.Owns(Side.Player,card.Kind);
                 long cd=card!=null?game.Remaining(Side.Player,card.Kind):game.GetStrategyCooldownRemaining(Side.Player);
                 bool active=spell!=null && spell==card;
-                Frame(x,y,150,98,active?Hex("244549"):hover?Border:Panel,active?Gold:owned?Mint:Border);
-                Icon(i,3,x+8,y+9,49);
-                Write(x+63,y+12,83,25,card?.Name ?? (i==5?"冲锋":"固守"),18,Text,TextAnchor.MiddleLeft,true);
-                Write(x+63,y+39,82,22,card==null?"策略":"法术",14,Muted);
-                Center(x,y+66,150,26,!owned?$"购买  {card!.Price} 金":cd>0?$"{cd/1000d:0.0} 秒":"可施放",16,owned?cd>0?Muted:Mint:Gold);
+                BattleCard(x,y,active,hover,card==null?Trim.Blue:owned?Trim.Green:Trim.Plain);
+                Icon(i,3,x+10,y+11,50);
+                Write(x+63,y+12,83,25,card?.Name ?? (i==5?"冲锋":"固守"),18,active?Pitch:Ivory,TextAnchor.MiddleLeft,true);
+                Write(x+63,y+39,82,22,card==null?"策略":"法术",14,active?Pitch:Steel);
+                Center(x,y+63,150,24,!owned?$"购买  {card!.Price} 金":cd>0?$"{cd/1000d:0.0} 秒":"可施放",15,active?Pitch:owned?cd>0?Steel:Mint:Amber);
                 if (hover) hint=card!=null ? $"{card.Detail}  ·  半径 {card.Radius} 格  ·  冷却 {card.CooldownMs/1000} 秒" :
                     i==5 ? "家园内友军移速翻倍 2.5 秒，策略共享 45.9 秒冷却" : "家园内友军停移 2 秒，仍可攻击，策略共享 45.9 秒冷却";
                 if (phase==1 && Tap(x,y,150,98))
@@ -76,6 +84,7 @@ public sealed partial class KingdomsDemo
         bool notice=Time.unscaledTime<toastUntil && status!="";
         bool teach=tutorial && popup==Popup.None;
         if (notice) hint=status;
+        Plaque(386,580,teach?782:878,40);
         if (teach)
         {
             if (game.Wave>=1 && guideStep<2) guideStep=2;
@@ -89,14 +98,14 @@ public sealed partial class KingdomsDemo
                 _=>"教学完成。点石像可进化，点击法术与策略可购买法术。"
             };
             if (!notice && previewText=="" && spell==null && moving==null && !tactics && mouse.y<600) hint=tip;
-            if (Button(1171,559,82,31,guideStep==4?"完成":"跳过",false,true,14))
+            if (Button(1172,580,92,40,guideStep==4?"完成":"跳过",false,true,14))
             {
                 tutorial=false;
                 PlayerPrefs.SetInt("intro",1);
                 PlayerPrefs.Save();
             }
         }
-        Write(424,554,teach?728:830,43,hint,16,notice?Gold:Mint,TextAnchor.MiddleRight);
+        Center(394,579,teach?766:862,37,hint,16,notice?Amber:Ivory);
     }
     private Spell purchase=null!;
     private void OpenReport() { reportIndex=game.Rounds.Count/2-1; popup=Popup.Report; }
@@ -185,7 +194,7 @@ public sealed partial class KingdomsDemo
             int x=134+i*516;
             var route=routes[i];
             bool locked=level!=0 && statue.EvolutionRouteId!=route.Id;
-            Frame(x,196,496,380,Ink,locked?Border:Gold);
+            Plaque(x,196,496,380,locked?Trim.Plain:i==0?Trim.Blue:Trim.Green);
             Write(x+18,207,456,36,route.Name+(locked?"   ·   路线已关闭":level>0?"   ·   已锁定":""),19,locked?Muted:Gold);
             for(int j=0;j<route.Tiers.Count;j++)
             {

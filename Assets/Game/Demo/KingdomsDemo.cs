@@ -50,7 +50,7 @@ public sealed partial class KingdomsDemo : MonoBehaviour
         Text=Hex("fbf1d9"), Muted=Hex("afc2d0"), Gold=Hex("ffcc77"), Mint=Hex("62edcf"), Red=Hex("ff8e79");
     private static Color Hex(string hex) { ColorUtility.TryParseHtmlString("#"+hex,out var c); return c; }
     private static Color Fade(Color c,float alpha) => new(c.r,c.g,c.b,alpha);
-    private static Color Team(Side side) => side==Side.Player ? Mint : Red;
+    private static Color Team(Side side) => side==Side.Player ? Blue : Vermilion;
     private static int Race(string id) => "HEO".IndexOf(id[0]);
     private static string Range(UnitDefinition u) => u.Flying ? "远程飞行" : u.Range==RangeClass.Melee ? "近战" : "远程";
     private static string AttackName(UnitDefinition u) => u.AttackType switch { AttackType.Normal=>"普通", AttackType.Magic=>"魔法", _=>"穿刺" };
@@ -65,6 +65,8 @@ public sealed partial class KingdomsDemo : MonoBehaviour
         city=Resources.Load<Texture2D>("Art/Citadel");
         sheet=Resources.Load<Texture2D>("Art/Legion");
         pass=Resources.Load<Texture2D>("Art/Pass");
+        LoadMap();
+        LoadHud();
         circle=Resources.Load<Texture2D>("Art/Circle");
         font=Font.CreateDynamicFontFromOSFont(new[] { "Microsoft YaHei UI","Microsoft YaHei","SimHei","Arial" },20);
         options=store.Load();
@@ -101,6 +103,7 @@ public sealed partial class KingdomsDemo : MonoBehaviour
         if (!game.ConfirmDeck(hand,difficulty,out var error)) { Notify(error); return; }
         page=Page.Match;
         offset=0;
+        portalAlpha[0]=portalAlpha[1]=1;
         speed=1;
         clock=0;
         seenEvents=0;
@@ -224,7 +227,11 @@ public sealed partial class KingdomsDemo : MonoBehaviour
         }
         else
         {
-            if (repaint) GUI.DrawTexture(new Rect(0,0,1280,720),city);
+            if (repaint)
+            {
+                if (page==Page.Match) DrawLandscape();
+                else GUI.DrawTexture(new Rect(0,0,1280,720),city);
+            }
             if (page==Page.Menu) Menu();
             else if (page==Page.Deck) Deck();
             else Results();
@@ -232,12 +239,13 @@ public sealed partial class KingdomsDemo : MonoBehaviour
         if (popup!=Popup.None)
         {
             interactive=true;
-            Box(0,0,1280,720,Fade(Ink,.76f));
+            Box(0,0,1280,720,page==Page.Match?Fade(Pitch,.59f):Fade(Ink,.76f));
             Dialog();
         }
         if (Time.unscaledTime<toastUntil && status!="" && (page!=Page.Match || popup!=Popup.None))
         {
-            Frame(397,12,486,38,Ink,Gold);
+            if (page==Page.Match) Plaque(397,12,486,38);
+            else Frame(397,12,486,38,Ink,Gold);
             Center(397,12,486,38,status,16,Gold);
         }
     }
@@ -275,6 +283,14 @@ public sealed partial class KingdomsDemo : MonoBehaviour
     private bool Button(float x,float y,float w,float h,string text,bool primary=false,bool enabled=true,int size=17)
     {
         bool hover=enabled && Over(x,y,w,h);
+        if (page==Page.Match)
+        {
+            Plaque(x,y,w,h,!enabled?Trim.Plain:primary?Trim.Gold:hover?Trim.Active:Trim.Blue);
+            if (!enabled) Box(x+5,y+5,w-10,h-13,Fade(Pitch,.48f));
+            if (primary && hover) Box(x+7,y+6,w-14,h-16,Fade(Ivory,.21f));
+            Center(x+3,y-2,w-6,h,text,size,!enabled?Steel:primary?Pitch:Ivory,primary);
+            return enabled && Tap(x,y,w,h);
+        }
         Color face=!enabled ? Ink : primary ? (hover ? Text : Gold) : (hover ? Border : Panel);
         Frame(x,y,w,h,face,!enabled ? Border : primary || hover ? Gold : Border);
         if (primary && enabled) Box(x+2,y+h-4,w-4,3,Hex("ca8949"));

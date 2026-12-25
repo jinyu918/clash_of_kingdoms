@@ -81,10 +81,21 @@ public sealed partial class KingdomsDemo
     private void PanelTitle(string title,int width=600,int height=490)
     {
         int x=640-width/2,y=360-height/2;
-        Frame(x-4,y-4,width+8,height+8,Ink,Border);
-        Frame(x,y,width,height,Panel,Gold);
-        Box(x+24,y+70,width-48,1,Border);
-        Write(x+29,y+11,width-120,50,title,25,Text,TextAnchor.MiddleLeft,true);
+        if (page==Page.Match)
+        {
+            Plaque(x,y,width,height);
+            Box(x+12,y+12,width-24,54,Fade(Pitch,.6f));
+            Glyph(Emblem.Shield,x+25,y+21,32);
+            Write(x+68,y+11,width-145,50,title,24,Ivory,TextAnchor.MiddleLeft,true);
+            Box(x+12,y+66,width-24,2,Bronze);
+        }
+        else
+        {
+            Frame(x-4,y-4,width+8,height+8,Ink,Border);
+            Frame(x,y,width,height,Panel,Gold);
+            Box(x+24,y+70,width-48,1,Border);
+            Write(x+29,y+11,width-120,50,title,25,Text,TextAnchor.MiddleLeft,true);
+        }
         if (Button(x+width-62,y+17,38,36,"×")) Cancel();
     }
     private void Dialog()
@@ -151,7 +162,7 @@ public sealed partial class KingdomsDemo
     private void Results()
     {
         var report=game.Report!;
-        Box(0,0,1280,720,Fade(Ink,.87f));
+        Box(0,0,1280,720,Fade(Pitch,.72f));
         var winner=report.Outcome.Winner;
         Center(0,42,1280,80,winner==null?"双方战平":winner==Side.Player?"夺门胜利":"城门失守",50,winner==Side.Computer?Red:Gold,true);
         Center(0,126,1280,41,$"{(report.Outcome.Kind==OutcomeKind.Deadline?"五十回合结束":"阵营生命归零")}    /    第 {report.Wave} 波    /    {TimeSpan.FromMilliseconds(report.DurationMs):mm\\:ss}",20,Text);
@@ -159,7 +170,7 @@ public sealed partial class KingdomsDemo
         {
             var r=report.Sides[i];
             int x=115+i*540;
-            Frame(x,202,510,337,Panel,Team(r.Side));
+            Plaque(x,202,510,337,i==0?Trim.Blue:Trim.Red);
             Center(x,215,510,48,i==0?"我方军团":"敌方军团",26,Team(r.Side),true);
             var log=report.Ledger.Where(e=>e.Side==r.Side).ToArray();
             int GoldOf(LedgerKind k) => log.Where(e=>e.Kind==k).Sum(e=>e.Applied);

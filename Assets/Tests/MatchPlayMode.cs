@@ -59,6 +59,82 @@ public class MatchPlayMode
         return game;
     }
 
+    [Test]
+    public void ForgeMapMatchesAllStoneCentersAndPortalLines()
+    {
+        foreach (var side in new[]{Side.Player,Side.Computer})
+        {
+            bool mirror=side==Side.Computer;
+            for (int r=1;r<=6;r++)
+            for (int c=1;c<=8;c++)
+            {
+                var cell=new Cell(r,c);
+                var center=ForgeMap.Center(side,cell);
+                float expectedX=256+96*(c-1)+(c>3?40:0);
+                Assert.AreEqual(mirror?3840-expectedX:expectedX,center.x);
+                Assert.AreEqual(180+72*(r-1),center.y);
+                Assert.AreEqual(cell,ForgeMap.CellAt(side,center));
+                var world=ForgeMap.World(center);
+                Assert.AreEqual(mirror?24.5-c:c-.5,world.X,.00001);
+                Assert.AreEqual(6.5-r,world.Y,.00001);
+                Assert.AreEqual(center.x,ForgeMap.X(world.X),.001);
+                Assert.AreEqual(center.y,ForgeMap.Y(world.Y),.001);
+            }
+            for (int x=496;x<536;x++)
+                Assert.IsNull(ForgeMap.CellAt(side,new Vector2(mirror?3840-x:x,300)));
+        }
+        Assert.AreEqual(516,ForgeMap.X(3));
+        Assert.AreEqual(3324,ForgeMap.X(21));
+        Assert.AreEqual(1280,ForgeMap.X(8));
+        Assert.AreEqual(2560,ForgeMap.X(16));
+        Assert.AreEqual(460,ForgeMap.MiniX(0));
+        Assert.AreEqual(580,ForgeMap.MiniX(1280));
+        Assert.AreEqual(700,ForgeMap.MiniX(2560));
+        Assert.AreEqual(new Vector2(508,40),ForgeMap.Marker(new Vec2(3,3)));
+        Assert.AreEqual(new Vector2(640,40),ForgeMap.Marker(new Vec2(12,3)));
+        Assert.AreEqual(new Vector2(772,40),ForgeMap.Marker(new Vec2(21,3)));
+        Assert.AreEqual(.32f,ForgeMap.Opacity(0,0),.001);
+        Assert.AreEqual(1,ForgeMap.Opacity(132,0),.001);
+        for (int x=208;x<3632;x+=3)
+            Assert.AreEqual(x,ForgeMap.X(ForgeMap.World(new Vector2(x,360)).X),.001);
+    }
+
+    [Test]
+    public void ForgeTexturesPreserveSheetDimensionsAndSampling()
+    {
+        foreach (var (name,w,h) in new[]{ ("Pass",1920,360),("Portal0",1344,1120),("Portal1",1344,1120),
+            ("Banner0",800,240),("Banner1",800,240),("Overview",204,34),("Viewport",60,24),
+            ("Hover",48,36),("Statue",40,42),("UnitDot",2,2),("Emblems",160,16),
+            ("FrameBlue",28,26),("FrameRed",28,26),("FramePlain",28,26),("FrameGold",28,26),
+            ("FrameActive",28,26),("FrameGreen",28,26) })
+        {
+            var image=Resources.Load<Texture2D>(name=="Pass"?"Art/Pass":"Art/Forge/"+name);
+            Assert.IsNotNull(image,name);
+            Assert.AreEqual(w,image.width,name);
+            Assert.AreEqual(h,image.height,name);
+            Assert.AreEqual(FilterMode.Point,image.filterMode,name);
+            Assert.AreEqual(1,image.mipmapCount,name);
+        }
+    }
+
+    [Test]
+    public void PannedBoardKeepsStoneAndGateClicksAligned()
+    {
+        var game=StartGame(1280);
+        var team=game.GetSide(Side.Player);
+        Click(214,640);
+        Drag(790,470);
+        Click(196,324);
+        Assert.AreEqual(700,team.Gold);
+        Click(264,324);
+        Assert.AreEqual("H3",team.Statues[new Cell(3,4)].UnitId);
+        Click(830,32);
+        Assert.AreEqual(16,ui.CameraOffset);
+        Click(696,324);
+        Assert.AreEqual(580,team.Gold);
+        Assert.AreEqual(1,team.Statues.Count);
+    }
+
     [TestCase(1280)]
     [TestCase(1920)]
     public void PlacementAndCameraUseTheSameViewport(int width)
@@ -74,12 +150,17 @@ public class MatchPlayMode
         Assert.IsEmpty(team.Statues);
         Click(640,32);
         Assert.AreEqual(8,ui.CameraOffset);
-        Click(290,28);
+        Click(35,32);
         Assert.AreEqual(0,ui.CameraOffset);
-        Click(560,284);
+        Click(516,324);
+        Click(108,324);
+        Click(1170,420);
+        Assert.AreEqual(700,team.Gold);
+        Assert.IsEmpty(team.Statues);
+        Click(584,324);
         Assert.AreEqual("H3",team.Statues[new Cell(3,4)].UnitId);
         Click(214,640);
-        Click(560,284);
+        Click(584,324);
         Click(280,540);
         Click(770,480);
         Assert.AreEqual(500,team.Gold);
@@ -101,7 +182,7 @@ public class MatchPlayMode
     {
         var game=StartGame(1920);
         Click(214,640);
-        Click(560,284);
+        Click(584,324);
         Click(85,650);
         yield return new WaitForSecondsRealtime(.32f);
         Click(705,650);
@@ -112,8 +193,8 @@ public class MatchPlayMode
         ui.AdvanceGame(35-game.NowMs/1000d);
         Drag(1190,70);
         Assert.AreEqual(0,game.Remaining(Side.Player,SpellKind.Barrier));
-        Click(290,28);
-        Click(560,284);
+        Click(35,32);
+        Click(584,324);
         Assert.AreEqual(85,team.Soldiers.Values.Single().TotalShield);
         Click(1230,30);
         ui.AdvanceGame(25);

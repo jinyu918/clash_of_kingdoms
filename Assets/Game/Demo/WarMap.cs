@@ -3,22 +3,39 @@ using System;
 using System.Linq;
 using System.Collections.Generic;
 using UnityEngine;
+using static ClashOfKingdoms.Demo.ForgeMap;
 
 namespace ClashOfKingdoms.Demo
 {
 public sealed partial class KingdomsDemo
 {
-    private const float Top=94, Bottom=550, Col=160, Row=76;
     private Vector2 origin;
     private float initialOffset;
     private bool dragging, down;
     private Cell? lastCell;
     private IReadOnlyDictionary<Cell,IReadOnlyList<string>> preview=null!;
-    private float MapX(double x) => ((float)x-offset)*Col;
-    private static float MapY(double y) => Bottom-(float)y*Row;
-    private Vec2 World => new(mouse.x/Col+offset,(Bottom-mouse.y)/Row);
-    private Cell HoverCell => new(1+(int)Math.Floor((mouse.y-Top)/Row),1+(int)Math.Floor(World.X));
-    private bool OnMap => Over(0,Top,1280,Bottom-Top);
+    private float Scroll => Mathf.Round(offset*ScrollUnit/2)*2;
+    private float MapX(double x) => X(x)-Scroll;
+    private static float MapY(double y) => Y(y);
+    private Vector2 MapPoint => new(mouse.x+Scroll,mouse.y);
+    private Vec2 WorldPoint => World(MapPoint);
+    private Cell? HoverCell => CellAt(Side.Player,MapPoint);
+    private bool OnMap => Over(0,Top,Width,Bottom-Top);
+    private readonly float[] portalAlpha={1,1};
+    private Texture2D[] portals=null!, flags=null!;
+    private Texture2D hoverTile=null!,overview=null!,viewFrame=null!,marker=null!,statueArt=null!;
+
+    private void LoadMap()
+    {
+        Texture2D Art(string name) => Resources.Load<Texture2D>("Art/Forge/"+name);
+        portals=new[]{Art("Portal0"),Art("Portal1")};
+        flags=new[]{Art("Banner0"),Art("Banner1")};
+        hoverTile=Art("Hover");
+        overview=Art("Overview");
+        viewFrame=Art("Viewport");
+        marker=Art("UnitDot");
+        statueArt=Art("Statue");
+    }
 
     private void HandleMap(EventType type)
     {
@@ -32,7 +49,7 @@ public sealed partial class KingdomsDemo
         if (down && type==EventType.MouseDrag)
         {
             if (Vector2.Distance(mouse,origin)>6) dragging=true;
-            if (dragging) offset=Mathf.Clamp(initialOffset+(origin.x-mouse.x)/Col,0,16);
+            if (dragging) offset=Mathf.Clamp(initialOffset+(origin.x-mouse.x)/ScrollUnit,0,16);
         }
         if (!click || !down) return;
         click=false;
@@ -45,10 +62,10 @@ public sealed partial class KingdomsDemo
         }
         if (spell!=null)
         {
-            if (!game.CastSpell(Side.Player,spell.Kind,World,out var reason)) { Notify(reason); return; }
+            if (!game.CastSpell(Side.Player,spell.Kind,WorldPoint,out var reason)) { Notify(reason); return; }
             cast=spell;
             castTime=game.NowMs;
-            effectAt=World;
+            effectAt=WorldPoint;
             Notify(spell.Name+" 已生效");
             ClearSelection();
             return;
@@ -56,11 +73,14 @@ public sealed partial class KingdomsDemo
         var cell=HoverCell;
         if (moving!=null || selected!="")
         {
-            if (World.X>=8) { Notify("请在左侧己方家园布阵"); return; }
-            if (Math.Abs(World.X-3)<.025) { Notify("传送门两侧均可建造"); return; }
+            if (!cell.HasValue)
+            {
+                Notify(Mathf.Abs(MapPoint.x-Gate)<Gap/2 ? "传送阵内不可建造，请选两侧石砖" : "请在蓝方阵地的石砖上布阵");
+                return;
+            }
             string message;
-            bool success=moving!=null ? game.Move(Side.Player,moving.Id,cell,out message)
-                : game.Build(Side.Player,selected,cell,out message);
+            bool success=moving!=null ? game.Move(Side.Player,moving.Id,cell.Value,out message)
+                : game.Build(Side.Player,selected,cell.Value,out message);
             if (!success) { Notify(message); return; }
             if (moving!=null) ClearSelection();
             preview=game.Preview(Side.Player);
@@ -76,7 +96,7 @@ public sealed partial class KingdomsDemo
             popup=Popup.Unit;
             return;
         }
-        if (Player.Statues.TryGetValue(cell,out var item))
+        if (cell.HasValue && Player.Statues.TryGetValue(cell.Value,out var item))
         {
             statue=item;
             popup=Popup.Statue;
@@ -85,7 +105,7 @@ public sealed partial class KingdomsDemo
 
     private void UpdatePreview()
     {
-        Cell? cell=OnMap && !dragging && World.X<8 && (selected!="" || moving!=null) ? HoverCell : (Cell?)null;
+        Cell? cell=OnMap && !dragging && (selected!="" || moving!=null) ? HoverCell : (Cell?)null;
         if (Nullable.Equals(cell,lastCell)) return;
         lastCell=cell;
         previewText="";
@@ -104,14 +124,13 @@ public sealed partial class KingdomsDemo
         {
             var before=GUI.matrix;
             if (Time.unscaledTime<shakeUntil) GUI.matrix=before*Matrix4x4.Translate(new Vector3(Mathf.Sin(Time.unscaledTime*145)*4,0,0));
-            GUI.DrawTextureWithTexCoords(new Rect(0,Top,1280,Bottom-Top),pass,new Rect(offset/24,0,1f/3,1));
-            for (int col=1;col<=8;col++)
-            for (int row=1;row<=6;row++)
-            {
-                if (offset<8) Tile(new Cell(row,col));
-                if (offset>8 && Enemy.Statues.TryGetValue(new Cell(row,col),out var tower))
-                    DrawStatue(tower,MapX(24-col+.5),Top+(row-.5f)*Row,false);
-            }
+            DrawLandscape();
+            if (offset<8)
+                for (int row=1;row<=6;row++)
+                for (int col=1;col<=8;col++) Tile(new Cell(row,col));
+            if (offset>8)
+                foreach (var tower in Enemy.Statues.Values)
+                    DrawStatue(tower,CenterOf(tower.Side,tower.Cell),false);
             foreach (var fire in game.Fires) Circle(fire.Center,1.5,Red);
             foreach (var army in game.Sides.Values)
                 foreach (var u in army.Soldiers.Values) DrawSoldier(u);
@@ -123,7 +142,8 @@ public sealed partial class KingdomsDemo
                 Box(x-6,y-2,12,4,Team(shot.Source.Side));
                 Box(x-2,y-3,5,6,Text);
             }
-            if (spell!=null && OnMap) Circle(World,spell.Radius,spell.Friendly?Mint:Red);
+            if (spell!=null && OnMap && WorldPoint.X>=0 && WorldPoint.X<=24)
+                Circle(WorldPoint,spell.Radius,spell.Friendly?Mint:Red);
             if (cast!=null && game.NowMs-castTime<750)
             {
                 Circle(effectAt,cast.Radius,cast.Friendly ? Mint : Red);
@@ -135,40 +155,83 @@ public sealed partial class KingdomsDemo
         HandBar();
     }
 
-    private void Tile(Cell cell)
+    private Vector2 CenterOf(Side side,Cell cell) => ForgeMap.Center(side,cell)-new Vector2(Scroll,0);
+
+    private void DrawLandscape()
     {
-        float x=MapX(cell.Col-1),y=Top+(cell.Row-1)*Row;
-        if (x+Col<0 || x>=1280) return;
-        var hovering=OnMap && !dragging && HoverCell.Equals(cell);
-        bool benefit=preview.TryGetValue(cell,out var names) && names.Count>0;
-        bool partner=preview.TryGetValue(new Cell(cell.Row,cell.Col-1),out var left) && left.Contains("Cover");
-        Color edge=benefit ? Gold : partner ? Mint : hovering ? Text : Fade(Mint,.22f);
-        Box(x+4,y+3,Col-8,Row-6,Fade(hovering ? Mint : Ink,hovering?.28f:.18f));
-        Box(x+4,y+3,Col-8,2,edge); Box(x+4,y+Row-5,Col-8,2,edge);
-        Box(x+4,y+3,2,Row-6,edge); Box(x+Col-6,y+3,2,Row-6,edge);
-        if (Player.Statues.TryGetValue(cell,out var tower)) DrawStatue(tower,x+Col/2,y+Row/2,benefit);
-        else if (hovering && (moving!=null || selected!="")) Unit(moving?.UnitId ?? selected,x+52,y+8,54);
-        if (benefit)
+        GUI.DrawTextureWithTexCoords(new Rect(0,0,Width,Height),pass,new Rect(Scroll/Span,0,1f/3,1));
+        int tick=(int)((game.NowMs+clock)*60/1000);
+        for (int i=0;i<2;i++)
         {
-            Box(x+8,y+8,46,names!.Count*18+3,Ink);
-            for(int i=0;i<names.Count;i++)
-                Center(x+8,y+9+18*i,46,18,names[i]=="Cover"?"掩护":names[i]=="Volley"?"齐射":"铁壁",13,Gold);
+            int gate=i==0 ? Gate : Span-Gate;
+            if (gate-Scroll < -112 || gate-Scroll > Width+112) continue;
+            float target=1;
+            foreach (var army in game.Sides.Values)
+            foreach (var u in army.Soldiers.Values)
+            {
+                float dx=X(u.Position.X)-gate;
+                if (Mathf.Abs(dx)<130) target=Mathf.Min(target,Opacity(dx,Y(u.Position.Y)-360));
+            }
+            portalAlpha[i]=Mathf.MoveTowards(portalAlpha[i],target,4.5f*Time.unscaledDeltaTime);
+            GUI.color=Fade(Color.white,portalAlpha[i]);
+            Atlas(portals[i],tick%120,12,10,gate-Scroll-112,248,224,224);
+            GUI.color=Color.white;
+            float x=(i==0 ? 138 : Span-138)-Scroll-80;
+            Atlas(flags[i],(tick+i*24)%60,10,6,x,4,160,80);
+            Atlas(flags[i],(tick+i*24+12)%60,10,6,x,482,160,80);
         }
     }
 
-    private void DrawStatue(StatueState s,float x,float y,bool active)
+    private static void Atlas(Texture2D atlas,int frame,int cols,int rows,float x,float y,float width,float height)
     {
-        if (x < -56 || x > 1336) return;
-        bool enemy=s.Side==Side.Computer;
-        Box(x-29,y+17,58,10,Ink);
-        Box(x-25,y+14,50,5,active?Gold:Team(s.Side));
-        GUI.color=new Color(.73f,.79f,.86f,.85f);
-        Unit(s.UnitId,x-26,y-33,52,enemy);
+        if (x+width<=0 || x>=Width) return;
+        GUI.DrawTextureWithTexCoords(new Rect(x,y,width,height),atlas,
+            new Rect((frame%cols)/(float)cols,1-(frame/cols+1)/(float)rows,1f/cols,1f/rows));
+    }
+
+    private void Tile(Cell cell)
+    {
+        var center=CenterOf(Side.Player,cell);
+        float x=center.x-Col/2,y=center.y-Row/2;
+        if (x+Col<0 || x>=Width) return;
+        bool hovering=OnMap && !dragging && HoverCell.Equals(cell);
+        bool benefit=preview.TryGetValue(cell,out var names) && names.Count>0;
+        bool partner=preview.TryGetValue(new Cell(cell.Row,cell.Col-1),out var left) && left.Contains("Cover");
+        if (hovering || benefit || partner)
+        {
+            GUI.color=hovering?Color.white:benefit?Gold:Mint;
+            GUI.DrawTexture(new Rect(x,y,Col,Row),hoverTile);
+            GUI.color=Color.white;
+        }
+        if (Player.Statues.TryGetValue(cell,out var tower)) DrawStatue(tower,center,benefit);
+        else if (hovering && (moving!=null || selected!=""))
+        {
+            GUI.color=Fade(Color.white,.8f);
+            Unit(moving?.UnitId ?? selected,x+20,y+4,56);
+            GUI.color=Color.white;
+        }
+        if (benefit)
+        {
+            int count=names!.Count;
+            Box(x+3,y+Row-21,38*count,19,Ink);
+            for(int i=0;i<count;i++)
+                Center(x+3+i*38,y+Row-21,38,19,names[i]=="Cover"?"掩护":names[i]=="Volley"?"齐射":"铁壁",13,Gold);
+        }
+    }
+
+    private void DrawStatue(StatueState s,Vector2 center,bool active)
+    {
+        float x=center.x,y=center.y;
+        if (x < -56 || x > Width+56) return;
+        GUI.DrawTextureWithTexCoords(new Rect(x-40,y+5,80,24),statueArt,new Rect(0,0,1,12f/42));
+        GUI.color=new Color(.85f,.86f,.82f,1);
+        Unit(s.UnitId,x-28,y-41,56,s.Side==Side.Computer);
         GUI.color=Color.white;
+        Box(x-11,y+15,22,4,active?Gold:Team(s.Side));
         if (s.EvolutionTier>0)
         {
-            Box(x+29,y-18,31,24,Ink);
-            Center(x+29,y-18,31,24,s.EvolutionRouteId![3]+s.EvolutionTier.ToString(),14,Gold,true);
+            Box(x+10,y-34,32,20,Ink);
+            Center(x+10,y-34,32,20,s.EvolutionRouteId![3]+s.EvolutionTier.ToString(),13,Gold,true);
         }
     }
 
@@ -208,44 +271,30 @@ public sealed partial class KingdomsDemo
         }
     }
 
-    private void Circle(Vec2 p,double radius,Color tint)
-    {
-        float rx=Col*(float)radius,ry=Row*(float)radius;
-        GUI.color=tint;
-        GUI.DrawTexture(new Rect(MapX(p.X)-rx,MapY(p.Y)-ry,2*rx,2*ry),circle);
-        GUI.color=Color.white;
-    }
+    private void Circle(Vec2 p,double radius,Color tint) => DrawRange(circle,p,radius,Scroll,tint);
 
-    private void Header()
+    private void MiniMap()
     {
-        Box(0,0,1280,Top,Ink);
-        Box(0,Top-2,1280,2,Border);
-        foreach (var team in game.Sides.Values)
+        if (repaint)
         {
-            int x=team.Side==Side.Player ? 24 : 922;
-            Write(x,14,226,31,$"{(team.Side==Side.Player?"我方":"敌方")}    {team.Hp} / 100",20,Team(team.Side),TextAnchor.MiddleLeft,true);
-            Box(x,52,196,8,Border); Box(x,52,1.96f*team.Hp,8,Team(team.Side));
-            Write(x,63,198,23,$"在场  {team.Soldiers.Count}    ·    石像  {team.Statues.Count}",14,Muted);
+            GUI.DrawTexture(new Rect(436,8,408,68),overview);
+            foreach (var army in game.Sides.Values)
+            {
+                GUI.color=Team(army.Side);
+                foreach (var soldier in army.Soldiers.Values)
+                {
+                    var dot=Marker(soldier.Position);
+                    GUI.DrawTexture(new Rect(dot.x-2,dot.y-2,4,4),marker);
+                }
+            }
+            GUI.color=Color.white;
+            GUI.DrawTexture(new Rect(MiniX(Scroll),MiniTop,MiniWidth,MiniHeight),viewFrame);
         }
-        Frame(376,11,528,43,Panel,Border);
-        Box(376+22*offset,12,176,41,Fade(Mint,.16f));
-        for(int i=0;i<=3;i++) Box(376+i*176,12,1,41,Border);
-        Box(376+22*offset,11,176,2,Mint); Box(376+22*offset,52,176,2,Mint);
-        Box(442,13,2,39,Mint); Box(838,13,2,39,Red);
-        foreach(var army in game.Sides.Values)
-        foreach(var s in army.Soldiers.Values) Box(374+22*(float)s.Position.X,49-6*(float)s.Position.Y,5,5,Team(s.Side));
-        if (Tap(376,11,528,43))
+        if (Tap(436,8,408,68))
         {
-            offset=Mathf.Clamp((mouse.x-376)/22-4,0,16);
+            offset=Mathf.Clamp((mouse.x-MiniLeft-MiniWidth/2)/MiniUnit,0,16);
             if (guideStep==2 && offset>=4) guideStep=3;
         }
-        string phase=game.Wave==0?"准备布阵":$"第 {game.Wave} / 50 波";
-        Center(368,56,544,34,$"{phase}    ·    {(game.Wave==50?"终局":"出兵")}  {game.UntilBoundary/1000d:0.0} 秒",19,Gold,true);
-        if (Button(244,15,111,30,"返回家园",false,true,14)) offset=0;
-        if (Button(244,50,111,30,"回合战报",false,game.Rounds.Count>0,14)) OpenReport();
-        if (Button(1143,13,55,31,"设置",false,true,14)) OpenOptions();
-        if (Button(1204,13,55,31,"暂停",false,true,14)) popup=Popup.Pause;
-        if (Button(1143,50,116,31,$"速度  × {speed}",false,true,14)) speed=speed==1?2:speed==2?4:1;
     }
 }
 }
