@@ -6,7 +6,7 @@ namespace ClashOfKingdoms.Demo
 {
 internal static class ForgeMap
 {
-    public const int Height=720, Top=144, Row=72, Bottom=Top+6*Row;
+    public const int Height=720, Top=144, Bottom=Top+6*Row;
     public const float ScrollUnit=Width/8f;
     public const int MiniLeft=460, MiniTop=16, MiniWidth=120, MiniHeight=48;
     public const float MiniUnit=MiniWidth/8f;

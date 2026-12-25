@@ -14,6 +14,7 @@ internal static class BattleChecks
 
     public static void Run(RuleConfig rules)
     {
+        MeleePursuit(rules);
         var race=Create(rules);
         foreach (var s in race.Sides.Values)
         {
@@ -95,5 +96,51 @@ internal static class BattleChecks
         True(ai.ComputerAct(Difficulty.Hard,out _) && enemy.Gold==0,"upgrade on full board");
         Equal(1,enemy.Statues.Values.Count(x=>x.EvolutionRouteId=="H3-B" && x.EvolutionTier==1),"one upgrade");
         Console.WriteLine("Checked breach order, final wave, melee spacing and AI price boundaries");
+    }
+
+    private static void MeleePursuit(RuleConfig rules)
+    {
+        foreach (var side in new[]{Side.Player,Side.Computer})
+        foreach (var rows in new[]{0,2,-2})
+        {
+            var game=Create(rules);
+            var enemy=Battlefield.Enemy(side);
+            game.Build(side,"H1",new Cell(3,8),out _);
+            game.Build(enemy,"H2",new Cell(3,8),out _);
+            var statue=game.GetSide(side).Statues.Values.Single();
+            True(game.Evolve(side,statue.Id,"H1-B",1,out _),"equip contact skill");
+            game.Advance(35000);
+            var fighter=game.GetSide(side).Soldiers.Values.Single();
+            var guard=game.GetSide(enemy).Soldiers.Values.Single();
+            int direction=side==Side.Player ? 1 : -1;
+            fighter.Position=new Vec2(12-direction,3);
+            guard.Position=new Vec2(12,3+rows);
+            guard.HoldUntilMs=40000;
+            game.Advance(100);
+            Equal(guard.Id,fighter.LockedId,"acquire a target up to two rows away");
+            True(fighter.Position.DistanceSquared(guard.Position)<1+rows*rows,"close on the target");
+            True(guard.Hp==guard.MaxHp && fighter.Hits==0 && fighter.LastSkill=="","no attack or contact skill during pursuit");
+            for (int i=0;i<100 && guard.Hp==guard.MaxHp;i++) game.Advance(25);
+            double dx=direction*(BattlefieldLayout.PixelX(guard.Position.X)-BattlefieldLayout.PixelX(fighter.Position.X));
+            double dy=(guard.Position.Y-fighter.Position.Y)*72;
+            True(dx>25 && dx*dx+dy*dy<=44*44,"first damage requires contact on the enemy's front");
+            True(guard.Hp<guard.MaxHp && fighter.Hits==1 && fighter.LastSkill=="快斩","attack and skill at contact");
+            Equal(new Vec2(12,3+rows),guard.Position,"hold prevents pursuit");
+        }
+
+        var moving=Create(rules);
+        True(moving.Build(Side.Player,"H1",new Cell(3,8),out _),"moving player build");
+        True(moving.Build(Side.Computer,"H2",new Cell(3,8),out _),"moving computer build");
+        moving.Advance(35000);
+        var blue=moving.GetSide(Side.Player).Soldiers.Values.Single();
+        var red=moving.GetSide(Side.Computer).Soldiers.Values.Single();
+        blue.Position=new Vec2(11,3);
+        red.Position=new Vec2(14,5);
+        for (int i=0;i<120 && blue.Hits==0 && red.Hits==0;i++) moving.Advance(25);
+        True(blue.LockedId==red.Id && red.LockedId==blue.Id,"moving melee units retain their locks");
+        double moveDx=(BattlefieldLayout.PixelX(red.Position.X)-BattlefieldLayout.PixelX(blue.Position.X));
+        double moveDy=(red.Position.Y-blue.Position.Y)*BattlefieldLayout.Row;
+        True(moveDx*moveDx+moveDy*moveDy<=44*44,"moving melee units meet at contact");
+        True(blue.Hits>0 || red.Hits>0,"moving melee units attack after contact");
     }
 }

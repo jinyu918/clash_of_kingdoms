@@ -2,10 +2,10 @@ namespace ClashOfKingdoms
 {
 internal static class BattlefieldLayout
 {
-    public const int Width=1280, Span=3*Width;
+    public const int Width=1280, Span=3*Width, Row=72;
     public const int Left=208, Col=96, Gap=40, RearColumns=3, Gate=Left+RearColumns*Col+Gap/2;
     private const double WestGate=3, EastGate=21;
-    private const double PixelsPerUnit=(Span-2*Gate)/(EastGate-WestGate);
+    public const double PixelsPerUnit=(Span-2*Gate)/(EastGate-WestGate);
 
     public static double WorldX(double x) => WestGate+(x-Gate)/PixelsPerUnit;
     public static double PixelX(double worldX) => Gate+(worldX-WestGate)*PixelsPerUnit;

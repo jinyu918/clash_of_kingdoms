@@ -185,7 +185,7 @@ public sealed partial class KingdomsDemo
                 Unit(u.Id,347,217,94);
                 Write(468,213,470,40,$"{s.Route?.Name ?? "基础形态"}   {s.Tier} 阶     ·     {Formations(s.FormationIds)}",19,Gold);
                 Write(468,264,464,43,$"生命 {s.Hp} / {s.MaxHp}     护盾 {s.TotalShield}",19,Text);
-                Write(342,326,604,38,$"{AttackName(u)} {s.CurrentAttack:0.#}      {ArmorName(u)} {s.CurrentArmor}      攻速 {s.Rate:0.##}      射程 {u.Reach:0.#}",18,Text);
+                Write(342,326,604,38,$"{AttackName(u)} {s.CurrentAttack:0.#}      {ArmorName(u)} {s.CurrentArmor}      攻速 {s.Rate:0.##}      {AttackRange(u)}",18,Text);
                 Write(342,371,604,68,u.Passive+"    "+u.Description,17,Mint);
                 string skills=s.Route==null?"尚未习得主动技能":string.Join("   /   ",s.Route.Tiers.Take(s.Tier).Select((a,i)=>
                     a.Name+" "+(s.Ready[i]>game.NowMs?$"{(s.Ready[i]-game.NowMs)/1000d:0.0}s":"就绪")));

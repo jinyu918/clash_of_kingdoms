@@ -26,6 +26,8 @@ public sealed partial class SoldierState
     internal readonly List<Status> Effects = new();
     internal int Hits, Streak;
     internal long LastVictim, LockedId, NextCast;
+    internal long LastAttackMs = -5000;
+    internal bool Moving;
     internal Vec2 Destination;
     internal bool Recovered;
     internal readonly long[] Ready = new long[3];

@@ -35,21 +35,49 @@ internal sealed partial class Battlefield
     private Dictionary<long,SoldierState> Army(Side side) => sides[side].Soldiers;
     private static double Distance(SoldierState a, SoldierState b) => a.Position.DistanceSquared(b.Position);
     private static int Round(double value) => (int)Math.Floor(value + .5);
-    private static bool InRange(SoldierState a, SoldierState b) => Distance(a,b) <= a.Definition.Reach * a.Definition.Reach;
+    private const double SearchRows=2, SearchDepth=2.5;
+    private const double ContactPixels=40;
+    private static double MeleeReach(SoldierState a) => ContactPixels+8*(a.Definition.Reach-1);
+    private static double SeparationSquared(SoldierState a,SoldierState b)
+    {
+        double dx=(a.Position.X-b.Position.X)*BattlefieldLayout.PixelsPerUnit;
+        double dy=(a.Position.Y-b.Position.Y)*BattlefieldLayout.Row;
+        return dx*dx+dy*dy;
+    }
+    private static bool AtSpearRange(SoldierState a,SoldierState b) =>
+        SeparationSquared(a,b)>ContactPixels*ContactPixels;
+
+    private static bool InRange(SoldierState a,SoldierState b)
+    {
+        if (a.Definition.Range==RangeClass.Ranged)
+            return Distance(a,b)<=a.Definition.Reach*a.Definition.Reach;
+        double reach=MeleeReach(a);
+        return SeparationSquared(a,b)<=reach*reach;
+    }
+
+    private static bool CanTrack(SoldierState a,SoldierState b) =>
+        a.Definition.Range==RangeClass.Ranged ? InRange(a,b) :
+        Math.Abs(a.Position.Y-b.Position.Y)<=SearchRows && Math.Abs(a.Position.X-b.Position.X)<=SearchDepth;
+
     private SoldierState? FindTarget(SoldierState a)
     {
         var enemies = Army(Enemy(a.Side));
-        if (enemies.TryGetValue(a.LockedId, out var current) && current.Alive && InRange(a,current)) return current;
-        SoldierState? nearest = null;
-        var best = double.MaxValue;
+        if (enemies.TryGetValue(a.LockedId, out var current) && current.Alive && CanTrack(a,current)) return current;
+        SoldierState? nearest = null, candidate = null;
+        double best=double.MaxValue, bestTracked=double.MaxValue;
         foreach (var b in enemies.Values)
         {
             if (!b.Alive) continue;
             double d = Distance(a,b);
             if (d < best || (d == best && b.Id < nearest!.Id)) { best = d; nearest = b; }
+            if ((d<bestTracked || (d==bestTracked && b.Id<candidate!.Id)) && CanTrack(a,b))
+            {
+                bestTracked=d;
+                candidate=b;
+            }
         }
-        a.LockedId = nearest != null && InRange(a, nearest) ? nearest.Id : 0;
-        return nearest;
+        a.LockedId=candidate?.Id ?? 0;
+        return candidate ?? nearest;
     }
 
     public long NextStep(long start, long end)
@@ -78,31 +106,32 @@ internal sealed partial class Battlefield
         return end;
     }
 
-    private static readonly double[] Angles = { 0, .58, -.58, 1.16, -1.16, 1.55, -1.55 };
+    private static readonly Vec2[] ContactSlots = { new(1,0), new(.6,.8), new(.6,-.8), new(0,1), new(0,-1) };
     private readonly Dictionary<long,int> occupied = new();
 
     private Vec2 Approach(SoldierState a, SoldierState target, double step)
     {
         occupied.TryGetValue(target.Id,out int mask);
-        double radius=a.Definition.Reach*.92;
+        double radius=MeleeReach(a)-2;
         double best=double.MaxValue;
         int slot=0;
         Vec2 point=a.Position;
-        for (int i=0;i<Angles.Length;i++)
+        for (int i=0;i<ContactSlots.Length;i++)
         {
             if ((mask & (1<<i))!=0) continue;
-            var y=target.Position.Y+Math.Sin(Angles[i])*radius;
+            var y=target.Position.Y+ContactSlots[i].Y*radius/BattlefieldLayout.Row;
             if (y<.20 || y>5.80) continue;
-            var x=target.Position.X+(a.Side==Side.Player ? -1 : 1)*Math.Cos(Angles[i])*radius;
+            var x=target.Position.X+(a.Side==Side.Player ? -1 : 1)*ContactSlots[i].X*radius/BattlefieldLayout.PixelsPerUnit;
             var p=new Vec2(x,y);
             var d=a.Position.DistanceSquared(p);
             if (d>=best) continue;
             best=d;
             point=p;
             slot=1<<i;
+            if (i==0) break;
         }
         occupied[target.Id]=mask|slot;
-        if (mask==0 || slot==0 || step==0) return a.Position;
+        if (slot==0 || step==0 || (mask==0 && InRange(a,target))) return a.Position;
         if (best<=step*step) return point;
         var scale=step/Math.Sqrt(best);
         return new Vec2(a.Position.X+(point.X-a.Position.X)*scale,a.Position.Y+(point.Y-a.Position.Y)*scale);
@@ -121,7 +150,11 @@ internal sealed partial class Battlefield
                 a.Destination=Approach(a,nearest!,distance);
             else a.Destination=a.Position;
         }
-        foreach (var a in actors) a.Position=a.Destination;
+        foreach (var a in actors)
+        {
+            a.Moving=!a.Position.Equals(a.Destination);
+            a.Position=a.Destination;
+        }
     }
 
     public void Step(long time, long elapsed)
@@ -151,13 +184,14 @@ internal sealed partial class Battlefield
         {
             if (!a.Alive) continue;
             var closest = FindTarget(a);
-            var target = a.LockedId == 0 ? null : closest;
+            var target = closest!=null && InRange(a,closest) ? closest : null;
             if (a.Tier > 0 && now >= a.NextCast) AutoCast(a, target, closest);
             if (target != null && target.Alive)
             {
                 if (now < a.NextAttackMs) continue;
                 var bonus = a.FirstHitPending ? rules.Cover : 1;
                 a.FirstHitPending = false;
+                a.LastAttackMs=now;
                 if (a.Definition.Range == RangeClass.Melee) BasicHit(a, target, a.CurrentAttack, bonus);
                 else shots.Add(new Shot(a, target, a.Position, now, now + (long)Math.Ceiling(Math.Sqrt(Distance(a,target))*100),
                     a.CurrentAttack, bonus));
@@ -241,7 +275,7 @@ internal sealed partial class Battlefield
             "H3" when a.Hits == 1 => 50,
             "H4" when a.Streak >= 3 => 20,
             "E1" when b.Health < a.PassiveOr(35)/100d => 30,
-            "E2" when Distance(a,b)>1 => 20,
+            "E2" when AtSpearRange(a,b) => 20,
             "E4" when Distance(a,b)>=16 => a.PassiveOr(20),
             "E6" when b.Definition.ArmorType == ArmorType.Heavy => a.PassiveOr(15),
             "O1" when a.Health<=.5 => a.PassiveOr(25),

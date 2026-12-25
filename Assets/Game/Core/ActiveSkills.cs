@@ -133,7 +133,7 @@ internal sealed partial class Battlefield
             case "E1-B1": return Close(3) && Self(Taken,-20,2);
             case "E1-B2": return t!=null && DoubleHit(t,70);
             case "E1-B3": return Area(1.5,3,x=>DoubleHit(x,65),2);
-            case "E2-A1": return t!=null && Distance(a,t)>1 && Strike(0,Root,1,1.5);
+            case "E2-A1": return t!=null && AtSpearRange(a,t) && Strike(0,Root,1,1.5);
             case "E2-A2": return Cleave(110,1,2,55);
             case "E2-B1": return engaged && Self(Shield,45,4);
             case "E2-B2": return Area(1.5,2,x=>Buff(x,Rate,-25,3));

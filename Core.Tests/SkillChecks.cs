@@ -90,6 +90,7 @@ internal static class SkillChecks
             }
         }
         Passives(rules);
+        SpearContact(rules);
         Spells(rules);
         CoverAndPriority(rules);
         Console.WriteLine("Checked 100 active skills, 21 passives and five spells");
@@ -280,6 +281,25 @@ internal static class SkillChecks
         }
     }
 
+    private static void SpearContact(RuleConfig rules)
+    {
+        foreach (bool close in new[]{false,true})
+        {
+            var scene=new Scene(rules);
+            var spear=scene.Add("E2",false,10);
+            spear.Route=rules.Evolutions["E2"].Single(x=>x.Id=="E2-A");
+            spear.Tier=1;
+            spear.HoldUntilMs=0;
+            spear.NextAttackMs=0;
+            var target=scene.Add("H4",true,close?10.2:11);
+            for (int i=25;i<=1000 && spear.Hits==0;i+=25) scene.Field.Step(i,25);
+            double gap=BattlefieldLayout.PixelX(target.Position.X)-BattlefieldLayout.PixelX(spear.Position.X);
+            True(close ? gap<=40 : gap>40 && gap<46,"spear attacks at its actual reach");
+            Equal(close?124:149,2000-target.Hp,"spear bonus outside sword reach only");
+            Equal(!close,target.Has(Root),"spear root outside sword reach only");
+        }
+    }
+
     private static void CoverAndPriority(RuleConfig rules)
     {
         foreach (bool mirrored in new[]{false,true})
@@ -301,8 +321,8 @@ internal static class SkillChecks
         var user=group.Add("H1",false,10);
         user.Route=rules.Evolutions["H1"][1];
         user.Tier=3;
-        group.Add("H2",true,10.5);
-        group.Add("H2",true,10.6);
+        group.Add("H2",true,10.21);
+        group.Add("H2",true,10.24);
         group.Field.Step(1,1);
         Equal("回旋连斩",user.LastSkill,"highest eligible tier");
         group.Field.Step(1000,999);

@@ -243,9 +243,12 @@ public sealed partial class KingdomsDemo
         var team=Team(s.Side);
         long time=game.NowMs;
         float lift=s.Definition.Flying ? 6+Mathf.Sin(time*.005f)*3 : 0;
-        bool movingNow=s.LockedId==0 && s.MoveRate(time)>0;
-        float hop=movingNow ? Mathf.Abs(Mathf.Sin(time*.009f+s.Id))*3 : 0;
-        float thrust=s.LockedId!=0 && s.NextAttackMs-time>1000/s.Rate-135 ? (s.Side==Side.Player?5:-5) : 0;
+        float hop=s.Moving ? Mathf.Abs(Mathf.Sin(time*.009f+s.Id))*3 : 0;
+        bool left=s.Side==Side.Computer;
+        var opponents=left?Player:Enemy;
+        if (s.LockedId!=0 && opponents.Soldiers.TryGetValue(s.LockedId,out var target))
+            left=target.Position.X<s.Position.X;
+        float thrust=time-s.LastAttackMs<135 ? (left?-5:5) : 0;
         Box(x-17,y+16,34,6,Fade(Ink,.7f));
         Box(x-13,y+20,26,3,team);
         if (s.TotalShield>0)
@@ -254,7 +257,7 @@ public sealed partial class KingdomsDemo
             GUI.DrawTexture(new Rect(x-27,y-28,54,54),circle);
             GUI.color=Color.white;
         }
-        Unit(s.Definition.Id,x-23+thrust,y-25-lift-hop,46,s.Side==Side.Computer);
+        Unit(s.Definition.Id,x-23+thrust,y-25-lift-hop,46,left);
         Box(x-21,y-32,42,6,Ink);
         Box(x-20,y-31,40*(float)s.Health,4,team);
         if (s.Has(Modifier.Poison) || s.Has(Modifier.Slow) || s.Has(Modifier.Root))

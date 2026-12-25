@@ -55,7 +55,9 @@ public sealed partial class KingdomsDemo : MonoBehaviour
     private static string Range(UnitDefinition u) => u.Flying ? "远程飞行" : u.Range==RangeClass.Melee ? "近战" : "远程";
     private static string AttackName(UnitDefinition u) => u.AttackType switch { AttackType.Normal=>"普通", AttackType.Magic=>"魔法", _=>"穿刺" };
     private static string ArmorName(UnitDefinition u) => u.ArmorType switch { ArmorType.Light=>"轻甲", ArmorType.Heavy=>"重甲", _=>"中甲" };
-    private static string Stats(UnitDefinition u) => $"生命 {u.MaxHp}    {AttackName(u)} {u.Attack}    {ArmorName(u)} {u.Armor}    攻速 {u.AttacksPerSecond:0.##}    射程 {u.Reach:0.#}";
+    private static string AttackRange(UnitDefinition u) => u.Range==RangeClass.Ranged ? $"射程 {u.Reach:0.#}" :
+        u.Id=="E2" ? "长枪近战" : "贴身近战";
+    private static string Stats(UnitDefinition u) => $"生命 {u.MaxHp}    {AttackName(u)} {u.Attack}    {ArmorName(u)} {u.Armor}    攻速 {u.AttacksPerSecond:0.##}    {AttackRange(u)}";
     private static string Formations(IReadOnlyList<string> names) => names.Count==0 ? "无共鸣" :
         string.Join(" · ",names.Select(x=>x=="Cover" ? "掩护" : x=="Volley" ? "齐射" : "铁壁"));
 
