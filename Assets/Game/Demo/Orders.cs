@@ -203,7 +203,7 @@ public sealed partial class KingdomsDemo
         }
         if (Button(134,600,240,50,statue.HasSpawned?"首产后不可移动":"免费移动",false,!statue.HasSpawned && game.Wave<50))
         { moving=statue; popup=Popup.None; }
-        if (Button(389,600,240,50,$"出售   +{u.Cost/(statue.HasSpawned?2:1)} 金",false,game.Wave<50))
+        if (Button(389,600,240,50,$"出售   +{u.Cost/(statue.HasSpawned?2:1)} 金"))
         { quote=statue.QuoteVersion; popup=Popup.Sell; }
         if (Button(650,600,495,50,"返回战场",true)) Cancel();
     }

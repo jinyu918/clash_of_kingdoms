@@ -158,6 +158,7 @@ public sealed partial class KingdomsDemo : MonoBehaviour
                 nextAI+=difficulty switch { Difficulty.Easy=>6500, Difficulty.Normal=>4000, _=>2700 };
             }
         }
+        if (popup==Popup.Unit && !person.Alive) { popup=Popup.None; person=null!; Notify("该士兵已离场"); }
         if (moving!=null && moving.HasSpawned) { ClearSelection(); Notify("已首次出兵，石像位置锁定"); }
         if (popup==Popup.Sell && statue.QuoteVersion!=quote)
         {

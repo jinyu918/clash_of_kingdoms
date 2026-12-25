@@ -155,6 +155,7 @@ var loadedSettings = settingsStore.Load();
 AssertEx.Equal(1280, loadedSettings.Width, "settings width persists");
 AssertEx.True(!settingsStore.Save(new UserSettings(2, false, false, false, 1280, 720), out _), "invalid settings rejected");
 File.Delete(settingsPath);
+BattleChecks.Run(rules);
 SkillChecks.Run(rules);
 Console.WriteLine("Core tests passed");
 }

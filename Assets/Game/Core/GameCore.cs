@@ -273,7 +273,7 @@ public sealed partial class GameController
     }
     public bool Sell(Side side, long statueId, long quoteVersion, out string error)
     {
-        if (!CanAcceptBuild(out error)) return false;
+        if (Phase is not (Phase.Preparation or Phase.Battle)) { error = "当前阶段不可出售"; return false; }
         if (!TryFindStatue(side, statueId, out var statue, out var source, out error)) return false;
         if (statue.QuoteVersion != quoteVersion) { error = "报价已过期"; return false; }
         var cost = _rules.Units[statue.UnitId].Cost;
@@ -319,7 +319,7 @@ public sealed partial class GameController
         {
             var nextBoundary = Wave == 0 ? RuleConfig.PreparationMs : RuleConfig.PreparationMs + RuleConfig.RoundMs * Wave;
             var boundaryStep = Math.Min(target, nextBoundary);
-            var combatTarget = Math.Min(boundaryStep, _nowMs + 50);
+            var combatTarget = Wave==0 ? boundaryStep : _field.NextStep(_nowMs, Math.Min(boundaryStep, _nowMs + 25));
             var elapsed = combatTarget - _nowMs;
             _nowMs = combatTarget;
             if (Wave > 0)
@@ -362,7 +362,7 @@ public sealed partial class GameController
     {
         foreach (var state in _sides.Values)
         {
-            var layout = state.Statues.Values.ToArray();
+            var layout = state.Statues.Values.OrderBy(s=>s.Cell.Row).ThenBy(s=>s.Cell.Col).ToArray();
             var formation = EvaluateFormations(layout);
             foreach (var statue in layout)
             {

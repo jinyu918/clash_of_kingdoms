@@ -52,11 +52,84 @@ internal sealed partial class Battlefield
         return nearest;
     }
 
+    public long NextStep(long start, long end)
+    {
+        foreach (var f in fires)
+            if (f.Next>start) end=Math.Min(end,f.Next);
+        foreach (var shot in shots)
+            if (shot.Arrival>start) end=Math.Min(end,shot.Arrival);
+        foreach (var side in sides.Values)
+        foreach (var a in side.Soldiers.Values)
+        {
+            if (a.HoldUntilMs>start) end=Math.Min(end,a.HoldUntilMs);
+            if (a.ChargeUntilMs>start) end=Math.Min(end,a.ChargeUntilMs);
+            foreach (var e in a.Effects)
+            {
+                if (e.End>start) end=Math.Min(end,e.End);
+                if (e.Kind is Modifier.Regen or Modifier.Poison && e.Next>start) end=Math.Min(end,e.Next);
+            }
+            double gap=a.Side==Side.Player ? 21-a.Position.X : a.Position.X-3;
+            if (gap<=0 || gap>1) continue;
+            double speed=a.MoveRate(start);
+            if (speed<=0) continue;
+            long travel=Math.Max(1,(long)Math.Ceiling(gap*1000/speed-1e-7));
+            end=Math.Min(end,start+travel);
+        }
+        return end;
+    }
+
+    private static readonly double[] Angles = { 0, .58, -.58, 1.16, -1.16, 1.55, -1.55 };
+    private readonly Dictionary<long,int> occupied = new();
+
+    private Vec2 Approach(SoldierState a, SoldierState target, double step)
+    {
+        occupied.TryGetValue(target.Id,out int mask);
+        double radius=a.Definition.Reach*.92;
+        double best=double.MaxValue;
+        int slot=0;
+        Vec2 point=a.Position;
+        for (int i=0;i<Angles.Length;i++)
+        {
+            if ((mask & (1<<i))!=0) continue;
+            var y=target.Position.Y+Math.Sin(Angles[i])*radius;
+            if (y<.20 || y>5.80) continue;
+            var x=target.Position.X+(a.Side==Side.Player ? -1 : 1)*Math.Cos(Angles[i])*radius;
+            var p=new Vec2(x,y);
+            var d=a.Position.DistanceSquared(p);
+            if (d>=best) continue;
+            best=d;
+            point=p;
+            slot=1<<i;
+        }
+        occupied[target.Id]=mask|slot;
+        if (mask==0 || slot==0 || step==0) return a.Position;
+        if (best<=step*step) return point;
+        var scale=step/Math.Sqrt(best);
+        return new Vec2(a.Position.X+(point.X-a.Position.X)*scale,a.Position.Y+(point.Y-a.Position.Y)*scale);
+    }
+
+    private void AdvancePositions(long start,long elapsed)
+    {
+        occupied.Clear();
+        foreach (var a in actors)
+        {
+            var distance=a.MoveRate(start)*elapsed/1000;
+            var nearest=FindTarget(a);
+            if (a.LockedId==0)
+                a.Destination=new Vec2(a.Position.X+(a.Side==Side.Player ? distance : -distance),a.Position.Y);
+            else if (a.Definition.Range==RangeClass.Melee)
+                a.Destination=Approach(a,nearest!,distance);
+            else a.Destination=a.Position;
+        }
+        foreach (var a in actors) a.Position=a.Destination;
+    }
+
     public void Step(long time, long elapsed)
     {
         now = time;
         actors.Clear();
         foreach (var army in sides.Values) actors.AddRange(army.Soldiers.Values);
+        AdvancePositions(time-elapsed,elapsed);
         foreach (var a in actors) Tick(a);
         for (int i = 0; i < fires.Count; i++)
         {
@@ -89,11 +162,6 @@ internal sealed partial class Battlefield
                 else shots.Add(new Shot(a, target, a.Position, now, now + (long)Math.Ceiling(Math.Sqrt(Distance(a,target))*100),
                     a.CurrentAttack, bonus));
                 a.NextAttackMs = now + (long)Math.Ceiling(1000 / a.Rate);
-            }
-            else
-            {
-                var sign = a.Side == Side.Player ? 1 : -1;
-                a.Position = new Vec2(a.Position.X + sign * a.MoveRate(now - elapsed) * elapsed / 1000, a.Position.Y);
             }
         }
         FlushHealing();
