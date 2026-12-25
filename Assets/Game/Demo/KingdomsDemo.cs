@@ -21,7 +21,7 @@ public sealed partial class KingdomsDemo : MonoBehaviour
     private SideState Player => game.GetSide(Side.Player);
     private SideState Enemy => game.GetSide(Side.Computer);
     private readonly List<string> hand = new();
-    private readonly SettingsStore store = new();
+    private SettingsStore store = null!;
     private UserSettings options = UserSettings.Default, edit = UserSettings.Default;
     private Difficulty difficulty = Difficulty.Normal;
     private readonly string[] difficultyNames = { "简单", "普通", "困难" };
@@ -69,18 +69,54 @@ public sealed partial class KingdomsDemo : MonoBehaviour
         LoadHud();
         circle=Resources.Load<Texture2D>("Art/Circle");
         font=Font.CreateDynamicFontFromOSFont(new[] { "Microsoft YaHei UI","Microsoft YaHei","SimHei","Arial" },20);
-        options=store.Load();
-        ApplySettings();
+        LoadSettings(new SettingsStore());
         tutorial=PlayerPrefs.GetInt("intro",0)==0;
         Application.targetFrameRate=120;
         QualitySettings.vSyncCount=0;
         if (Environment.GetCommandLineArgs().Contains("-kingdomBenchmark")) StartCoroutine(Benchmark());
     }
 
+    internal void LoadSettings(SettingsStore source)
+    {
+        store=source;
+        options=store.Load();
+        ApplySettings();
+    }
+
     private void ApplySettings()
     {
         AudioListener.volume=(float)options.Volume;
-        if (!Application.isEditor) Screen.SetResolution(options.Width,options.Height,options.Fullscreen);
+        if (Application.isEditor) return;
+        if (options.Fullscreen)
+        {
+            var display=Screen.mainWindowDisplayInfo;
+            Screen.SetResolution(display.width,display.height,FullScreenMode.FullScreenWindow);
+        }
+        else
+        {
+            bool leavingFullscreen=Screen.fullScreen;
+            Screen.SetResolution(options.Width,options.Height,FullScreenMode.Windowed);
+            if (leavingFullscreen) StartCoroutine(RestoreWindowSize());
+        }
+    }
+
+    private System.Collections.IEnumerator RestoreWindowSize()
+    {
+        // Windows can restore the desktop size one frame after Unity reports the requested window size.
+        yield return null;
+        yield return null;
+        if (!options.Fullscreen && (Screen.width!=options.Width || Screen.height!=options.Height))
+            Screen.SetResolution(options.Width,options.Height,FullScreenMode.Windowed);
+    }
+
+    private void ToggleFullscreen()
+    {
+        var next=options with { Fullscreen=!options.Fullscreen };
+        if (!store.Save(next,out var message)) { Notify(message); return; }
+        options=next;
+        if (popup==Popup.Options) edit=edit with { Fullscreen=next.Fullscreen };
+        ApplySettings();
+        tutorialPressed=down=dragging=false;
     }
 
     private void NewDeck()
@@ -151,6 +187,9 @@ public sealed partial class KingdomsDemo : MonoBehaviour
     }
     private void Update()
     {
+        if (Input.GetKeyDown(KeyCode.F11) ||
+            (Input.GetKeyDown(KeyCode.Return) && (Input.GetKey(KeyCode.LeftAlt) || Input.GetKey(KeyCode.RightAlt))))
+            ToggleFullscreen();
         if (Input.GetKeyDown(KeyCode.Escape) || Input.GetMouseButtonDown(1)) Cancel();
         AdvanceGame(Time.deltaTime);
     }

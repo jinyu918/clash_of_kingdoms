@@ -1,4 +1,5 @@
 using System.Collections;
+using System.IO;
 using System.Linq;
 using ClashOfKingdoms.Demo;
 using NUnit.Framework;
@@ -57,6 +58,39 @@ public class MatchPlayMode
         Assert.NotNull(game);
         Assert.AreEqual(0,game.NowMs);
         return game;
+    }
+
+    [Test]
+    public void FullscreenAppliesImmediatelyWithoutSavingOtherDraftSettings()
+    {
+        string file=Path.Combine(Application.temporaryCachePath,System.Guid.NewGuid()+".txt");
+        var settings=new SettingsStore(file);
+        try
+        {
+            ui.LoadSettings(settings);
+            viewport=new Vector2(1280,720);
+            Click(320,496);
+            Click(612,226);
+            Click(720,337);
+            Assert.AreEqual(UserSettings.Default with { Fullscreen=true },settings.Load());
+            Click(640,530);
+            Assert.IsTrue(settings.Load().Fullscreen);
+            Assert.AreEqual(.7,settings.Load().Volume,.001);
+
+            ui.LoadSettings(settings);
+            var game=StartGame(1920);
+            Click(1190,30);
+            Click(720,337);
+            Assert.IsFalse(settings.Load().Fullscreen);
+            Assert.AreEqual(.7,settings.Load().Volume,.001);
+            ui.AdvanceGame(2);
+            Assert.AreEqual(0,game.NowMs);
+            Assert.AreSame(game,ui.CurrentMatch);
+        }
+        finally
+        {
+            File.Delete(file);
+        }
     }
 
     [Test]

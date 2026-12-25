@@ -20,7 +20,7 @@ public sealed partial class KingdomsDemo
         if (Button(88,478,156,44,"玩法说明")) OpenGuide();
         if (Button(260,478,156,44,"游戏设置")) OpenOptions();
         if (Button(88,540,328,40,"退出游戏")) Application.Quit();
-        Write(88,650,350,36,"暮光关   /   夺门战      ·      v"+Application.version,15,Muted);
+        Write(88,650,495,36,"暮光关   /   夺门战      ·      v"+Application.version+"      ·      F11 切换全屏",15,Muted);
     }
 
     private void Deck()
@@ -124,7 +124,7 @@ public sealed partial class KingdomsDemo
                 if (Button(590,209,46,36,"−")) edit=edit with { Volume=Math.Max(0,edit.Volume-.1) };
                 Center(637,209,194,36,$"{edit.Volume:P0}",18,Gold);
                 if (Button(833,209,46,36,"+")) edit=edit with { Volume=Math.Min(1,edit.Volume+.1) };
-                Write(380,264,175,39,"分辨率",18,Text);
+                Write(380,264,175,39,"窗口分辨率",18,Text);
                 if (Button(590,264,289,39,$"{edit.Width} × {edit.Height}"))
                     edit=edit.Width==1280 ? edit with { Width=1920,Height=1080 } : edit with { Width=1280,Height=720 };
                 bool Toggle(string name,bool value,int y)
@@ -132,7 +132,10 @@ public sealed partial class KingdomsDemo
                     Write(380,y,175,38,name,18,Text);
                     return Button(590,y,289,38,value?"开启":"关闭",value) ? !value : value;
                 }
-                edit=edit with { Fullscreen=Toggle("全屏",edit.Fullscreen,318),ShowDamage=Toggle("伤害数字",edit.ShowDamage,372),
+                Write(380,318,175,38,"全屏    F11",18,Text);
+                if (Button(590,318,289,38,options.Fullscreen?"退出全屏":"进入全屏",options.Fullscreen))
+                    ToggleFullscreen();
+                edit=edit with { ShowDamage=Toggle("伤害数字",edit.ShowDamage,372),
                     ScreenShake=Toggle("突破震动",edit.ScreenShake,426) };
                 if (Button(380,506,499,53,"保存设置",true))
                 {
