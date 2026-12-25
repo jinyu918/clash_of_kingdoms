@@ -152,7 +152,7 @@ public static class Economy
 
 public static class Combat
 {
-    public static HitResult ResolveHit(int attack, AttackType attackType, ArmorType armorType, int armor, RuleConfig rules, double skillMultiplier = 1, double firstHitMultiplier = 1)
+    public static HitResult ResolveHit(double attack, AttackType attackType, ArmorType armorType, int armor, RuleConfig rules, double skillMultiplier = 1, double firstHitMultiplier = 1)
     {
         var effectiveArmor = Math.Max(0, armor);
         var counter = rules.Counters[attackType][armorType];
@@ -171,6 +171,8 @@ public sealed class SideState
     public IReadOnlyList<string> Deck { get; internal set; } = Array.Empty<string>();
     public Dictionary<Cell, StatueState> Statues { get; } = new();
     public Dictionary<long, SoldierState> Soldiers { get; } = new();
+    internal Dictionary<SpellKind,long> SpellReady { get; } = new();
+    public int Spawned { get; internal set; }
     public List<LedgerEntry> Ledger { get; } = new();
     internal SideState(Side side, int gold) { Side = side; Gold = gold; }
 }
@@ -186,7 +188,7 @@ public sealed class StatueState
     public int EvolutionTier { get; internal set; }
     public StatueState(long id, Side side, string unitId, Cell cell) { Id = id; Side = side; UnitId = unitId; Cell = cell; }
 }
-public sealed class SoldierState
+public sealed partial class SoldierState
 {
     public long Id { get; }
     public Side Side { get; }
@@ -211,7 +213,7 @@ public sealed class SoldierState
     public SoldierState(long id, Side side, long statueId, UnitDefinition definition, Vec2 position, int maxHp, int attack) { Id = id; Side = side; StatueId = statueId; Definition = definition; Position = position; MaxHp = maxHp; Attack = attack; Hp = maxHp; }
 }
 
-public sealed class GameController
+public sealed partial class GameController
 {
     private readonly RuleConfig _rules;
     private readonly Random _random;
@@ -231,11 +233,15 @@ public sealed class GameController
     public IReadOnlyList<CombatEvent> CombatEvents => _combatEvents;
     public IReadOnlyDictionary<Side, SideState> Sides => _sides;
     public event Action? StateChanged;
-    public GameController(RuleConfig rules, Random? random = null) { _rules = rules; _random = random ?? new Random(); _sides = new Dictionary<Side, SideState> { [Side.Player] = new(Side.Player, 0), [Side.Computer] = new(Side.Computer, 0) }; }
+    private readonly Battlefield _field;
+    public IReadOnlyList<Shot> Shots => _field.Shots;
+    public IReadOnlyList<FireZone> Fires => _field.Fires;
+    public GameController(RuleConfig rules, Random? random = null) { _rules = rules; _random = random ?? new Random(); _sides = new Dictionary<Side, SideState> { [Side.Player] = new(Side.Player, 0), [Side.Computer] = new(Side.Computer, 0) }; _field = new Battlefield(rules,_sides,ResolveKill,ResolveBreach); }
     public SideState GetSide(Side side) => _sides[side];
     public void SetDeckForTest(Side side, IReadOnlyList<string> deck) => _sides[side].Deck = deck.ToArray();
     public bool ConfirmDeck(IReadOnlyList<string> playerDeck, Difficulty difficulty, out string error)
     {
+        if (Phase != Phase.DeckSelection) { error = "卡组已确认"; return false; }
         if (!DeckValidator.Validate(_rules, playerDeck, out error)) return false;
         var computerDeck = DeckDrawer.Draw(_rules, _random);
         if (!DeckValidator.Validate(_rules, computerDeck, out error)) return false;
@@ -288,6 +294,7 @@ public sealed class GameController
 
     public bool UseStrategy(Side side, StrategyKind strategy, out string error)
     {
+        if (Phase != Phase.Battle) { error = "尚未交战"; return false; }
         if (_nowMs < _strategyReadyAt[side]) { error = "策略冷却中"; return false; }
         var soldiers = _sides[side].Soldiers.Values.Where(x => x.Alive && IsOwnBattlefield(side, x.Position)).ToArray();
         if (soldiers.Length == 0) { error = "己方战场没有可影响的士兵"; return false; }
@@ -342,9 +349,14 @@ public sealed class GameController
             var nextBoundary = Wave == 0 ? RuleConfig.PreparationMs : RuleConfig.PreparationMs + RuleConfig.RoundMs * Wave;
             var boundaryStep = Math.Min(target, nextBoundary);
             var combatTarget = Math.Min(boundaryStep, _nowMs + 50);
-            SimulateCombat(combatTarget - _nowMs);
+            var elapsed = combatTarget - _nowMs;
             _nowMs = combatTarget;
-            if (_nowMs == nextBoundary) CompleteBoundary();
+            if (Wave > 0)
+            {
+                _field.Step(_nowMs,elapsed);
+                CheckEliminationOutcome();
+            }
+            if (!_finished && _nowMs == nextBoundary) CompleteBoundary();
         }
         StateChanged?.Invoke();
     }
@@ -380,6 +392,7 @@ public sealed class GameController
                 soldier.FirstHitPending = effects.Contains("Cover");
                 soldier.AttackIntervalMultiplier = effects.Contains("Volley") ? _rules.Volley : 1;
                 state.Soldiers.Add(soldier.Id, soldier);
+                state.Spawned++;
             }
         }
     }
@@ -419,7 +432,7 @@ public sealed class GameController
             state.Hp,
             state.Gold,
             state.Statues.Count,
-            _combatEvents.Count(x => x.Side == state.Side) + state.Soldiers.Count,
+            state.Spawned,
             _combatEvents.Count(x => !x.Breach && x.AttackerSide == state.Side),
             _combatEvents.Count(x => x.Breach && x.Side == state.Side),
             RuleConfig.InitialHp - state.Hp)).ToArray();
@@ -456,59 +469,10 @@ public sealed class GameController
 
     public void SetSideHpForTest(Side side, int hp) => _sides[side].Hp = Math.Clamp(hp, 0, RuleConfig.InitialHp);
 
-    private void SimulateCombat(long deltaMs)
+    private void ResolveKill(Side side, SoldierState target)
     {
-        if (deltaMs <= 0 || Wave == 0) return;
-        var seconds = deltaMs / 1000d;
-        var breaches = new List<(Side side, SoldierState soldier)>();
-        foreach (var state in _sides.Values)
-        {
-            foreach (var soldier in state.Soldiers.Values.ToArray())
-            {
-                if (!soldier.Alive) continue;
-                var enemy = FindTarget(soldier);
-                if (enemy != null && soldier.Position.DistanceSquared(enemy.Position) <= soldier.Definition.Reach * soldier.Definition.Reach)
-                {
-                    if (_nowMs + deltaMs >= soldier.NextAttackMs)
-                    {
-                        ResolveAttack(soldier, enemy);
-                        soldier.NextAttackMs = _nowMs + (long)Math.Ceiling(1000d / soldier.Definition.AttacksPerSecond * soldier.AttackIntervalMultiplier);
-                    }
-                }
-                else
-                {
-                    var direction = soldier.Side == Side.Player ? 1 : -1;
-                    var speedMultiplier = soldier.HoldUntilMs > _nowMs ? 0 : soldier.ChargeUntilMs > _nowMs ? 2 : 1;
-                    soldier.Position = new Vec2(soldier.Position.X + direction * soldier.Definition.Speed * speedMultiplier * seconds, soldier.Position.Y);
-                    if ((soldier.Side == Side.Player && soldier.Position.X >= 16) || (soldier.Side == Side.Computer && soldier.Position.X <= 8)) breaches.Add((soldier.Side, soldier));
-                }
-            }
-        }
-        foreach (var item in breaches.GroupBy(x => x.soldier.Id).Select(x => x.First()).ToArray()) ResolveBreach(item.side, item.soldier);
-        CheckEliminationOutcome();
-        RemoveDeadSoldiers();
-    }
-
-    private SoldierState? FindTarget(SoldierState soldier)
-    {
-        var enemySide = soldier.Side == Side.Player ? Side.Computer : Side.Player;
-        return _sides[enemySide].Soldiers.Values.Where(x => x.Alive).OrderBy(x => soldier.Position.DistanceSquared(x.Position)).ThenBy(x => x.Id).FirstOrDefault();
-    }
-
-    private void ResolveAttack(SoldierState attacker, SoldierState target)
-    {
-        var firstHitMultiplier = attacker.FirstHitPending ? _rules.Cover : 1;
-        var hit = Combat.ResolveHit(attacker.Attack, attacker.Definition.AttackType, target.Definition.ArmorType, target.Definition.Armor, _rules, 1, firstHitMultiplier);
-        attacker.FirstHitPending = false;
-        var shieldLoss = Math.Min(attacker.Shield, hit.Damage);
-        var targetDamage = hit.Damage;
-        var targetShieldLoss = Math.Min(target.Shield, targetDamage);
-        target.Shield -= targetShieldLoss;
-        target.Hp = Math.Max(0, target.Hp - (targetDamage - targetShieldLoss));
-        if (target.Hp == 0) {
-            _combatEvents.Add(new CombatEvent(_nowMs, attacker.Side, target.Id, target.Definition.Id, target.Definition.Cost, false, attacker.Side));
-            TryPost(_sides[attacker.Side], LedgerKind.KillReward, Economy.KillReward(target.Definition.Cost), out _);
-        }
+        _combatEvents.Add(new CombatEvent(_nowMs,side,target.Id,target.Definition.Id,target.Definition.Cost,false,side));
+        TryPost(_sides[side],LedgerKind.KillReward,Economy.KillReward(target.Definition.Cost),out _);
     }
 
     private void ResolveBreach(Side side, SoldierState soldier)
@@ -531,11 +495,7 @@ public sealed class GameController
         else Finish(OutcomeKind.Elimination, playerDead ? Side.Computer : Side.Player);
     }
 
-    private void RemoveDeadSoldiers()
-    {
-        foreach (var state in _sides.Values)
-            foreach (var soldier in state.Soldiers.Values.Where(x => !x.Alive).ToArray()) state.Soldiers.Remove(soldier.Id);
-    }
+
 }
 
 public static class DeckDrawer

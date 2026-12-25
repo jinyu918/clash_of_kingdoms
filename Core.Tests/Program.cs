@@ -69,7 +69,7 @@ AssertEx.True(battle.Build(Side.Player, "H1", new Cell(1, 1), out _), "build pla
 AssertEx.True(battle.Build(Side.Computer, "O1", new Cell(1, 1), out _), "build computer attacker");
 battle.Advance(RuleConfig.PreparationMs);
 AssertEx.Equal(1, battle.Wave, "battle first wave");
-battle.SetSoldierPositionForTest(Side.Player, 1, new Vec2(15.9, 3));
+battle.SetSoldierPositionForTest(Side.Player, 1, new Vec2(20.9, 3));
 battle.Advance(1_000);
 AssertEx.Equal(99, battle.GetSide(Side.Computer).Hp, "low-cost breach damage");
 AssertEx.Equal(644, battle.GetSide(Side.Player).Gold, "breach reward is doubled kill reward");
@@ -83,8 +83,8 @@ AssertEx.True(simultaneous.Build(Side.Computer, "H1", new Cell(1, 1), out _), "b
 simultaneous.SetSideHpForTest(Side.Player, 1);
 simultaneous.SetSideHpForTest(Side.Computer, 1);
 simultaneous.Advance(RuleConfig.PreparationMs);
-simultaneous.SetSoldierPositionForTest(Side.Player, 1, new Vec2(15.9, 3));
-simultaneous.SetSoldierPositionForTest(Side.Computer, 2, new Vec2(8.1, 3));
+simultaneous.SetSoldierPositionForTest(Side.Player, 1, new Vec2(20.9, 3));
+simultaneous.SetSoldierPositionForTest(Side.Computer, 2, new Vec2(3.1, 3));
 simultaneous.Advance(1_000);
 AssertEx.True(simultaneous.Outcome.HasValue, "simultaneous outcome exists");
 AssertEx.Equal(OutcomeKind.Draw, simultaneous.Outcome!.Value.Kind, "simultaneous zero hp is draw");
@@ -151,6 +151,7 @@ var loadedSettings = settingsStore.Load();
 AssertEx.Equal(1280, loadedSettings.Width, "settings width persists");
 AssertEx.True(!settingsStore.Save(new UserSettings(2, false, false, false, 1280, 720), out _), "invalid settings rejected");
 File.Delete(settingsPath);
+SkillChecks.Run(rules);
 Console.WriteLine("Core tests passed");
 }
 }
