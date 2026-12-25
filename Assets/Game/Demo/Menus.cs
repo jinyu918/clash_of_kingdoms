@@ -68,8 +68,13 @@ public sealed partial class KingdomsDemo
         string prompt=melee>4 ? $"请替换 {melee-4} 张近战卡" : ranged>4 ? $"请替换 {ranged-4} 张远程卡" :
             legal ? "组牌完成，确认后开始 35 秒布阵" : $"还需 {7-hand.Count} 张   ·   至少再选 {Math.Max(0,3-melee)} 近战、{Math.Max(0,3-ranged)} 远程";
         Write(44,635,720,52,prompt,19,legal?Mint:Gold);
-        if (Button(775,635,178,52,"推荐阵容")) { hand.Clear(); hand.AddRange(new[]{"H3","H2","O1","H4","E5","H5","O7"}); }
+        if (Button(775,635,178,52,"推荐阵容")) Recommend();
         if (Button(968,635,270,52,"确认上阵     →",true,legal,20)) Begin();
+    }
+    private void Recommend()
+    {
+        hand.Clear();
+        hand.AddRange(new[]{"H3","H2","O1","H4","E5","H5","O7"});
     }
     private void OpenOptions() { edit=options; back=popup; popup=Popup.Options; }
     private void OpenGuide() { back=popup; popup=Popup.Guide; }

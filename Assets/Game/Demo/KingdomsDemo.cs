@@ -68,6 +68,7 @@ public sealed partial class KingdomsDemo : MonoBehaviour
         tutorial=PlayerPrefs.GetInt("intro",0)==0;
         Application.targetFrameRate=120;
         QualitySettings.vSyncCount=0;
+        if (Environment.GetCommandLineArgs().Contains("-kingdomBenchmark")) StartCoroutine(Benchmark());
     }
 
     private void ApplySettings()
