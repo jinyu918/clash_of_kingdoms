@@ -1,146 +1,264 @@
 #nullable enable
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
-using ClashOfKingdoms;
 
 namespace ClashOfKingdoms.Demo
 {
-
-public sealed class KingdomsDemo : MonoBehaviour
+public sealed partial class KingdomsDemo : MonoBehaviour
 {
-    private GameController? _game;
-    private bool _paused;
-    private string _status = "等待开始";
-    private float _timeScale = 1f;
-        private string _selectedUnit = "H3";
-        private Difficulty _difficulty = Difficulty.Normal;
-        private UserSettings _settings = UserSettings.Default;
+    private enum Page { Menu, Deck, Match }
+    private enum Popup { None, Guide, Options, Pause, Leave, Statue, Evolve, Sell, Unit, Purchase, Report }
+    private Page page;
+    private Popup popup, back;
+    private RuleConfig rules = null!;
+    private GameController game = null!;
+    private SideState Player => game.GetSide(Side.Player);
+    private SideState Enemy => game.GetSide(Side.Computer);
+    private readonly List<string> hand = new();
+    private readonly SettingsStore store = new();
+    private UserSettings options = UserSettings.Default, edit = UserSettings.Default;
+    private Difficulty difficulty = Difficulty.Normal;
+    private readonly string[] difficultyNames = { "简单", "普通", "困难" };
+    private readonly string[] races = { "人类", "精灵", "兽族" };
+    private readonly Color[] colors = { Hex("8bc5ff"), Hex("77e1af"), Hex("ff9679") };
+    private Texture2D city=null!, pass=null!, sheet=null!, circle=null!;
+    private Font font=null!;
+    private GUIStyle label=null!;
+    private Vector2 mouse;
+    private bool click, interactive, tutorial, tactics;
+    private float offset, speed=1, toastUntil, switchTime=-1, shakeUntil;
+    private int guideStep, seenEvents, reportIndex;
+    private long nextAI;
+    private double clock;
+    private string status="", selected="", focus="H3", previewText="";
+    private Spell? spell;
+    private StatueState? moving;
+    private StatueState statue=null!;
+    private SoldierState person=null!;
+    private EvolutionRoute path=null!;
+    private long quote;
+    private Vec2 effectAt;
+    private Spell? cast;
+    private long castTime;
+    private static readonly Color Ink=Hex("101a2b"), Panel=Hex("19283c"), Border=Hex("40536a"),
+        Text=Hex("fbf1d9"), Muted=Hex("afc2d0"), Gold=Hex("ffcc77"), Mint=Hex("62edcf"), Red=Hex("ff8e79");
+    private static Color Hex(string hex) { ColorUtility.TryParseHtmlString("#"+hex,out var c); return c; }
+    private static Color Fade(Color c,float alpha) => new(c.r,c.g,c.b,alpha);
+    private static Color Team(Side side) => side==Side.Player ? Mint : Red;
+    private static int Race(string id) => "HEO".IndexOf(id[0]);
+    private static string Range(UnitDefinition u) => u.Flying ? "远程飞行" : u.Range==RangeClass.Melee ? "近战" : "远程";
+    private static string AttackName(UnitDefinition u) => u.AttackType switch { AttackType.Normal=>"普通", AttackType.Magic=>"魔法", _=>"穿刺" };
+    private static string ArmorName(UnitDefinition u) => u.ArmorType switch { ArmorType.Light=>"轻甲", ArmorType.Heavy=>"重甲", _=>"中甲" };
+    private static string Stats(UnitDefinition u) => $"生命 {u.MaxHp}    {AttackName(u)} {u.Attack}    {ArmorName(u)} {u.Armor}    攻速 {u.AttacksPerSecond:0.##}    射程 {u.Reach:0.#}";
+    private static string Formations(IReadOnlyList<string> names) => names.Count==0 ? "无共鸣" :
+        string.Join(" · ",names.Select(x=>x=="Cover" ? "掩护" : x=="Volley" ? "齐射" : "铁壁"));
 
     private void Awake()
     {
-        _game = NewGame();
-            _settings = new SettingsStore().Load();
-            Screen.fullScreen = _settings.Fullscreen;
-            Screen.SetResolution(_settings.Width, _settings.Height, _settings.Fullscreen);
+        rules=Resources.Load<GameRules>("GameRules").Load();
+        city=Resources.Load<Texture2D>("Art/Citadel");
+        sheet=Resources.Load<Texture2D>("Art/Legion");
+        pass=Resources.Load<Texture2D>("Art/Pass");
+        circle=Resources.Load<Texture2D>("Art/Circle");
+        font=Font.CreateDynamicFontFromOSFont(new[] { "Microsoft YaHei UI","Microsoft YaHei","SimHei","Arial" },20);
+        options=store.Load();
+        ApplySettings();
+        tutorial=PlayerPrefs.GetInt("intro",0)==0;
+        Application.targetFrameRate=120;
+        QualitySettings.vSyncCount=0;
     }
 
+    private void ApplySettings()
+    {
+        AudioListener.volume=(float)options.Volume;
+        if (!Application.isEditor) Screen.SetResolution(options.Width,options.Height,options.Fullscreen);
+    }
+
+    private void NewDeck()
+    {
+        page=Page.Deck;
+        popup=Popup.None;
+        hand.Clear();
+        focus="H3";
+        status="";
+        game=null!;
+        preview=null!;
+        person=null!;
+        statue=null!;
+        cast=null;
+        ClearSelection();
+    }
+    private void Begin()
+    {
+        game=new GameController(rules);
+        if (!game.ConfirmDeck(hand,difficulty,out var error)) { Notify(error); return; }
+        page=Page.Match;
+        offset=0;
+        speed=1;
+        clock=0;
+        seenEvents=0;
+        guideStep=0;
+        nextAI=1200;
+        tactics=false;
+        status="";
+        switchTime=-1;
+        dragging=down=false;
+        preview=game.Preview(Side.Player);
+    }
+    private void ClearSelection()
+    {
+        moving=null;
+        spell=null;
+        selected="";
+        previewText="";
+        lastCell=null;
+        if (page==Page.Match && game!=null) preview=game.Preview(Side.Player);
+    }
+    private void Notify(string message)
+    {
+        status=message;
+        toastUntil=Time.unscaledTime+2.8f;
+    }
+    private void Cancel()
+    {
+        if (popup!=Popup.None)
+        {
+            popup=popup switch
+            {
+                Popup.Sell or Popup.Evolve=>Popup.Statue,
+                Popup.Leave=>Popup.Pause,
+                Popup.Options or Popup.Guide=>back,
+                _=>Popup.None
+            };
+        }
+        else if (page==Page.Deck) page=Page.Menu;
+        else if (page==Page.Match && game.Report==null)
+        {
+            if (selected!="" || moving!=null || spell!=null) ClearSelection();
+            else popup=Popup.Pause;
+        }
+        down=dragging=false;
+    }
     private void Update()
     {
-        if (_game == null || _paused) return;
-        _game.Advance(Mathf.RoundToInt(Time.deltaTime * 1000f * _timeScale));
+        if (Input.GetKeyDown(KeyCode.Escape) || Input.GetMouseButtonDown(1)) Cancel();
+        if (page!=Page.Match || game.Report!=null ||
+            popup is Popup.Pause or Popup.Leave or Popup.Options or Popup.Guide or Popup.Report) return;
+        clock+=Time.deltaTime*1000d*speed;
+        while (clock>=25 && game.Report==null)
+        {
+            game.Advance(25);
+            clock-=25;
+            if (game.NowMs>=nextAI && game.Wave<50)
+            {
+                game.ComputerAct(difficulty,out _);
+                nextAI+=difficulty switch { Difficulty.Easy=>6500, Difficulty.Normal=>4000, _=>2700 };
+            }
+        }
+        if (moving!=null && moving.HasSpawned) { ClearSelection(); Notify("已首次出兵，石像位置锁定"); }
+        if (popup==Popup.Sell && statue.QuoteVersion!=quote)
+        {
+            popup=Popup.Statue;
+            Notify("已首次出兵，退款变为半价，请重新确认");
+        }
+        for (;seenEvents<game.CombatEvents.Count;seenEvents++)
+        {
+            var e=game.CombatEvents[seenEvents];
+            if (!e.Breach) continue;
+            int loss=Economy.BreachDamage(e.Cost);
+            Notify(e.Side==Side.Player ? $"我军突破右门    敌方生命 −{loss}  →" : $"←  左门失守    我方生命 −{loss}");
+            if (options.ScreenShake) shakeUntil=Time.unscaledTime+.2f;
+        }
+        if (game.Report!=null) { popup=Popup.None; status=""; }
     }
 
     private void OnGUI()
     {
-        if (_game == null) return;
-        var player = _game.GetSide(Side.Player);
-        var computer = _game.GetSide(Side.Computer);
-        GUILayout.BeginArea(new Rect(24, 24, 480, Screen.height - 48), GUI.skin.box);
-        GUILayout.Label("铸军纪元 · 第一个可交付版本");
-        GUILayout.Label($"阶段：{_game.Phase}    模拟时间：{_game.NowMs / 1000f:0.0}s    波次：{_game.Wave}/50");
-        GUILayout.Label($"玩家 生命 {player.Hp}    金币 {player.Gold}    石像 {player.Statues.Count}    士兵 {player.Soldiers.Count}");
-        GUILayout.Label($"电脑 生命 {computer.Hp}    金币 {computer.Gold}    石像 {computer.Statues.Count}    士兵 {computer.Soldiers.Count}");
-            if (_game.Outcome is { } outcome) GUILayout.Label($"结果：{outcome.Kind}    获胜方：{outcome.Winner?.ToString() ?? "平局"}");
-            if (_game.CombatEvents.Count > 0)
-            {
-                var last = _game.CombatEvents[^1];
-                GUILayout.Label($"最近事件：{(last.Breach ? "突破" : "击杀")} {last.UnitId} @ {last.AtMs / 1000f:0.0}s");
-            }
-        GUILayout.Space(10);
-        GUILayout.Label("规则验证场景，未接入正式美术和完整 UI。");
-        GUILayout.BeginHorizontal();
-            if (GUILayout.Button(_selectedUnit == "H3" ? "✓ 骑士" : "骑士", GUILayout.Height(32))) _selectedUnit = "H3";
-            if (GUILayout.Button(_selectedUnit == "H4" ? "✓ 弓箭手" : "弓箭手", GUILayout.Height(32))) _selectedUnit = "H4";
-        GUILayout.EndHorizontal();
-            GUILayout.Label($"当前选择：{_selectedUnit}。点击空格建造");
-            GUILayout.BeginHorizontal();
-            if (GUILayout.Button($"难度：{_difficulty}")) _difficulty = _difficulty == Difficulty.Hard ? Difficulty.Easy : _difficulty + 1;
-            if (GUILayout.Button("电脑建造")) _status = _game.ComputerAct(_difficulty, out var aiError) ? $"电脑按 {_difficulty} 难度建造" : aiError;
-            GUILayout.EndHorizontal();
-            DrawGrid(player);
-        GUILayout.BeginHorizontal();
-        if (GUILayout.Button("推进 1 秒")) _game.Advance(1_000);
-        if (GUILayout.Button("推进到下一波")) AdvanceToNextWave();
-        if (GUILayout.Button(_paused ? "恢复" : "暂停")) _paused = !_paused;
-        GUILayout.EndHorizontal();
-            GUILayout.BeginHorizontal();
-            if (GUILayout.Button("冲锋")) UseStrategy(StrategyKind.Charge);
-            if (GUILayout.Button("固守")) UseStrategy(StrategyKind.Hold);
-            GUILayout.Label($"策略冷却：{_game.GetStrategyCooldownRemaining(Side.Player) / 1000f:0.0}s");
-            GUILayout.EndHorizontal();
-        GUILayout.BeginHorizontal();
-        if (GUILayout.Button("速度 1x")) _timeScale = 1f;
-        if (GUILayout.Button("速度 4x")) _timeScale = 4f;
-        if (GUILayout.Button("重开")) Restart();
-        GUILayout.EndHorizontal();
-            GUILayout.BeginHorizontal();
-            GUILayout.Label($"分辨率：{_settings.Width}x{_settings.Height}");
-            if (GUILayout.Button("切换分辨率")) ToggleResolution();
-            if (GUILayout.Button("保存设置")) SaveSettings();
-            GUILayout.EndHorizontal();
-        GUILayout.Label($"状态：{_status}");
-        GUILayout.EndArea();
-    }
-
-    private static GameController NewGame()
-    {
-        var game = new GameController(Resources.Load<GameRules>("GameRules").Load(), new System.Random(7));
-        game.ConfirmDeck(new[] { "H1", "H2", "H3", "H4", "H5", "H6", "H7" }, Difficulty.Normal, out _);
-        return game;
-    }
-
-    private void Build(string unitId, Cell cell)
-    {
-        if (_game!.Build(Side.Player, unitId, cell, out var error)) _status = $"已建造 {unitId}，格位 {cell.Row},{cell.Col}";
-        else _status = error;
-    }
-
-    private void AdvanceToNextWave()
-    {
-        var target = _game!.Wave == 0 ? RuleConfig.PreparationMs : RuleConfig.PreparationMs + RuleConfig.RoundMs * _game.Wave;
-        _game.Advance(Math.Max(0, target - _game.NowMs));
-        _status = $"推进到波次 {_game.Wave}";
-    }
-
-    private void Restart()
-    {
-        _game = NewGame();
-        _paused = false;
-        _status = "已重开";
-    }
-
-        private void UseStrategy(StrategyKind strategy)
+        var e=Event.current;
+        if (e.type is not (EventType.Repaint or EventType.MouseDown or EventType.MouseUp or EventType.MouseDrag)) return;
+        float scale=Mathf.Min(Screen.width/1280f,Screen.height/720f);
+        if (scale<=0) return;
+        var origin=new Vector2((Screen.width-1280*scale)/2,(Screen.height-720*scale)/2);
+        var previous=GUI.matrix;
+        mouse=(e.mousePosition-origin)/scale;
+        GUI.matrix=Matrix4x4.TRS(origin,Quaternion.identity,new Vector3(scale,scale,1));
+        label ??= new GUIStyle(GUI.skin.label) { font=font, padding=new RectOffset(), richText=false,
+            clipping=TextClipping.Clip, wordWrap=true };
+        click=e.type==EventType.MouseUp && e.button==0;
+        interactive=popup==Popup.None;
+        if (page==Page.Match && game.Report==null)
         {
-            _status = _game!.UseStrategy(Side.Player, strategy, out var error)
-                ? $"已使用{(strategy == StrategyKind.Charge ? "冲锋" : "固守")}"
-                : error;
+            if (interactive) HandleMap(e);
+            DrawBattle();
         }
-
-        private void ToggleResolution()
+        else
         {
-            _settings = _settings with { Width = _settings.Width == 1920 ? 1280 : 1920, Height = _settings.Height == 1080 ? 720 : 1080 };
-            Screen.SetResolution(_settings.Width, _settings.Height, _settings.Fullscreen);
+            GUI.DrawTexture(new Rect(0,0,1280,720),city);
+            if (page==Page.Menu) Menu();
+            else if (page==Page.Deck) Deck();
+            else Results();
         }
-
-        private void SaveSettings()
+        if (popup!=Popup.None)
         {
-            _status = new SettingsStore().Save(_settings, out var error) ? "设置已保存" : error;
+            interactive=true;
+            Box(0,0,1280,720,Fade(Ink,.76f));
+            Dialog();
         }
-
-        private void DrawGrid(SideState player)
+        if (Time.unscaledTime<toastUntil && status!="" && (page!=Page.Match || popup!=Popup.None))
         {
-            for (var row = 1; row <= RuleConfig.GridRows; row++)
-            {
-                GUILayout.BeginHorizontal();
-                for (var col = 1; col <= RuleConfig.GridColumns; col++)
-                {
-                    var cell = new Cell(row, col);
-                    var label = player.Statues.TryGetValue(cell, out var statue) ? statue.UnitId : $"{row},{col}";
-                    if (GUILayout.Button(label, GUILayout.Width(52), GUILayout.Height(28)) && statue == null) Build(_selectedUnit, cell);
-                }
-                GUILayout.EndHorizontal();
-            }
+            Frame(397,12,486,38,Ink,Gold);
+            Center(397,12,486,38,status,16,Gold);
         }
+        GUI.matrix=previous;
+    }
+
+    private static void Box(float x,float y,float w,float h,Color color)
+    {
+        if (Event.current.type!=EventType.Repaint || w<=0 || h<=0) return;
+        GUI.color=color;
+        GUI.DrawTexture(new Rect(x,y,w,h),Texture2D.whiteTexture);
+        GUI.color=Color.white;
+    }
+    private static void Frame(float x,float y,float w,float h,Color bg,Color edge)
+    {
+        Box(x,y,w,h,edge);
+        Box(x+1,y+1,w-2,h-2,bg);
+    }
+    private void Write(float x,float y,float w,float h,string text,int size,Color color,TextAnchor align=TextAnchor.MiddleLeft,bool bold=false)
+    {
+        if (Event.current.type!=EventType.Repaint) return;
+        label.alignment=align;
+        label.fontSize=size;
+        label.fontStyle=bold?FontStyle.Bold:FontStyle.Normal;
+        label.normal.textColor=color;
+        GUI.Label(new Rect(x,y,w,h),text,label);
+    }
+    private void Center(float x,float y,float w,float h,string text,int size,Color color,bool bold=false)
+        => Write(x,y,w,h,text,size,color,TextAnchor.MiddleCenter,bold);
+    private bool Over(float x,float y,float w,float h) => interactive && new Rect(x,y,w,h).Contains(mouse);
+    private bool Tap(float x,float y,float w,float h)
+    {
+        if (!click || !Over(x,y,w,h)) return false;
+        click=false;
+        return true;
+    }
+    private bool Button(float x,float y,float w,float h,string text,bool primary=false,bool enabled=true,int size=17)
+    {
+        bool hover=enabled && Over(x,y,w,h);
+        Color face=!enabled ? Ink : primary ? (hover ? Text : Gold) : (hover ? Border : Panel);
+        Frame(x,y,w,h,face,!enabled ? Border : primary || hover ? Gold : Border);
+        if (primary && enabled) Box(x+2,y+h-4,w-4,3,Hex("ca8949"));
+        Center(x,y,w,h,text,size,!enabled ? Fade(Muted,.52f) : primary ? Ink : Text,primary);
+        return enabled && Tap(x,y,w,h);
+    }
+    private void Icon(int column,int row,float x,float y,float size,bool flip=false)
+    {
+        if (Event.current.type!=EventType.Repaint) return;
+        GUI.DrawTextureWithTexCoords(new Rect(x,y,size,size),sheet,
+            new Rect((column+(flip?1:0))/7f,(3-row)/4f,(flip?-1:1)/7f,.25f));
+    }
+    private void Unit(string id,float x,float y,float size,bool flip=false) => Icon(id[1]-'1',Race(id),x,y,size,flip);
 }
-
 }

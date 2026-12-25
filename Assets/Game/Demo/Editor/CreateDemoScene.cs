@@ -23,7 +23,7 @@ public static class CreateDemoScene
         if (data == null) throw new InvalidOperationException("Missing GameRules");
         data.Load();
         var report = BuildPipeline.BuildPlayer(new[] { ScenePath },
-            "Builds/Windows/CrownMarch.exe", BuildTarget.StandaloneWindows64, BuildOptions.None);
+            "Builds/Windows-x64/CrownMarch.exe", BuildTarget.StandaloneWindows64, BuildOptions.None);
         if (report.summary.result != BuildResult.Succeeded)
             throw new InvalidOperationException("Windows build failed: " + report.summary.result);
         Debug.Log("Built player: " + report.summary.outputPath);
