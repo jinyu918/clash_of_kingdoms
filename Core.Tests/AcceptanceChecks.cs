@@ -66,7 +66,7 @@ internal static class AcceptanceChecks
         Equal(0,state.Spawned,"no immediate reinforcement");
         g.Advance(100);
         var archer=state.Soldiers.Values.Single();
-        Equal(new Vec2(3.5,4.5),archer.Position,"moved archer");
+        Equal(BattlefieldLayout.Spawn(P,new Cell(2,4)),archer.Position,"moved archer");
         True(!g.Move(P,1,new Cell(3,1),out _) && !g.Sell(P,1,0,out _),"locked after spawn");
         True(g.Sell(P,1,1,out _) && archer.Alive,"valid sale");
         Equal(40,state.Ledger.Last().Applied,"half price");

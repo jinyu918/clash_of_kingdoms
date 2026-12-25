@@ -298,7 +298,7 @@ public sealed partial class GameController
     {
         if (Phase != Phase.Battle) { error = "尚未交战"; return false; }
         if (_nowMs < _strategyReadyAt[side]) { error = "策略冷却中"; return false; }
-        var soldiers = _sides[side].Soldiers.Values.Where(x => x.Alive && IsOwnBattlefield(side, x.Position)).ToArray();
+        var soldiers = _sides[side].Soldiers.Values.Where(x => x.Alive && BattlefieldLayout.IsHome(side, x.Position.X)).ToArray();
         if (soldiers.Length == 0) { error = "己方战场没有可影响的士兵"; return false; }
         foreach (var soldier in soldiers)
         {
@@ -371,7 +371,7 @@ public sealed partial class GameController
                 var unit = _rules.Units[statue.UnitId];
                 if (tier != null) unit = tier.Apply(unit);
                 statue.HasSpawned = true;
-                var pos = PositionFor(state.Side, statue.Cell);
+                var pos = BattlefieldLayout.Spawn(state.Side, statue.Cell);
                 var soldier = new SoldierState(_nextSoldierId++, state.Side, statue.Id, unit, pos, unit.MaxHp, unit.Attack)
                 {
                     NextAttackMs = _nowMs, Route = route, Tier = statue.EvolutionTier,
@@ -445,10 +445,8 @@ public sealed partial class GameController
         var ledger = _sides.Values.SelectMany(x => x.Ledger).ToArray();
         return new FinalReport(_nowMs, Wave, outcome, reports, ledger, _combatEvents.ToArray());
     }
-    private Vec2 PositionFor(Side side, Cell cell) => new(side == Side.Player ? cell.Col - .5 : 24 - cell.Col + .5, 6.5 - cell.Row);
     private bool CanAcceptBuild(out string error) { if (Phase is Phase.Preparation or Phase.Battle && Wave < RuleConfig.MaxRounds) { error = string.Empty; return true; } error = "当前阶段不可建造"; return false; }
     private bool IsValidCell(Cell cell) => cell.Row is >= 1 and <= RuleConfig.GridRows && cell.Col is >= 1 and <= RuleConfig.GridColumns;
-    private bool IsOwnBattlefield(Side side, Vec2 position) => side == Side.Player ? position.X < 8 : position.X >= 16;
     private bool TryFindStatue(Side side, long id, out StatueState statue, out Cell source, out string error)
     { foreach (var item in _sides[side].Statues) if (item.Value.Id == id) { statue = item.Value; source = item.Key; error = string.Empty; return true; } statue = null!; source = default; error = "石像不存在"; return false; }
     private bool TrySpend(SideState state, LedgerKind kind, int amount, out string error)

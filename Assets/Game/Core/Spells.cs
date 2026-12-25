@@ -27,7 +27,7 @@ public sealed partial class GameController
         if (!Owns(side,kind)) { error="请先购买法术"; return false; }
         if (Phase != Phase.Battle) { error="须在交战期间施放"; return false; }
         if (Remaining(side,kind)>0) { error="法术冷却中"; return false; }
-        if (!(point.X>=0 && point.X<=24 && point.Y>=0 && point.Y<=6))
+        if (!BattlefieldLayout.CanTarget(point))
         { error="目标超出战场"; return false; }
         var spell = _rules.Spells[kind];
         var targets = _sides[spell.Friendly ? side : Battlefield.Enemy(side)].Soldiers.Values

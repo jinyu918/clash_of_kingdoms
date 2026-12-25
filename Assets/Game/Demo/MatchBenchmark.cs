@@ -91,7 +91,7 @@ public sealed partial class KingdomsDemo
                 !game.BuySpell(Side.Player,SpellKind.Barrier,out _))
                 throw new InvalidOperationException("Could not prepare restart");
             game.Advance(RuleConfig.PreparationMs);
-            if (!game.CastSpell(Side.Player,SpellKind.Barrier,new Vec2(.5,5.5),out _) ||
+            if (!game.CastSpell(Side.Player,SpellKind.Barrier,Player.Soldiers.Values.Single().Position,out _) ||
                 !game.UseStrategy(Side.Player,StrategyKind.Hold,out _))
                 throw new InvalidOperationException("Missing spell or strategy");
             game.Advance(RuleConfig.RoundMs*RuleConfig.MaxRounds);

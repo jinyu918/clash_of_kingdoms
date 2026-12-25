@@ -3,6 +3,7 @@ using System;
 using System.Linq;
 using System.Collections.Generic;
 using UnityEngine;
+using static ClashOfKingdoms.BattlefieldLayout;
 using static ClashOfKingdoms.Demo.ForgeMap;
 
 namespace ClashOfKingdoms.Demo
@@ -142,7 +143,7 @@ public sealed partial class KingdomsDemo
                 Box(x-6,y-2,12,4,Team(shot.Source.Side));
                 Box(x-2,y-3,5,6,Text);
             }
-            if (spell!=null && OnMap && WorldPoint.X>=0 && WorldPoint.X<=24)
+            if (spell!=null && OnMap && CanTarget(WorldPoint))
                 Circle(WorldPoint,spell.Radius,spell.Friendly?Mint:Red);
             if (cast!=null && game.NowMs-castTime<750)
             {

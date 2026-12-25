@@ -68,7 +68,7 @@ internal sealed partial class Battlefield
                 if (e.End>start) end=Math.Min(end,e.End);
                 if (e.Kind is Modifier.Regen or Modifier.Poison && e.Next>start) end=Math.Min(end,e.Next);
             }
-            double gap=a.Side==Side.Player ? 21-a.Position.X : a.Position.X-3;
+            double gap=BattlefieldLayout.DistanceToEnemyGate(a);
             if (gap<=0 || gap>1) continue;
             double speed=a.MoveRate(start);
             if (speed<=0) continue;
@@ -168,7 +168,7 @@ internal sealed partial class Battlefield
         foreach (var a in actors)
         {
             if (!a.Alive) Army(a.Side).Remove(a.Id);
-            else if (a.Side == Side.Player ? a.Position.X >= 21 - 1e-9 : a.Position.X <= 3 + 1e-9)
+            else if (BattlefieldLayout.DistanceToEnemyGate(a)<=1e-9)
             {
                 breach(a.Side,a);
                 a.Hp = 0;

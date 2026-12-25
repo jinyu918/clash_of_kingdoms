@@ -93,6 +93,46 @@ public class MatchPlayMode
         }
     }
 
+    [TestCase(Side.Player)]
+    [TestCase(Side.Computer)]
+    public void SoldiersKeepTheirPaceAcrossTheCourtyardExit(Side side)
+    {
+        var game=StartGame(1280);
+        game.SetDeckForTest(Side.Computer,game.GetSide(Side.Player).Deck);
+        Assert.IsTrue(game.Build(side,"H3",new Cell(3,1),out var error),error);
+        game.Advance(RuleConfig.PreparationMs);
+        var soldier=game.GetSide(side).Soldiers.Values.Single();
+        float start=ForgeMap.X(soldier.Position.X);
+        Assert.AreEqual(side==Side.Player?256:3584,start,.001);
+        double step=side==Side.Player?15.6:-15.6;
+        for (int i=1;i<=196;i++)
+        {
+            game.Advance(100);
+            float current=ForgeMap.X(soldier.Position.X);
+            Assert.AreEqual(start+i*step,current,.001,$"after {i*100} ms");
+        }
+        game.Advance(66);
+        Assert.IsEmpty(game.CombatEvents);
+        game.Advance(1);
+        Assert.IsTrue(game.CombatEvents.Single().Breach);
+        Assert.IsEmpty(game.GetSide(side).Soldiers);
+    }
+
+    [Test]
+    public void ChargeAcrossTheCourtyardExitEndsAtNormalMarchSpeed()
+    {
+        var game=StartGame(1280);
+        Assert.IsTrue(game.Build(Side.Player,"H3",new Cell(3,8),out var error),error);
+        game.Advance(RuleConfig.PreparationMs);
+        var soldier=game.GetSide(Side.Player).Soldiers.Values.Single();
+        Assert.AreEqual(968,ForgeMap.X(soldier.Position.X),.001);
+        Assert.IsTrue(game.UseStrategy(Side.Player,StrategyKind.Charge,out error),error);
+        game.Advance(2500);
+        Assert.AreEqual(1748,ForgeMap.X(soldier.Position.X),.001);
+        game.Advance(1000);
+        Assert.AreEqual(1904,ForgeMap.X(soldier.Position.X),.001);
+    }
+
     [Test]
     public void ForgeMapMatchesAllStoneCentersAndPortalLines()
     {
@@ -109,7 +149,7 @@ public class MatchPlayMode
                 Assert.AreEqual(180+72*(r-1),center.y);
                 Assert.AreEqual(cell,ForgeMap.CellAt(side,center));
                 var world=ForgeMap.World(center);
-                Assert.AreEqual(mirror?24.5-c:c-.5,world.X,.00001);
+                Assert.AreEqual(3+(center.x-516)/156d,world.X,.00001);
                 Assert.AreEqual(6.5-r,world.Y,.00001);
                 Assert.AreEqual(center.x,ForgeMap.X(world.X),.001);
                 Assert.AreEqual(center.y,ForgeMap.Y(world.Y),.001);
@@ -119,8 +159,10 @@ public class MatchPlayMode
         }
         Assert.AreEqual(516,ForgeMap.X(3));
         Assert.AreEqual(3324,ForgeMap.X(21));
-        Assert.AreEqual(1280,ForgeMap.X(8));
-        Assert.AreEqual(2560,ForgeMap.X(16));
+        Assert.IsTrue(BattlefieldLayout.IsHome(Side.Player,ForgeMap.World(new Vector2(1279,360)).X));
+        Assert.IsFalse(BattlefieldLayout.IsHome(Side.Player,ForgeMap.World(new Vector2(1280,360)).X));
+        Assert.IsFalse(BattlefieldLayout.IsHome(Side.Computer,ForgeMap.World(new Vector2(2559,360)).X));
+        Assert.IsTrue(BattlefieldLayout.IsHome(Side.Computer,ForgeMap.World(new Vector2(2560,360)).X));
         Assert.AreEqual(460,ForgeMap.MiniX(0));
         Assert.AreEqual(580,ForgeMap.MiniX(1280));
         Assert.AreEqual(700,ForgeMap.MiniX(2560));
