@@ -9,11 +9,6 @@ namespace ClashOfKingdoms
 {
 public enum Growth { Health, Attack, Rate, Speed, Armor, Reach, Passive }
 public enum SpellKind { Lightning, Frost, Heal, Barrier, Anthem }
-internal static class BalanceScale
-{
-    public const double RangedReach = 2d/3d;
-    public const double MoveSpeed = 4d/5d;
-}
 public sealed record Spell(SpellKind Kind, string Name, int Price, double Radius, int Power, int DurationMs, int CooldownMs)
 {
     public bool Friendly => Kind != SpellKind.Lightning && Kind != SpellKind.Frost;
@@ -30,22 +25,50 @@ public sealed record EvolutionRoute(string Id, string Name, IReadOnlyList<Evolut
 public sealed record EvolutionTier(string Id, int Price, Growth Stat, double Value, string Bonus,
     string Name, int CooldownMs, string Condition, string Effect)
 {
+    public IReadOnlyDictionary<Growth,double> Changes { get; init; } = new Dictionary<Growth,double>();
+    public IReadOnlyDictionary<Growth,double> BearChanges { get; init; } = new Dictionary<Growth,double>();
+
     public UnitDefinition Apply(UnitDefinition unit)
     {
-        int Increased(int value) => (int)Math.Floor(value * (100 + Value) / 100 + .5);
-        return Stat switch
+        if (Changes.Count == 0) return unit;
+        var changes = Changes;
+        foreach (var change in changes)
         {
-            Growth.Health => unit with { MaxHp = Increased(unit.MaxHp) },
-            Growth.Attack => unit with { Attack = Increased(unit.Attack) },
-            Growth.Rate => unit with { AttacksPerSecond = unit.AttacksPerSecond * (1 + Value / 100) },
-            Growth.Speed => unit with { Speed = unit.Speed * (1 + Value / 100) },
-            Growth.Reach => unit with { Reach = unit.Reach + Value * (unit.Range==RangeClass.Ranged ? BalanceScale.RangedReach : 1) },
-            Growth.Armor => unit with { Armor = unit.Armor + (int)Value },
-            _ => unit
-        };
+            int Increased(int value) => (int)Math.Floor(value * (100 + change.Value) / 100 + .5);
+            unit = change.Key switch
+            {
+                Growth.Health => unit with { MaxHp = Increased(unit.MaxHp) },
+                Growth.Attack => unit with { Attack = Increased(unit.Attack) },
+                Growth.Rate => unit with { AttacksPerSecond = unit.AttacksPerSecond * (1 + change.Value / 100) },
+                Growth.Speed => unit with { Speed = unit.Speed * (1 + change.Value / 100) },
+                Growth.Reach => unit with { Reach = unit.Reach + change.Value },
+                Growth.Armor => unit with { Armor = unit.Armor + (int)change.Value },
+                _ => unit
+            };
+        }
+        return unit;
+    }
+
+    public UnitDefinition ApplyBear(UnitDefinition unit)
+    {
+        var changes = BearChanges.Count == 0 ? new Dictionary<Growth,double>() : BearChanges;
+        foreach (var change in changes)
+        {
+            int Increased(int value) => (int)Math.Floor(value * (100 + change.Value) / 100 + .5);
+            unit = change.Key switch
+            {
+                Growth.Health => unit with { MaxHp = Increased(unit.MaxHp) },
+                Growth.Attack => unit with { Attack = Increased(unit.Attack) },
+                Growth.Rate => unit with { AttacksPerSecond = unit.AttacksPerSecond * (1 + change.Value / 100) },
+                Growth.Speed => unit with { Speed = unit.Speed * (1 + change.Value / 100) },
+                Growth.Reach => unit with { Reach = unit.Reach + change.Value },
+                Growth.Armor => unit with { Armor = unit.Armor + (int)change.Value },
+                _ => unit
+            };
+        }
+        return unit;
     }
 }
-
 public sealed class RuleConfig
 {
     public const int GridRows = 6, GridColumns = 8, MaxRounds = 50, InitialHp = 100, GoldCap = 9999;
@@ -63,9 +86,9 @@ public sealed class RuleConfig
     public IReadOnlyDictionary<AttackType, Dictionary<ArmorType,double>> Counters { get; } =
         new Dictionary<AttackType, Dictionary<ArmorType,double>>
         {
-            [AttackType.Normal] = new() { [ArmorType.Light]=.8, [ArmorType.Medium]=1.3, [ArmorType.Heavy]=.9 },
-            [AttackType.Pierce] = new() { [ArmorType.Light]=1.3, [ArmorType.Medium]=1, [ArmorType.Heavy]=.8 },
-            [AttackType.Magic] = new() { [ArmorType.Light]=1.1, [ArmorType.Medium]=.7, [ArmorType.Heavy]=1.3 }
+            [AttackType.Normal] = new() { [ArmorType.Light]=1.00, [ArmorType.Medium]=.80, [ArmorType.Heavy]=.60 },
+            [AttackType.Pierce] = new() { [ArmorType.Light]=1.20, [ArmorType.Medium]=1.10, [ArmorType.Heavy]=.80 },
+            [AttackType.Magic] = new() { [ArmorType.Light]=.80, [ArmorType.Medium]=1.00, [ArmorType.Heavy]=1.20 }
         };
 
     public static RuleConfig Read(string troops, string upgrades, string spells, int gold=100, double wall=.15,
@@ -77,8 +100,11 @@ public sealed class RuleConfig
             var tiers = g.Select((r,i) =>
             {
                 if (int.Parse(r[2]) != i+1 || r[1] != g.First()[1]) throw new InvalidDataException(g.Key);
-                return new EvolutionTier(r[0]+r[2], int.Parse(r[3]), Enum.Parse<Growth>(r[4]), Number(r[5]),
+                var tier = new EvolutionTier(r[0]+r[2], int.Parse(r[3]), Enum.Parse<Growth>(r[4]), Number(r[5]),
                     r[6], r[7], int.Parse(r[8])*1000, r[9], r[10]);
+                var changes = ParseChanges(r[6], tier.Stat, tier.Value, false);
+                var bearChanges = ParseChanges(r[6], tier.Stat, tier.Value, true);
+                return tier with { Changes = changes, BearChanges = bearChanges };
             }).ToArray();
             return new EvolutionRoute(g.Key, g.First()[1], tiers);
         }).GroupBy(x => x.Id.Split('-')[0]).ToDictionary(g => g.Key,
@@ -89,6 +115,28 @@ public sealed class RuleConfig
             Cover=cover, Volley=volley, StrategyCooldownMs=cooldown, ChargeMs=charge, HoldMs=hold };
         if (!rules.Validate(out var errors)) throw new InvalidDataException(string.Join(", ", errors));
         return rules;
+    }
+    private static IReadOnlyDictionary<Growth,double> ParseChanges(string bonus, Growth stat, double value, bool bearOnly)
+    {
+        var result = new Dictionary<Growth,double>();
+        foreach (var (growth, pattern) in new (Growth growth, string pattern)[]
+        {
+            (Growth.Health, bearOnly ? @"熊形生命\+([0-9]+)%" : @"(?<!熊形)生命\+([0-9]+)%"),
+            (Growth.Attack, bearOnly ? @"熊形攻击\+([0-9]+)%" : @"(?<!熊形)攻击\+([0-9]+)%"),
+            (Growth.Rate, bearOnly ? @"熊形攻速\+([0-9]+)%" : @"(?<!熊形)攻速\+([0-9]+)%"),
+            (Growth.Speed, @"移速\+([0-9]+)%"),
+            (Growth.Armor, @"护甲\+([0-9]+)"), (Growth.Reach, @"射程\+([0-9.]+)")
+        })
+        {
+            var match = System.Text.RegularExpressions.Regex.Match(bonus, pattern);
+            if (match.Success && double.TryParse(match.Groups[1].Value, NumberStyles.Float, CultureInfo.InvariantCulture, out var amount))
+                result[growth] = amount;
+        }
+        foreach (System.Text.RegularExpressions.Match match in System.Text.RegularExpressions.Regex.Matches(bonus, @"每秒(\d+(?:\.\d+)?)%"))
+            result[Growth.Passive] = double.Parse(match.Groups[1].Value, CultureInfo.InvariantCulture);
+        if (result.Count == 0 && !(bonus.Contains("熊形") && !bearOnly))
+            result[stat] = value;
+        return result;
     }
     private static double Number(string s)
     {
@@ -108,21 +156,21 @@ public sealed class RuleConfig
     }
     private static UnitDefinition ParseUnit(string[] r)
     {
-        var range=r[2] switch { "近战"=>RangeClass.Melee, "远程" or "远程飞行"=>RangeClass.Ranged,
+        var range=r[2] switch { "近战" or "近战飞行"=>RangeClass.Melee, "远程" or "远程飞行"=>RangeClass.Ranged,
             _=>throw new InvalidDataException(r[2]) };
         return new UnitDefinition(r[0],r[1],r[0][0] switch
             { 'H'=>"人类", 'E'=>"精灵", 'O'=>"兽族", _=>throw new InvalidDataException(r[0]) },
             range,int.Parse(r[4]),int.Parse(r[5]),int.Parse(r[6]),Number(r[7]),
-            Number(r[8])*BalanceScale.MoveSpeed,Number(r[9])*(range==RangeClass.Ranged?BalanceScale.RangedReach:1),
+            Number(r[8]),Number(r[9]),
             r[10] switch { "普通"=>AttackType.Normal, "魔法"=>AttackType.Magic, "穿刺"=>AttackType.Pierce, _=>throw new InvalidDataException(r[10]) },
             r[11] switch { "轻甲"=>ArmorType.Light, "中甲"=>ArmorType.Medium, "重甲"=>ArmorType.Heavy, _=>throw new InvalidDataException(r[11]) },
-            int.Parse(r[12]),r[13],r[14],r[3],r[2]=="远程飞行");
+            int.Parse(r[12]),r[13],r[14],r[3],r[2] is "远程飞行" or "近战飞行");
     }
 
     public bool Validate(out IReadOnlyList<string> issues)
     {
         var errors = new List<string>();
-        if (Units.Count != 21 || Evolutions.Count != 21 || Units.Values.Count(x => x.Range == RangeClass.Melee) != 10 ||
+        if (Units.Count != 21 || Evolutions.Count != 21 || Units.Values.Count(x => x.Range == RangeClass.Melee) != 11 ||
             Units.Values.Select(x => x.Speed).Distinct().Count()!=1) errors.Add("兵种表错误");
         foreach (var faction in "HEO")
         for (int i=1; i<=7; i++)
@@ -131,7 +179,7 @@ public sealed class RuleConfig
             if (!Units.TryGetValue(id,out var u) || u.Cost<=0 || u.MaxHp<=0 || u.Attack<=0 || u.Armor<0 ||
                 !Evolutions.TryGetValue(id,out var paths) || paths.Count!=2 || paths[0].Id!=id+"-A" ||
                 paths[1].Id!=id+"-B" || paths.Any(p=>p.Tiers.Count is <2 or >3 ||
-                p.Tiers.Any(t=>t.Price<=0 || t.CooldownMs<=0))) errors.Add(id);
+                p.Tiers.Any(t=>t.Price<=0 || t.CooldownMs<0))) errors.Add(id);
         }
         if (Evolutions.Values.SelectMany(x=>x).Sum(p=>p.Tiers.Count)!=100) errors.Add("进化表缺项");
         if (Spells.Count!=5 || Spells.Values.Any(x=>!Enum.IsDefined(typeof(SpellKind),x.Kind) ||

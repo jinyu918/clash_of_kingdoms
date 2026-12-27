@@ -180,7 +180,7 @@ public sealed partial class KingdomsDemo
             string[] lines={
                 $"余血 {r.Hp}     石像 {r.Statues}     出兵 {r.Spawned}     击杀 {r.Kills}     突破 {r.Breaches}",
                 $"初始 {7*rules.BaseGold}     回合 +{GoldOf(LedgerKind.RoundReward)}     击杀 +{GoldOf(LedgerKind.KillReward)}",
-                $"突破 +{GoldOf(LedgerKind.BreachReward)}     退款 +{GoldOf(LedgerKind.SellRefund)}",
+                $"逆风补给 +{GoldOf(LedgerKind.ComebackBonus)}     突破 +{GoldOf(LedgerKind.BreachReward)}     退款 +{GoldOf(LedgerKind.SellRefund)}",
                 $"建造 −{GoldOf(LedgerKind.Build)}     进化 −{GoldOf(LedgerKind.Upgrade)}     法术 −{GoldOf(LedgerKind.Spell)}",
                 $"溢出 {log.Sum(e=>e.Overflow)}     结余 {r.Gold} 金"
             };

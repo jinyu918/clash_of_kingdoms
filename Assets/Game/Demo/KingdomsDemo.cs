@@ -207,7 +207,7 @@ public sealed partial class KingdomsDemo : MonoBehaviour
             if (game.NowMs>=nextAI && game.Wave<50)
             {
                 game.ComputerAct(difficulty,out _);
-                nextAI+=difficulty switch { Difficulty.Easy=>6500, Difficulty.Normal=>4000, _=>2700 };
+                nextAI+=difficulty switch { Difficulty.Easy=>6500, Difficulty.Normal=>4000, _=>1500 };
             }
         }
         if (popup==Popup.Unit && !person.Alive) { popup=Popup.None; person=null!; Notify("该士兵已离场"); }

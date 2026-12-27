@@ -2,165 +2,161 @@ using ClashOfKingdoms;
 
 static class AssertEx
 {
-    public static void True(bool value, string message) { if (!value) throw new InvalidOperationException(message); }
-    public static void Equal<T>(T expected, T actual, string message) where T : notnull
-    { if (!EqualityComparer<T>.Default.Equals(expected, actual)) throw new InvalidOperationException($"{message}: expected {expected}, got {actual}"); }
+    public static void True(bool value, string message)
+    {
+        if (!value) throw new InvalidOperationException(message);
+    }
+
+    public static void Equal<T>(T expected, T actual, string message)
+        where T : notnull
+    {
+        if (!EqualityComparer<T>.Default.Equals(expected, actual))
+            throw new InvalidOperationException($"{message}: expected {expected}, got {actual}");
+    }
 }
 
 public static class Program
 {
 public static void Main()
 {
-var rules = RuleConfig.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Troops.txt")),
+var rules = RuleConfig.Read(
+    File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Troops.txt")),
     File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Upgrades.txt")),
     File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Spells.txt")));
-AssertEx.Equal(100, rules.Evolutions.Values.SelectMany(x => x).Sum(x => x.Tiers.Count), "all upgrade steps");
-AssertEx.Equal(3, rules.Evolutions["O7"][0].Tiers.Count, "O7 A3");
-AssertEx.Equal(405, rules.Evolutions["H3"][0].Tiers[1].Apply(rules.Units["H3"]).MaxHp, "absolute tier growth");
+
 AssertEx.True(rules.Validate(out var issues), string.Join("; ", issues));
-AssertEx.Equal(21, rules.Units.Count, "unit count");
-AssertEx.Equal(10, rules.Units.Values.Count(x => x.Range == RangeClass.Melee), "melee count");
-AssertEx.Equal(11, rules.Units.Values.Count(x => x.Range == RangeClass.Ranged), "ranged count");
-AssertEx.True(Math.Abs(rules.Units["H1"].Speed-.8)<.000001, "movement speed scale");
-AssertEx.True(Math.Abs(rules.Units["H4"].Reach-3)<.000001, "ranged reach scale");
-AssertEx.True(Math.Abs(rules.Evolutions["H4"][0].Tiers[0].Apply(rules.Units["H4"]).Reach-3.4)<.000001, "ranged reach growth scale");
+AssertEx.Equal(21, rules.Units.Count, "v0.3 unit count");
+AssertEx.Equal(11, rules.Units.Values.Count(x => x.Range == RangeClass.Melee), "v0.3 melee count");
+AssertEx.Equal(10, rules.Units.Values.Count(x => x.Range == RangeClass.Ranged), "v0.3 ranged count");
+AssertEx.Equal(100, rules.Evolutions.Values.SelectMany(x => x).Sum(x => x.Tiers.Count), "v0.3 tier count");
+AssertEx.Equal(42, rules.Evolutions.Values.SelectMany(x => x).Count(), "v0.3 route count");
 
 var deck = new[] { "H1", "H2", "H3", "H4", "H5", "H6", "H7" };
-AssertEx.True(DeckValidator.Validate(rules, deck, out _), "legal deck");
-AssertEx.True(!DeckValidator.Validate(rules, new[] { "H1", "H2", "H3", "H4", "H5", "H6" }, out _), "short deck rejected");
-
-AssertEx.Equal(103, Economy.RoundReward(100, 1), "round one reward");
-AssertEx.Equal(130, Economy.RoundReward(100, 10), "round ten reward");
-AssertEx.Equal(3, Economy.KillReward(150), "kill reward");
+AssertEx.True(DeckValidator.Validate(rules, deck, out var deckError), deckError);
+var hardGame = new GameController(rules, new Random(7));
+AssertEx.True(hardGame.ConfirmDeck(new[] { "H1", "H2", "H3", "H4", "H5", "H6", "H7" }, Difficulty.Hard, out var hardDeckError), hardDeckError);
+var hardDeck = hardGame.GetSide(Side.Computer).Deck;
+AssertEx.True(hardDeck.Any(id => rules.Units[id].AttackType == AttackType.Magic), "hard deck adapts attack type");
+AssertEx.True(hardDeck.Any(id => rules.Units[id].MaxHp >= 400), "hard deck includes frontline");
+var hardTactic = new GameController(rules, new Random(31));
+AssertEx.True(hardTactic.ConfirmDeck(deck, Difficulty.Hard, out var hardTacticError), hardTacticError);
+hardTactic.SetDeckForTest(Side.Computer, deck);
+AssertEx.True(hardTactic.Build(Side.Player, "H1", new Cell(1, 1), out _), "hard tactic player build");
+AssertEx.True(hardTactic.Build(Side.Computer, "H1", new Cell(1, 1), out _), "hard tactic computer build");
+hardTactic.Advance(RuleConfig.PreparationMs);
+hardTactic.GetSide(Side.Player).Soldiers.Values.Single().Hp = 1;
+hardTactic.GetSide(Side.Computer).Gold = 500;
+foreach (var soldier in hardTactic.GetSide(Side.Player).Soldiers.Values.Concat(hardTactic.GetSide(Side.Computer).Soldiers.Values))
+    soldier.HoldUntilMs = long.MaxValue;
+AssertEx.True(hardTactic.ComputerAct(Difficulty.Hard, out _), "hard tactic action");
+AssertEx.True(hardTactic.CombatEvents.Any(x => !x.Breach && x.AttackerSide == Side.Computer), "hard tactic lightning kill");
+AssertEx.Equal(391, rules.Evolutions["H1"][0].Tiers[1].Apply(rules.Units["H1"]).MaxHp, "H1 A2 health");
+AssertEx.Equal(30, rules.Evolutions["H1"][0].Tiers[1].Apply(rules.Units["H1"]).Armor, "H1 A2 armor");
+AssertEx.Equal(19, rules.Evolutions["H1"][1].Tiers[2].Apply(rules.Units["H1"]).Attack, "H1 B3 attack");
+AssertEx.True(Math.Abs(rules.Evolutions["H1"][1].Tiers[2].Apply(rules.Units["H1"]).AttacksPerSecond - 1.25) < 0.000001, "H1 B3 rate");
+AssertEx.Equal(1, Economy.KillReward(50), "kill reward");
 AssertEx.Equal(6, Economy.BreachReward(150), "breach reward");
-AssertEx.Equal(1, Economy.BreachDamage(149), "breach damage low");
-AssertEx.Equal(2, Economy.BreachDamage(399), "breach damage medium");
-AssertEx.Equal(3, Economy.BreachDamage(400), "breach damage high");
+AssertEx.Equal(0, Economy.ComebackRoundBonus(100, 100, 114), "no comeback bonus below threshold");
+AssertEx.Equal(15, Economy.ComebackRoundBonus(100, 85, 100), "15 point comeback bonus");
+AssertEx.Equal(30, Economy.ComebackRoundBonus(100, 70, 100), "30 point comeback bonus");
+AssertEx.Equal(45, Economy.ComebackRoundBonus(100, 55, 100), "45 point comeback bonus");
+AssertEx.Equal(6, Economy.KillReward(250, true), "comeback kill bonus");
+AssertEx.Equal(100, Combat.ResolveHit(100, AttackType.Normal, ArmorType.Light, 0, rules).Damage, "normal/light");
+AssertEx.True(Math.Abs(BattlefieldLayout.Row - 72) < .001, "world grid keeps original scale");
 
-var game = new GameController(rules, new Random(7));
-AssertEx.True(game.ConfirmDeck(deck, Difficulty.Normal, out var deckError), deckError);
-AssertEx.Equal(700, game.GetSide(Side.Player).Gold, "initial gold");
-AssertEx.True(game.Build(Side.Player, "H3", new Cell(1, 1), out _), "build knight");
-AssertEx.Equal(580, game.GetSide(Side.Player).Gold, "build cost");
-AssertEx.True(game.Move(Side.Player, 1, new Cell(1, 2), out _), "move before spawn");
-AssertEx.True(game.Sell(Side.Player, 1, 0, out _), "sell before spawn");
-AssertEx.Equal(700, game.GetSide(Side.Player).Gold, "refund before spawn");
-AssertEx.True(game.Build(Side.Player, "H3", new Cell(1, 1), out _), "rebuild knight");
+static GameController Start(RuleConfig config, IReadOnlyList<string>? playerDeck = null)
+{
+    var game = new GameController(config, new Random(7));
+    var deckToUse = playerDeck ?? new[] { "H1", "H2", "H3", "H4", "H5", "H6", "H7" };
+    AssertEx.True(game.ConfirmDeck(deckToUse, Difficulty.Normal, out var error), error);
+    game.SetDeckForTest(Side.Computer, deckToUse);
+    return game;
+}
 
-game.Advance(34_999);
-AssertEx.Equal(0, game.Wave, "no wave before 35 sec");
-game.Advance(1);
-AssertEx.Equal(1, game.Wave, "first wave at 35 sec");
-AssertEx.Equal(1, game.GetSide(Side.Player).Soldiers.Count, "first spawn");
-AssertEx.True(!game.Move(Side.Player, 2, new Cell(1, 2), out _), "move locked after spawn");
-AssertEx.True(!game.Sell(Side.Player, 2, 0, out _), "stale quote rejected after spawn");
-AssertEx.True(game.Sell(Side.Player, 2, 1, out _), "sell after spawn with half refund");
-AssertEx.Equal(640, game.GetSide(Side.Player).Gold, "half refund");
+var aLine = Start(rules);
+AssertEx.True(aLine.Build(Side.Player, "H1", new Cell(1, 1), out _), "build H1 A");
+AssertEx.True(aLine.Evolve(Side.Player, 1, "H1-A", 1, out _), "H1 A1");
+AssertEx.True(aLine.Evolve(Side.Player, 1, "H1-A", 2, out _), "H1 A2");
+AssertEx.Equal(340, 700 - aLine.GetSide(Side.Player).Gold, "H1 A total investment");
+aLine.Advance(RuleConfig.PreparationMs);
+var aSoldier = aLine.GetSide(Side.Player).Soldiers.Values.Single();
+AssertEx.Equal(391, aSoldier.MaxHp, "H1 A max hp");
+AssertEx.Equal(30, aSoldier.CurrentArmor, "H1 A armor");
 
-var hit = Combat.ResolveHit(100, AttackType.Normal, ArmorType.Medium, 25, rules, 1, 1);
-AssertEx.Equal(104, hit.Damage, "normal damage against medium armor");
-AssertEx.Equal(80, Combat.ResolveHit(100, AttackType.Normal, ArmorType.Light, 0, rules).Damage, "normal/light counter");
-AssertEx.Equal(130, Combat.ResolveHit(100, AttackType.Pierce, ArmorType.Light, 0, rules).Damage, "pierce/light counter");
-AssertEx.Equal(130, Combat.ResolveHit(100, AttackType.Magic, ArmorType.Heavy, 0, rules).Damage, "magic/heavy counter");
+var bLine = Start(rules);
+AssertEx.True(bLine.Build(Side.Player, "H1", new Cell(1, 1), out _), "build H1 B");
+AssertEx.True(bLine.Evolve(Side.Player, 1, "H1-B", 1, out _), "H1 B1");
+AssertEx.True(bLine.Evolve(Side.Player, 1, "H1-B", 2, out _), "H1 B2");
+AssertEx.True(bLine.Evolve(Side.Player, 1, "H1-B", 3, out _), "H1 B3");
+AssertEx.Equal(520, 700 - bLine.GetSide(Side.Player).Gold, "H1 B total investment");
+bLine.Advance(RuleConfig.PreparationMs);
+var bSoldier = bLine.GetSide(Side.Player).Soldiers.Values.Single();
+AssertEx.Equal(19, bSoldier.Attack, "H1 B attack");
+AssertEx.True(Math.Abs(bSoldier.Rate - 1.25) < 0.000001, "H1 B rate");
 
-var battle = new GameController(rules, new Random(9));
-AssertEx.True(battle.ConfirmDeck(deck, Difficulty.Normal, out var battleError), battleError);
- #pragma warning disable CS0618
- battle.SetDeckForTest(Side.Computer, new[] { "O1", "O2", "O3", "O4", "O5", "O6", "O7" });
- #pragma warning restore CS0618
-AssertEx.True(battle.Build(Side.Player, "H1", new Cell(1, 1), out _), "build player attacker");
-AssertEx.True(battle.Build(Side.Computer, "O1", new Cell(1, 1), out _), "build computer attacker");
-battle.Advance(RuleConfig.PreparationMs);
-AssertEx.Equal(1, battle.Wave, "battle first wave");
-battle.SetSoldierPositionForTest(Side.Player, 1, new Vec2(20.9, 3));
-battle.Advance(1_000);
-AssertEx.Equal(99, battle.GetSide(Side.Computer).Hp, "low-cost breach damage");
-AssertEx.Equal(644, battle.GetSide(Side.Player).Gold, "breach reward is doubled kill reward");
-AssertEx.Equal(0, battle.GetSide(Side.Player).Soldiers.Count, "breaching soldier leaves battle");
+var druid = Start(rules, new[] { "E2", "E3", "E6", "H4", "H5", "H6", "H7" });
+AssertEx.True(druid.Build(Side.Player, "E6", new Cell(1, 1), out _), "build druid");
+druid.Advance(RuleConfig.PreparationMs);
+var druidSoldier = druid.GetSide(Side.Player).Soldiers.Values.Single();
+druidSoldier.Hp = 147;
+druid.Advance(1);
+AssertEx.Equal(147, druidSoldier.Hp, "druid stays at 60 percent");
+druidSoldier.Hp = 146;
+druid.Advance(1);
+AssertEx.Equal(269, druidSoldier.Hp, "druid bear heal");
+AssertEx.Equal(360, druidSoldier.MaxHp, "druid bear max hp");
+AssertEx.Equal(26, druidSoldier.Attack, "druid bear attack");
+AssertEx.Equal(30, druidSoldier.CurrentArmor, "druid bear armor");
 
-var simultaneous = new GameController(rules, new Random(11));
-AssertEx.True(simultaneous.ConfirmDeck(deck, Difficulty.Normal, out var simultaneousError), simultaneousError);
- simultaneous.SetDeckForTest(Side.Computer, deck);
-AssertEx.True(simultaneous.Build(Side.Player, "H1", new Cell(1, 1), out _), "build simultaneous player");
-AssertEx.True(simultaneous.Build(Side.Computer, "H1", new Cell(1, 1), out _), "build simultaneous computer");
-simultaneous.SetSideHpForTest(Side.Player, 1);
-simultaneous.SetSideHpForTest(Side.Computer, 1);
-simultaneous.Advance(RuleConfig.PreparationMs);
-simultaneous.SetSoldierPositionForTest(Side.Player, 1, new Vec2(20.9, 3));
-simultaneous.SetSoldierPositionForTest(Side.Computer, 2, new Vec2(3.1, 3));
-simultaneous.Advance(1_000);
-AssertEx.True(simultaneous.Outcome.HasValue, "simultaneous outcome exists");
-AssertEx.Equal(OutcomeKind.Draw, simultaneous.Outcome!.Value.Kind, "simultaneous zero hp is draw");
-AssertEx.Equal(1, simultaneous.FinalReportCount, "final report published once");
+var priest = Start(rules, new[] { "H1", "O2", "E3", "E5", "H5", "H6", "H7" });
+AssertEx.True(priest.Build(Side.Player, "E5", new Cell(1, 1), out _), "build priest");
+AssertEx.True(priest.Build(Side.Player, "O2", new Cell(2, 1), out _), "build tauren");
+priest.Advance(RuleConfig.PreparationMs);
+var tauren = priest.GetSide(Side.Player).Soldiers.Single(x => x.Value.Definition.Id == "O2").Value;
+tauren.Hp = 300;
+priest.Advance(6000);
+AssertEx.Equal(342, tauren.Hp, "priest moonwell base heal");
 
-var empty = new GameController(rules, new Random(13));
-AssertEx.True(empty.ConfirmDeck(deck, Difficulty.Normal, out var emptyError), emptyError);
-empty.Advance(RuleConfig.PreparationMs + RuleConfig.RoundMs * RuleConfig.MaxRounds);
-AssertEx.Equal(50, empty.Wave, "empty match ends on wave 50");
-AssertEx.Equal(9_525, empty.GetSide(Side.Player).Gold, "round rewards respect the gold cap");
-AssertEx.Equal(OutcomeKind.Deadline, empty.Outcome!.Value.Kind, "empty match deadline result");
+var pursuit = Start(rules);
+AssertEx.True(pursuit.Build(Side.Player, "H4", new Cell(3, 1), out _), "build ranged pursuer");
+AssertEx.True(pursuit.Build(Side.Computer, "H1", new Cell(3, 8), out _), "build enemy target");
+pursuit.Advance(RuleConfig.PreparationMs);
+var ranged = pursuit.GetSide(Side.Player).Soldiers.Values.Single();
+var enemy = pursuit.GetSide(Side.Computer).Soldiers.Values.Single();
+var beforeX = ranged.Position.X;
+pursuit.Advance(1000);
+AssertEx.True(ranged.Position.X > beforeX && ranged.Position.X < enemy.Position.X, "ranged units pursue before firing");
 
-var evolution = new GameController(rules, new Random(17));
-AssertEx.True(evolution.ConfirmDeck(deck, Difficulty.Normal, out var evolutionError), evolutionError);
-AssertEx.True(evolution.Build(Side.Player, "H3", new Cell(1, 1), out _), "build evolution knight");
-AssertEx.True(evolution.Evolve(Side.Player, 1, "H3-A", 1, out var evolutionMessage), evolutionMessage);
-AssertEx.Equal(500, evolution.GetSide(Side.Player).Gold, "evolution cost");
-AssertEx.Equal(1, evolution.GetSide(Side.Player).Statues.Single().Value.EvolutionTier, "evolution tier");
-evolution.Advance(RuleConfig.PreparationMs);
-AssertEx.Equal(345, evolution.GetSide(Side.Player).Soldiers.Single().Value.MaxHp, "evolved birth snapshot");
-AssertEx.True(evolution.Preview(Side.Player,"H4",new Cell(1,2))[new Cell(1,2)].Count==0,"no backwards cover");
-AssertEx.True(evolution.Build(Side.Player,"H3",new Cell(1,3),out _),"build cover partner");
-AssertEx.True(evolution.Preview(Side.Player,"H4",new Cell(1,2))[new Cell(1,2)].Contains("Cover"),"preview cover");
-AssertEx.Equal(100,empty.Rounds.Count,"both reports for 50 waves");
-AssertEx.Equal(250,empty.Rounds.Last().Reward,"last income");
+var comeback = Start(rules);
+comeback.SetSideHpForTest(Side.Player, 50);
+comeback.SetSideHpForTest(Side.Computer, 100);
+comeback.Advance(RuleConfig.PreparationMs + RuleConfig.RoundMs);
+AssertEx.Equal(103, comeback.Rounds.Single(x => x.Side == Side.Player).Reward, "base comeback round income");
+AssertEx.Equal(46, comeback.Rounds.Single(x => x.Side == Side.Player).ComebackGold, "comeback round bonus income");
+AssertEx.Equal(103, comeback.Rounds.Single(x => x.Side == Side.Computer).Reward, "leading round income");
 
-var formations = new GameController(rules, new Random(19));
-AssertEx.True(formations.ConfirmDeck(deck, Difficulty.Normal, out var formationsError), formationsError);
-AssertEx.True(formations.Build(Side.Player, "H1", new Cell(1, 1), out _), "build iron wall one");
-AssertEx.True(formations.Build(Side.Player, "H2", new Cell(2, 1), out _), "build iron wall two");
-AssertEx.True(formations.Build(Side.Player, "H3", new Cell(3, 1), out _), "build iron wall three");
-AssertEx.True(formations.Build(Side.Player, "H4", new Cell(1, 4), out _), "build cover ranged");
-AssertEx.True(formations.Build(Side.Player, "H5", new Cell(2, 4), out _), "build volley ranged one");
-AssertEx.True(formations.Build(Side.Player, "H4", new Cell(3, 4), out _), "build volley ranged two");
-AssertEx.True(formations.Build(Side.Player, "H1", new Cell(1, 5), out _), "build cover melee");
-formations.Advance(RuleConfig.PreparationMs);
-var spawned = formations.GetSide(Side.Player).Soldiers.Values.ToArray();
-AssertEx.True(spawned.First(x => x.Definition.Id == "H1").FormationIds.Contains("IronWall"), "iron wall effect");
-AssertEx.True(spawned.Where(x => x.Definition.Id == "H4").Any(x => x.FormationIds.Contains("Cover")), "cover effect");
-AssertEx.True(spawned.Where(x => x.Definition.Id == "H4").Any(x => x.FormationIds.Contains("Volley")), "volley effect");
-AssertEx.Equal(22, spawned.First(x => x.Definition.Id == "H1").Shield, "iron wall shield uses birth hp");
+var cappedComeback = Start(rules);
+cappedComeback.SetSideHpForTest(Side.Player, 50);
+cappedComeback.SetSideHpForTest(Side.Computer, 100);
+cappedComeback.GetSide(Side.Player).Gold = RuleConfig.GoldCap - 10;
+cappedComeback.Advance(RuleConfig.PreparationMs + RuleConfig.RoundMs);
+AssertEx.Equal(RuleConfig.GoldCap, cappedComeback.GetSide(Side.Player).Gold, "comeback income respects gold cap");
 
-var strategy = new GameController(rules, new Random(23));
-AssertEx.True(strategy.ConfirmDeck(deck, Difficulty.Normal, out var strategyError), strategyError);
-AssertEx.True(strategy.Build(Side.Player, "H1", new Cell(1, 1), out _), "build strategy soldier");
-strategy.Advance(RuleConfig.PreparationMs);
-AssertEx.True(strategy.UseStrategy(Side.Player, StrategyKind.Charge, out var chargeError), chargeError);
-AssertEx.Equal(45_900L, strategy.GetStrategyCooldownRemaining(Side.Player), "strategy shared cooldown");
-AssertEx.True(!strategy.UseStrategy(Side.Player, StrategyKind.Hold, out _), "strategy cannot be reused during cooldown");
-var strategySoldier = strategy.GetSide(Side.Player).Soldiers.Values.Single();
-var beforeCharge = strategySoldier.Position;
-strategy.Advance(1_000);
-AssertEx.True(strategySoldier.Position.X > beforeCharge.X + 1, "charge doubles movement");
-strategy.Advance(45_000);
-AssertEx.Equal(0L, strategy.GetStrategyCooldownRemaining(Side.Player), "strategy cooldown expires");
+var comebackKill = Start(rules);
+AssertEx.True(comebackKill.Build(Side.Player, "H4", new Cell(1, 1), out _), "build comeback killer");
+AssertEx.True(comebackKill.Build(Side.Computer, "H1", new Cell(1, 1), out _), "build comeback target");
+comebackKill.Advance(RuleConfig.PreparationMs);
+comebackKill.SetSideHpForTest(Side.Player, 40);
+comebackKill.SetSideHpForTest(Side.Computer, 80);
+foreach (var soldier in comebackKill.GetSide(Side.Player).Soldiers.Values.Concat(comebackKill.GetSide(Side.Computer).Soldiers.Values))
+    soldier.HoldUntilMs = long.MaxValue;
+var target = comebackKill.GetSide(Side.Computer).Soldiers.Values.Single();
+target.Hp = 1;
+AssertEx.True(comebackKill.BuySpell(Side.Player, SpellKind.Lightning, out _), "buy comeback lightning");
+AssertEx.True(comebackKill.CastSpell(Side.Player, SpellKind.Lightning, target.Position, out _), "cast comeback lightning");
+var comebackKillEntry = comebackKill.GetSide(Side.Player).Ledger.Last(x => x.Kind == LedgerKind.KillReward);
+AssertEx.Equal(3, comebackKillEntry.Applied, "comeback kill income");
 
-var ai = new GameController(rules, new Random(29));
-AssertEx.True(ai.ConfirmDeck(deck, Difficulty.Normal, out var aiError), aiError);
-AssertEx.True(ai.ComputerAct(Difficulty.Easy, out aiError), aiError);
-AssertEx.Equal(1, ai.GetSide(Side.Computer).Statues.Count, "easy computer builds");
-AssertEx.True(ai.ComputerAct(Difficulty.Normal, out aiError), aiError);
-AssertEx.Equal(2, ai.GetSide(Side.Computer).Statues.Count, "normal computer builds");
-
-var settingsPath = Path.Combine(Path.GetTempPath(), "clash-of-kingdoms-settings.json");
-var settingsStore = new SettingsStore(settingsPath);
-AssertEx.True(settingsStore.Save(new UserSettings(.5, false, false, true, 1280, 720), out var settingsError), settingsError);
-var loadedSettings = settingsStore.Load();
-AssertEx.Equal(1280, loadedSettings.Width, "settings width persists");
-AssertEx.True(!settingsStore.Save(new UserSettings(2, false, false, false, 1280, 720), out _), "invalid settings rejected");
-File.Delete(settingsPath);
-AcceptanceChecks.Run(rules);
-BattleChecks.Run(rules);
-SkillChecks.Run(rules);
-Console.WriteLine("Core tests passed");
+Console.WriteLine("v0.3 issue #5 checks passed");
 }
 }

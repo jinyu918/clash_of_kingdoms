@@ -30,7 +30,9 @@ public sealed partial class KingdomsDemo
         Plaque(14,580,366,40);
         Glyph(Emblem.Coin,26,587,22);
         Write(53,580,87,36,$"{Player.Gold} 金",17,Amber,TextAnchor.MiddleLeft,true);
-        Write(141,580,115,36,$"下轮 +{Economy.RoundReward(rules.BaseGold,Math.Max(1,game.Wave))}",15,Ivory);
+        var nextReward=Economy.RoundReward(rules.BaseGold,Math.Max(1,game.Wave));
+        var comebackBonus=Economy.ComebackRoundBonus(nextReward,Player.Hp,Enemy.Hp);
+        Write(141,580,115,36,comebackBonus>0?$"下轮 +{nextReward + comebackBonus} (+{comebackBonus})":$"下轮 +{nextReward}",15,Ivory);
         Glyph(Emblem.Castle,263,588,20);
         Write(291,580,83,36,$"{Player.Statues.Count} / 48",16,Ivory);
         string hint=spell!=null ? spell.Name+"    "+spell.Detail+"    点击战场施放" :
@@ -130,13 +132,13 @@ public sealed partial class KingdomsDemo
         {
             case Popup.Report:
                 PanelTitle($"第 {reportIndex+1} 回合   /   战报",800,372);
-                string[] columns={"阵营","回合金","击杀金","突破金","突破人数","损失生命"};
-                for(int i=0;i<6;i++) Center(266+i*124,264,120,35,columns[i],17,Muted);
+                string[] columns={"阵营","回合金","逆风补给","击杀金","突破金","突破人数","损失生命"};
+                for(int i=0;i<7;i++) Center(203+i*137,264,132,35,columns[i],17,Muted);
                 for(int j=0;j<2;j++)
                 {
                     var row=game.Rounds[2*reportIndex+j];
-                    string[] values={j==0?"我方":"敌方","+"+row.Reward,"+"+row.Kills,"+"+row.BreachGold,row.Breaches.ToString(),"−"+row.LostHp};
-                    for(int i=0;i<6;i++) Center(266+i*124,308+j*47,120,40,values[i],18,Team(row.Side));
+                    string[] values={j==0?"我方":"敌方","+"+row.Reward,"+"+row.ComebackGold,"+"+row.Kills,"+"+row.BreachGold,row.Breaches.ToString(),"−"+row.LostHp};
+                    for(int i=0;i<7;i++) Center(203+i*137,308+j*47,132,40,values[i],18,Team(row.Side));
                 }
                 if (Button(274,453,214,49,"上一回合",false,reportIndex>0)) reportIndex--;
                 if (Button(533,453,214,49,"返回",true)) Cancel();

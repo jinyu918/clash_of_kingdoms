@@ -4,7 +4,7 @@ using System.Collections.Generic;
 
 namespace ClashOfKingdoms
 {
-internal enum Modifier { Armor, Attack, Rate, Move, Slow, Root, Taken, Pierce, Magic, Heal, Shield, Poison, Regen }
+internal enum Modifier { Armor, Attack, Rate, Move, Slow, Root, Stun, Taken, Pierce, Magic, Heal, Shield, Poison, Regen, Bleed }
 internal sealed class Status
 {
     public readonly string Name;
@@ -35,14 +35,14 @@ public sealed partial class SoldierState
     public long LastCastMs { get; internal set; } = -5000;
     public long LastHitMs { get; internal set; } = -5000;
     public int LastDamage { get; internal set; }
-    public int CurrentArmor => Math.Max(0, Definition.Armor + Sum(Modifier.Armor));
+    public int CurrentArmor => Math.Max(0, RuntimeArmor + Sum(Modifier.Armor));
     public int TotalShield => Shield + Sum(Modifier.Shield);
     public double CurrentAttack => Attack * Factor(Modifier.Attack);
-    public double Rate => Definition.AttacksPerSecond * Factor(Modifier.Rate) / AttackIntervalMultiplier;
+    public double Rate => RuntimeRate * Factor(Modifier.Rate) / AttackIntervalMultiplier;
     public double Health => (double)Hp / MaxHp;
     public double MoveRate(long now)
     {
-        if (HoldUntilMs > now || Has(Modifier.Root)) return 0;
+        if (HoldUntilMs > now || Has(Modifier.Root) || Has(Modifier.Stun)) return 0;
         int slow = 0;
         foreach (var e in Effects) if (e.Kind == Modifier.Slow) slow = Math.Max(slow, e.Power);
         return Definition.Speed * (ChargeUntilMs > now ? 2 : 1) * Factor(Modifier.Move) * (1 - slow / 100d);
@@ -94,6 +94,22 @@ public sealed partial class SoldierState
         int wall = Math.Min(Shield, damage);
         Shield -= wall;
         return damage - wall;
+    }
+
+    internal int StripShield(int amount)
+    {
+        var removed = 0;
+        foreach (var e in Effects)
+        {
+            if (e.Kind != Modifier.Shield || amount <= 0) continue;
+            var take = Math.Min(amount, e.Power);
+            e.Power -= take;
+            amount -= take;
+            removed += take;
+        }
+        var fromBase = Math.Min(amount, Shield);
+        Shield -= fromBase;
+        return removed + fromBase;
     }
 }
 }

@@ -14,7 +14,7 @@ public enum RangeClass { Melee, Ranged }
 public enum AttackType { Normal, Pierce, Magic }
 public enum ArmorType { Light, Medium, Heavy }
 public enum Phase { DeckSelection, Preparation, Battle, Finished }
-public enum LedgerKind { Build, Upgrade, Spell, SellRefund, RoundReward, KillReward, BreachReward }
+public enum LedgerKind { Build, Upgrade, Spell, SellRefund, RoundReward, ComebackBonus, KillReward, BreachReward }
 public enum OutcomeKind { Elimination, Draw, Deadline }
 public enum StrategyKind { Charge, Hold }
 public readonly struct Outcome : IEquatable<Outcome>
@@ -145,7 +145,13 @@ public static class DeckValidator
 public static class Economy
 {
     public static int RoundReward(int baseGold, int round) => (int)Math.Floor((baseGold * (100 + 3L * round) + 50) / 100.0);
-    public static int KillReward(int cost) => (cost + 49) / 50;
+    public static int ComebackRoundBonus(int reward, int behindHp, int aheadHp)
+    {
+        var gap = aheadHp - behindHp;
+        var percent = gap >= 45 ? 45 : gap >= 30 ? 30 : gap >= 15 ? 15 : 0;
+        return (reward * percent + 50) / 100;
+    }
+    public static int KillReward(int cost, bool comeback = false) => (cost + 49) / 50 + (comeback ? 1 : 0);
     public static int BreachReward(int cost) => KillReward(cost) * 2;
     public static int BreachDamage(int cost) => cost < 150 ? 1 : cost < 400 ? 2 : 3;
 }
@@ -156,13 +162,13 @@ public static class Combat
     {
         var effectiveArmor = Math.Max(0, armor);
         var counter = rules.Counters[attackType][armorType];
-        var raw = attack * counter * 100d / (100 + effectiveArmor) * skillMultiplier * firstHitMultiplier;
-        var damage = raw <= 0 ? 0 : Math.Max(1, (int)Math.Floor(raw + .5));
+        var raw = attack * counter * skillMultiplier * firstHitMultiplier / (1 + .06d * effectiveArmor);
+        var damage = raw <= 0 ? 0 : Math.Max(1, (int)Math.Floor(raw));
         return new HitResult(damage, 0, damage, false);
     }
 }
 
-public sealed record RoundReport(int Wave, Side Side, int Reward, int Kills, int BreachGold, int Breaches, int LostHp);
+public sealed record RoundReport(int Wave, Side Side, int Reward, int ComebackGold, int Kills, int BreachGold, int Breaches, int LostHp);
 public sealed record LedgerEntry(Side Side, LedgerKind Kind, int Requested, int Applied, int Overflow, int Balance);
 public sealed class SideState
 {
@@ -195,7 +201,8 @@ public sealed partial class SoldierState
     public long Id { get; }
     public Side Side { get; }
     public long StatueId { get; }
-    public UnitDefinition Definition { get; }
+    public UnitDefinition Definition { get; internal set; }
+    public UnitDefinition BaseDefinition { get; }
     public Vec2 Position { get; set; }
     public int Hp { get; set; }
     public int Shield { get; set; }
@@ -208,11 +215,71 @@ public sealed partial class SoldierState
     public IReadOnlyList<string> FormationIds { get; internal set; } = Array.Empty<string>();
     public long ChargeUntilMs { get; internal set; }
     public long HoldUntilMs { get; internal set; }
-    public int MaxHp { get; }
-    public int Attack { get; }
+    public int MaxHp { get; internal set; }
+    public int Attack { get; internal set; }
+    internal double RuntimeRate { get; set; }
+    internal int RuntimeArmor { get; set; }
+    internal AttackType RuntimeAttackType { get; set; }
+    internal bool BearForm { get; set; }
+    internal bool FirstContact { get; set; }
+    internal bool FirstDamageTaken { get; set; }
+    internal bool LowHealthTriggered { get; set; }
+    internal bool DeathVineCreated { get; set; }
+    internal int HitsTaken { get; set; }
+    internal int DuelStacks { get; set; }
+    internal long DuelTargetId { get; set; }
+    internal long BloodMarkUntil { get; set; }
+    internal long LeechUntil { get; set; }
+    internal int LeechPercent { get; set; }
+    internal int WoundDurationMs { get; set; } = 5000;
+    internal int VineSlow { get; set; } = 35;
+    internal int VineSlowDurationMs { get; set; } = 250;
+    internal int PierceCount { get; set; } = 1;
+    internal int PiercePercent { get; set; } = 60;
+    internal int ThornHits { get; set; }
+    internal int ThornThreshold { get; set; } = 5;
+    internal long ThornReadyAt { get; set; }
+    internal long TauntUntil { get; set; }
+    internal long TauntTargetId { get; set; }
+    internal long TauntReadyAt { get; set; }
+    internal long ChargeReadyAt { get; set; }
+    internal int ChargeCooldownMs { get; set; } = 8000;
+    internal long LastChargeMs { get; set; } = -1;
+    internal double ChargeRange { get; set; } = 5;
+    internal double ChargeMultiplier { get; set; } = 1.8;
+    internal int ChargeSplashPercent { get; set; }
+    internal bool ChargeRefreshOnKill { get; set; }
+    internal long BaseHealReadyAt { get; set; }
+    internal long NextBaseHealAt { get; set; }
+    internal long TotemReadyAt { get; set; }
+    internal int TotemDurationMs { get; set; } = 5000;
+    internal bool BloodRageApplied { get; set; }
+    internal bool FlowerThresholdTriggered { get; set; }
+    internal bool FirstShieldPrepared { get; set; }
+    internal int LastFastSlashHit { get; set; }
+    internal int LastEventHits { get; set; }
+    internal int RegenPercent { get; set; } = 2;
+    internal int HealPercent { get; set; } = 8;
+    internal int BloodRageAttackPercent { get; set; } = 30;
+    internal int BloodRageRatePercent { get; set; } = 20;
+    internal int AirAttackPercent { get; set; } = 50;
+    internal int ExecuteLowPercent { get; set; } = 30;
+    internal int ExecuteCriticalPercent { get; set; } = 60;
+    internal int VineRootMs { get; set; } = 1000;
+    internal int VineDurationMs { get; set; } = 4000;
+    internal int PassiveTierValue { get; set; }
+    internal int DuelPercent { get; set; } = 10;
     public long NextAttackMs { get; set; }
     public bool Alive => Hp > 0;
-    public SoldierState(long id, Side side, long statueId, UnitDefinition definition, Vec2 position, int maxHp, int attack) { Id = id; Side = side; StatueId = statueId; Definition = definition; Position = position; MaxHp = maxHp; Attack = attack; Hp = maxHp; }
+    public SoldierState(long id, Side side, long statueId, UnitDefinition definition, Vec2 position, int maxHp, int attack)
+        : this(id, side, statueId, definition, definition, position, maxHp, attack) { }
+    public SoldierState(long id, Side side, long statueId, UnitDefinition definition, UnitDefinition baseDefinition,
+        Vec2 position, int maxHp, int attack)
+    {
+        Id = id; Side = side; StatueId = statueId; Definition = definition; BaseDefinition = baseDefinition;
+        Position = position; MaxHp = maxHp; Attack = attack; Hp = maxHp; RuntimeRate = definition.AttacksPerSecond;
+        RuntimeArmor = definition.Armor; RuntimeAttackType = definition.AttackType;
+    }
 }
 
 public sealed partial class GameController
@@ -238,14 +305,16 @@ public sealed partial class GameController
     private readonly Battlefield _field;
     public IReadOnlyList<Shot> Shots => _field.Shots;
     public IReadOnlyList<FireZone> Fires => _field.Fires;
-    public GameController(RuleConfig rules, Random? random = null) { _rules = rules; _random = random ?? new Random(); _sides = new Dictionary<Side, SideState> { [Side.Player] = new(Side.Player, 0), [Side.Computer] = new(Side.Computer, 0) }; _field = new Battlefield(rules,_sides,ResolveKill,ResolveBreach); }
+    public GameController(RuleConfig rules, Random? random = null) { _rules = rules; _random = random ?? new Random(); _sides = new Dictionary<Side, SideState> { [Side.Player] = new(Side.Player, 0), [Side.Computer] = new(Side.Computer, 0) }; _field = new Battlefield(rules,_sides,ResolveKill,ResolveBreach,_random); }
     public SideState GetSide(Side side) => _sides[side];
     public void SetDeckForTest(Side side, IReadOnlyList<string> deck) => _sides[side].Deck = deck.ToArray();
     public bool ConfirmDeck(IReadOnlyList<string> playerDeck, Difficulty difficulty, out string error)
     {
         if (Phase != Phase.DeckSelection) { error = "卡组已确认"; return false; }
         if (!DeckValidator.Validate(_rules, playerDeck, out error)) return false;
-        var computerDeck = DeckDrawer.Draw(_rules, _random);
+        var computerDeck = difficulty == Difficulty.Hard
+            ? DeckDrawer.DrawHard(_rules, playerDeck)
+            : DeckDrawer.Draw(_rules, _random);
         if (!DeckValidator.Validate(_rules, computerDeck, out error)) return false;
         _sides[Side.Player].Deck = playerDeck.ToArray(); _sides[Side.Computer].Deck = computerDeck;
         _sides[Side.Player].Gold = _rules.BaseGold * 7; _sides[Side.Computer].Gold = _rules.BaseGold * 7;
@@ -342,7 +411,7 @@ public sealed partial class GameController
             {
                 var entries = state.Ledger.Skip(state.FirstEntry).ToArray();
                 int Income(LedgerKind kind) => entries.Where(x=>x.Kind==kind).Sum(x=>x.Applied);
-                _rounds.Add(new RoundReport(Wave,state.Side,Income(LedgerKind.RoundReward),Income(LedgerKind.KillReward),
+                _rounds.Add(new RoundReport(Wave,state.Side,Income(LedgerKind.RoundReward),Income(LedgerKind.ComebackBonus),Income(LedgerKind.KillReward),
                     Income(LedgerKind.BreachReward),entries.Count(x=>x.Kind==LedgerKind.BreachReward),state.StartHp-state.Hp));
             }
             state.FirstEntry=state.Ledger.Count;
@@ -352,7 +421,7 @@ public sealed partial class GameController
 
     private void CompleteBoundary()
     {
-        if (Wave > 0) foreach (var state in _sides.Values) TryPost(state, LedgerKind.RoundReward, Economy.RoundReward(_rules.BaseGold, Wave), out _);
+        if (Wave > 0) PostRoundIncome();
         CloseRound();
         if (Wave >= RuleConfig.MaxRounds) { var hp = GetSide(Side.Player).Hp.CompareTo(GetSide(Side.Computer).Hp);
             Finish(OutcomeKind.Deadline, hp == 0 ? (Side?)null : hp > 0 ? Side.Player : Side.Computer); return; }
@@ -372,11 +441,57 @@ public sealed partial class GameController
                 if (tier != null) unit = tier.Apply(unit);
                 statue.HasSpawned = true;
                 var pos = BattlefieldLayout.Spawn(state.Side, statue.Cell);
-                var soldier = new SoldierState(_nextSoldierId++, state.Side, statue.Id, unit, pos, unit.MaxHp, unit.Attack)
+                var soldier = new SoldierState(_nextSoldierId++, state.Side, statue.Id, unit, _rules.Units[statue.UnitId], pos, unit.MaxHp, unit.Attack)
                 {
                     NextAttackMs = _nowMs, Route = route, Tier = statue.EvolutionTier,
-                    PassiveValue = tier?.Stat == Growth.Passive ? (int)tier.Value : 0
+                    PassiveValue = tier?.Stat == Growth.Passive ? (int)tier.Value : 0,
+                    BaseHealReadyAt = statue.UnitId == "E5" ? _nowMs + 6000 : 0,
+                    TotemReadyAt = statue.UnitId == "O6" ? _nowMs + 10000 : 0,
+                    NextBaseHealAt = statue.UnitId == "E4" ? _nowMs + 1000 : 0
                 };
+                soldier.PassiveTierValue = tier?.Stat == Growth.Passive ? (int)tier.Value : 0;
+                if (statue.UnitId == "E4") soldier.RegenPercent = tier?.Bonus.Contains("每秒4%") == true ? 4 : tier?.Bonus.Contains("每秒3%") == true ? 3 : 2;
+                if (statue.UnitId == "E5") soldier.HealPercent = tier?.Bonus.Contains("12%") == true ? 12 : tier?.Bonus.Contains("10%") == true ? 10 : 8;
+                if (statue.UnitId == "O1")
+                {
+                    soldier.BloodRageAttackPercent = tier?.Bonus.Contains("65%") == true ? 65 : tier?.Bonus.Contains("45%") == true ? 45 : 30;
+                    soldier.BloodRageRatePercent = 20;
+                }
+                if (statue.UnitId == "O4") soldier.AirAttackPercent = tier?.Bonus.Contains("80%") == true ? 80 : tier?.Bonus.Contains("65%") == true ? 65 : 50;
+                if (statue.UnitId == "O5")
+                {
+                    soldier.ExecuteLowPercent = tier?.Bonus.Contains("55%") == true ? 55 : tier?.Bonus.Contains("40%") == true ? 40 : 30;
+                    soldier.ExecuteCriticalPercent = tier?.Bonus.Contains("100%") == true ? 100 : tier?.Bonus.Contains("75%") == true ? 75 : 60;
+                }
+                if (statue.UnitId == "O3") soldier.WoundDurationMs = 5000;
+                if (statue.UnitId == "E2" && tier != null)
+                {
+                    soldier.VineSlow = tier.Bonus.Contains("55%") ? 55 : tier.Bonus.Contains("45%") ? 45 : 35;
+                    soldier.VineSlowDurationMs = tier.Bonus.Contains("持续6秒") ? 6000 : 250;
+                }
+                if (statue.UnitId == "E1" && tier != null)
+                {
+                    soldier.PierceCount = tier.Stat == Growth.Passive ? Math.Max(1, (int)tier.Value) : 1;
+                    soldier.PiercePercent = tier.Bonus.Contains("80%") ? 80 : 60;
+                }
+                if (statue.UnitId == "E3" && tier != null)
+                    soldier.ThornThreshold = tier.Bonus.Contains("每受击3次") ? 3 : tier.Bonus.Contains("每受击4次") ? 4 : 5;
+                if (statue.UnitId == "H7" && tier != null)
+                    soldier.DuelPercent = tier.Bonus.Contains("20%") ? 20 : tier.Bonus.Contains("15%") ? 15 : 10;
+                if (statue.UnitId == "H3")
+                {
+                    soldier.ChargeRange = 5;
+                    soldier.ChargeMultiplier = 1.8;
+                    soldier.ChargeCooldownMs = 8000;
+                    soldier.ChargeSplashPercent = 0;
+                    soldier.ChargeRefreshOnKill = false;
+                    if (route?.Id == "H3-B")
+                    {
+                        if (statue.EvolutionTier >= 1) { soldier.ChargeRange = 6; soldier.ChargeCooldownMs = 6000; }
+                        if (statue.EvolutionTier >= 2) { soldier.ChargeMultiplier = 2.2; soldier.ChargeSplashPercent = 90; }
+                        if (statue.EvolutionTier >= 3) soldier.ChargeRefreshOnKill = true;
+                    }
+                }
                 var effects = formation.TryGetValue(statue.Id, out var effectSet) ? effectSet : Array.Empty<string>();
                 soldier.FormationIds = effects;
                 soldier.Shield = effects.Contains("IronWall") ? (int)Math.Floor(unit.MaxHp * _rules.Wall + .5) : 0;
@@ -420,8 +535,7 @@ public sealed partial class GameController
         if (_finished) return;
         if (kind!=OutcomeKind.Deadline)
         {
-            if (UntilBoundary==0)
-                foreach (var state in _sides.Values) TryPost(state,LedgerKind.RoundReward,Economy.RoundReward(_rules.BaseGold,Wave),out _);
+            if (UntilBoundary==0) PostRoundIncome();
             CloseRound();
         }
         _finished = true;
@@ -466,6 +580,18 @@ public sealed partial class GameController
         error = string.Empty; return true;
     }
 
+    private void PostRoundIncome()
+    {
+        var reward = Economy.RoundReward(_rules.BaseGold, Wave);
+        foreach (var state in _sides.Values)
+        {
+            TryPost(state, LedgerKind.RoundReward, reward, out _);
+            var opponent = state.Side == Side.Player ? Side.Computer : Side.Player;
+            var bonus = Economy.ComebackRoundBonus(reward, state.Hp, _sides[opponent].Hp);
+            if (bonus > 0) TryPost(state, LedgerKind.ComebackBonus, bonus, out _);
+        }
+    }
+
     public void SetSoldierPositionForTest(Side side, long soldierId, Vec2 position)
     {
         if (_sides[side].Soldiers.TryGetValue(soldierId, out var soldier)) soldier.Position = position;
@@ -476,7 +602,9 @@ public sealed partial class GameController
     private void ResolveKill(Side side, SoldierState target)
     {
         _combatEvents.Add(new CombatEvent(_nowMs,side,target.Id,target.Definition.Id,target.Definition.Cost,false,side));
-        TryPost(_sides[side],LedgerKind.KillReward,Economy.KillReward(target.Definition.Cost),out _);
+        var opponent = side == Side.Player ? Side.Computer : Side.Player;
+        var comeback = _sides[side].Hp < _sides[opponent].Hp;
+        TryPost(_sides[side],LedgerKind.KillReward,Economy.KillReward(target.Definition.Cost, comeback),out _);
     }
 
     private void ResolveBreach(Side side, SoldierState soldier)
@@ -511,6 +639,37 @@ public static class DeckDrawer
         var ranged = rules.Units.Values.Where(x => x.Range == RangeClass.Ranged).OrderBy(_ => random.Next()).ToArray();
         var meleeCount = random.Next(2) == 0 ? 3 : 4;
         return melee.Take(meleeCount).Concat(ranged.Take(7 - meleeCount)).Select(x => x.Id).ToArray();
+    }
+
+    public static string[] DrawHard(RuleConfig rules, IReadOnlyList<string> opponentDeck)
+    {
+        var opponent = opponentDeck.Select(id => rules.Units[id]).ToArray();
+        var meleeCount = opponent.Count(x => x.Range == RangeClass.Ranged) >= 4 ? 4 : 3;
+        var meleePool = rules.Units.Values.Where(x => x.Range == RangeClass.Melee).ToArray();
+        var anchor = meleePool.Where(x => x.MaxHp >= 400)
+            .OrderByDescending(x => HardScore(x, opponent))
+            .ThenBy(x => x.Cost)
+            .First();
+        var melee = new[] { anchor }
+            .Concat(meleePool.Where(x => x.Id != anchor.Id)
+                .OrderByDescending(x => HardScore(x, opponent))
+                .ThenBy(x => x.Cost))
+            .Take(meleeCount)
+            .ToArray();
+        var ranged = rules.Units.Values.Where(x => x.Range == RangeClass.Ranged)
+            .OrderByDescending(x => HardScore(x, opponent))
+            .ThenBy(x => x.Cost)
+            .Take(7 - meleeCount)
+            .ToArray();
+        return melee.Concat(ranged).Select(x => x.Id).ToArray();
+
+        double HardScore(UnitDefinition unit, IReadOnlyList<UnitDefinition> enemies)
+        {
+            var counter = enemies.Count == 0 ? 1 : enemies.Average(enemy => rules.Counters[unit.AttackType][enemy.ArmorType]);
+            var efficiency = (unit.Attack * 1.5 + unit.MaxHp / 30d + unit.AttacksPerSecond * 20) / Math.Max(1, unit.Cost) * 100;
+            var role = unit.Id is "H2" or "E3" or "O2" ? 7 : unit.Id is "H5" or "H6" or "E5" or "O6" ? 5 : 0;
+            return counter * 30 + efficiency + role;
+        }
     }
 }
 

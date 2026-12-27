@@ -15,6 +15,9 @@ internal static class BattleChecks
     public static void Run(RuleConfig rules)
     {
         MeleePursuit(rules);
+        HardPrioritizesUpgrade(rules);
+        HardBuildsBalancedArmy(rules);
+        HardUsesTactics(rules);
         var race=Create(rules);
         foreach (var s in race.Sides.Values)
         {
@@ -142,5 +145,49 @@ internal static class BattleChecks
         double moveDy=(red.Position.Y-blue.Position.Y)*BattlefieldLayout.Row;
         True(moveDx*moveDx+moveDy*moveDy<=44*44,"moving melee units meet at contact");
         True(blue.Hits>0 || red.Hits>0,"moving melee units attack after contact");
+    }
+
+    private static void HardPrioritizesUpgrade(RuleConfig rules)
+    {
+        var game=Create(rules);
+        var enemy=game.GetSide(Side.Computer);
+        for (int row=1; row<=6; row++)
+        for (int col=1; col<=2; col++)
+            True(game.Build(Side.Computer,"H4",new Cell(row,col),out _),"hard upgrade statue");
+        game.SetDeckForTest(Side.Computer,new[]{"H1","H4","H5","H6","H7","E6","O7"});
+        enemy.Gold=110;
+        True(game.ComputerAct(Difficulty.Hard,out _),"hard upgrade action");
+        True(enemy.Statues.Values.Any(x=>x.EvolutionTier>0),"hard upgrades before another cheap statue");
+    }
+
+    private static void HardBuildsBalancedArmy(RuleConfig rules)
+    {
+        var game=Create(rules);
+        var enemy=game.GetSide(Side.Computer);
+        game.SetDeckForTest(Side.Computer,new[]{"H1","H2","H3","H4","H5","H6","H7"});
+        enemy.Gold=300;
+        True(game.ComputerAct(Difficulty.Hard,out _),"hard frontline action");
+        True(enemy.Statues.Values.Any(x=>rules.Units[x.UnitId].MaxHp>=400),"hard opens with frontline");
+        enemy.Gold=300;
+        True(game.ComputerAct(Difficulty.Hard,out _),"hard backline action");
+        True(enemy.Statues.Values.Any(x=>rules.Units[x.UnitId].Range==RangeClass.Ranged),"hard adds backline");
+    }
+
+    private static void HardUsesTactics(RuleConfig rules)
+    {
+        var game=new GameController(rules,new Random(31));
+        True(game.ConfirmDeck(Deck,Difficulty.Hard,out _),"hard tactics start");
+        game.SetDeckForTest(Side.Computer,Deck);
+        True(game.Build(Side.Player,"H1",new Cell(1,1),out _),"hard tactic player build");
+        True(game.Build(Side.Computer,"H1",new Cell(1,1),out _),"hard tactic computer build");
+        game.Advance(RuleConfig.PreparationMs);
+        var enemy=game.GetSide(Side.Player).Soldiers.Values.Single();
+        enemy.Hp=1;
+        var computer=game.GetSide(Side.Computer);
+        computer.Gold=500;
+        foreach (var soldier in computer.Soldiers.Values.Concat(game.GetSide(Side.Player).Soldiers.Values))
+            soldier.HoldUntilMs=long.MaxValue;
+        True(game.ComputerAct(Difficulty.Hard,out _),"hard tactic action");
+        True(game.CombatEvents.Any(x=>!x.Breach && x.AttackerSide==Side.Computer),"hard tactic lightning kill");
     }
 }
