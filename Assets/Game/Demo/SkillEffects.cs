@@ -96,8 +96,8 @@ public sealed partial class KingdomsDemo
             case PassiveEvent.ArmorPierce: Play("H6_Chip",at,AimPoint(target),facing:dir); break;
             case PassiveEvent.Pierce: Play("E1_Pass",at,AimPoint(source),target,chest,180); break;
             case PassiveEvent.Vines: Play("E2_Field",at,foot,duration:source.Learned("E2-A",2)?6000:4000); break;
-            case PassiveEvent.Regenerate: Play("E4_Petal",at,foot,source); break;
-            case PassiveEvent.Bloom: Play("E4_Bloom",at,foot,source); break;
+            case PassiveEvent.Petal: Play("E4_Petal",at,AimPoint(source),target,chest,320); break;
+            case PassiveEvent.Bloom: Play("E4_Bloom",at,AimPoint(target),facing:source.Learned("E4-B")?-1:1); break;
             case PassiveEvent.Moon: Play("E5_Moon",at,Foot(target),target); break;
             case PassiveEvent.Ricochet: Chain("E7_Cut",at,source,target,140); break;
             case PassiveEvent.Leech:
@@ -129,7 +129,18 @@ public sealed partial class KingdomsDemo
             Circle(zone.Center,zone.Radius,Fade(color,Crowded(point) ? .12f : .32f));
             if (zone.Id=="O6-A1") fx.Draw("O6_Totem",point,700);
             else if (zone.Id is "E3-A1" or "E2-A1") fx.Draw("E3_Bind",point,time);
-            else if (zone.Id=="E4-A2") fx.Draw("E4_Bloom",point,time%600);
+            else if (zone.Id=="E4-A2")
+            {
+                long age=time-zone.End+5000;
+                float radius=(float)zone.Radius;
+                fx.Draw("E2_Field",point,age,alpha:.42f,scaleX:(float)PixelsPerUnit*radius/154,scaleY:Row*radius/81.5f);
+                for (int i=0;i<8;i++)
+                {
+                    float angle=i*Mathf.PI/4;
+                    var flower=point+new Vector2((float)PixelsPerUnit*Mathf.Cos(angle),Row*Mathf.Sin(angle))*(radius*.72f);
+                    fx.Draw("E4_Bloom",flower,age-i*60,alpha:.68f,scaleX:.48f,scaleY:.48f);
+                }
+            }
             else if (zone.Id=="H7-B1") fx.Draw("H6_Spark",point+new Vector2(0,-20),time%160,scaleX:2,scaleY:2);
             else if (zone.Id is "O2-A1" or "H3-A1" or "H4-A2" or "H5-B1" or "O4-B2" or "H2-A1")
             {
@@ -158,6 +169,8 @@ public sealed partial class KingdomsDemo
         (aura,nextAura)=(nextAura,aura);
         foreach (var (s,foot,form) in visible)
         {
+            if (s.Definition.Id=="E4" && s.Active("E4-B2",Modifier.Rate) && time-s.LastCastMs<fx.Duration("E4_Bloom"))
+                fx.Draw("E4_Bloom",foot+new Vector2(-16*Forward(s),-form.aim),time-s.LastCastMs,scaleX:1.35f,scaleY:1.35f);
             if (s.ShieldWall is Vec2 wall && s.Shield>0)
             {
                 Circle(wall,Battlefield.WallRadius,Fade(Gold,.5f));
@@ -187,9 +200,20 @@ public sealed partial class KingdomsDemo
             {
                 case "H4-B2" or "E5-B1" or "E5-B2" or "O6-B2" when status.Kind==Modifier.Rate:
                 case "E1-B1" or "O1-B1" when status.Kind==Modifier.Move:
-                case "E4-A1" when status.Kind==Modifier.Mark:
+                case "E4-B2" when status.Kind==Modifier.Rate:
                 case "E6-B1" or "O2-B1" when status.Kind==Modifier.Armor:
                     fx.Draw("O6_Haste",foot+new Vector2(7*dir,-form.aim),time,alpha:.65f);
+                    break;
+                case "花种":
+                    for (int i=0;i<status.Power;i++)
+                        fx.Draw("E4_Petal",head+new Vector2(12*dir+i*8,4),time%350,scaleX:1.2f,scaleY:1.2f);
+                    break;
+                case "E4-A1" when status.Power>0:
+                    for (int i=0;i<6;i++)
+                    {
+                        float angle=i*Mathf.PI/3+time*.002f;
+                        fx.Draw("E4_Petal",foot+new Vector2(24*Mathf.Cos(angle),24*Mathf.Sin(angle)-form.aim),0,angle*Mathf.Rad2Deg);
+                    }
                     break;
                 case "破阵眩晕": fx.Draw("H3_Stun",head,time); break;
                 case "藤蔓定身": fx.Draw("E2_Snare",foot,time); break;
@@ -252,7 +276,7 @@ public sealed partial class KingdomsDemo
                 continue;
             }
             bool lite=Crowded(point);
-            if (lite && key is ("H2_Fanfare" or "H2_Wave" or "H3_Dust" or "O7_Leech" or "O1_Drain" or "E4_Petal")) continue;
+            if (lite && key is ("H2_Fanfare" or "H2_Wave" or "H3_Dust" or "O7_Leech" or "O1_Drain")) continue;
             if (lite && key=="H6_Chip") key="H6_Spark";
             float t=age/(float)duration;
             if (key=="E2_Field")
@@ -273,6 +297,20 @@ public sealed partial class KingdomsDemo
                 fx.Draw(key,start,age,Mathf.Atan2(delta.y,delta.x)*Mathf.Rad2Deg);
                 continue;
             }
+            if (key=="E4_Petal")
+            {
+                point=Vector2.Lerp(start,point,t)+Vector2.up*(72*t*(1-t));
+                Box(point.x-4,point.y-2,8,4,Mint);
+                Box(point.x-2,point.y-4,4,8,Mint);
+                fx.Draw(key,point,0,scaleX:.8f,scaleY:.8f);
+                continue;
+            }
+            if (key=="E4_Bloom" && dir<0)
+                for (int petal=0;petal<6;petal++)
+                {
+                    float angle=petal*Mathf.PI/3;
+                    fx.Draw("E4_Petal",point+new Vector2(Mathf.Cos(angle),Mathf.Sin(angle))*(44*t),age,alpha:1-t);
+                }
             if (key is "O1_Drain" or "O7_Leech" or "H5_Ember")
                 point=Vector2.Lerp(start,point,key=="O1_Drain"?t*t:t)+Vector2.down*(24*t*(1-t));
             if (key=="O3_Drop") point=start+offset*(t*t);

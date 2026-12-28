@@ -6,7 +6,11 @@ using static ClashOfKingdoms.Modifier;
 
 namespace ClashOfKingdoms
 {
-internal sealed record SkillZone(string Id,Vec2 Center,double Radius,long End,SoldierState Source);
+internal sealed record SkillZone(string Id,Vec2 Center,double Radius,long End,SoldierState Source)
+{
+    internal long NextHeal;
+    internal int ExtraHeals;
+}
 
 internal sealed partial class Battlefield
 {
@@ -18,7 +22,7 @@ internal sealed partial class Battlefield
     private void Place(string id,Vec2 center,double radius,int duration,SoldierState source)
     {
         zones.RemoveAll(z=>z.Id==id && z.Source.Side==source.Side && z.Center.Equals(center));
-        zones.Add(new SkillZone(id,center,radius,now+duration,source));
+        zones.Add(new SkillZone(id,center,radius,now+duration,source) { NextHeal=now+1000 });
     }
 
     private void UpdateZones()
@@ -26,14 +30,13 @@ internal sealed partial class Battlefield
         for (int i=zones.Count-1;i>=0;i--)
         {
             var z=zones[i];
-            if (z.End<=now || z.Id is ("H3-A1" or "E4-A2") && (!z.Source.Alive || !z.Source.Active(z.Id,Shield)))
+            if (z.Id=="E4-A2" && now>=z.NextHeal && z.NextHeal<=z.End)
             {
-                zones.RemoveAt(i);
-                continue;
+                HealGarden(z,8,4);
+                z.NextHeal+=1000;
             }
-            if (z.Id=="E4-B1")
-                foreach (var x in Nearby(Enemy(z.Source.Side),z.Center,z.Radius,99))
-                    if (!x.Active(z.Id,Slow)) x.Grant(z.Id,Slow,40,now,2000,z.Source);
+            if (z.End<=now || z.Id=="H3-A1" && (!z.Source.Alive || !z.Source.Active(z.Id,Shield)))
+                zones.RemoveAt(i);
         }
     }
 
@@ -92,6 +95,12 @@ internal sealed partial class Battlefield
         }
         double scale=(1-horn/100d)*(wall ? .9 : 1);
         if (b.Active("E2-B1",Shield)) scale*=.85;
+        foreach (var z in zones)
+            if (z.Id=="E4-A2" && z.Source.Side==b.Side && b!=z.Source && z.Center.Within(b.Position,z.Radius))
+            {
+                scale*=.9;
+                break;
+            }
         foreach (var zone in zones)
             if (zone.Id=="H3-A1" && zone.Source.Alive && zone.Source.Side==b.Side && zone.Source!=b && zone.Source.Active(zone.Id,Shield)
                 && Nearby(b.Side,zone.Center,zone.Radius,2,x=>x!=zone.Source,x=>x.Health).Contains(b))

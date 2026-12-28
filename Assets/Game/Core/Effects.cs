@@ -28,7 +28,7 @@ public sealed partial class SoldierState
     internal long Expires, ThunderEnd, RapidEnd;
     internal Vec2 ThunderCenter;
     internal int ThunderHits, SlashHits, Slashes, ArrowHits;
-    internal bool Charged, DewUsed, BudBroken, PawUsed, SprintAttack, Pounced;
+    internal bool Charged, PawUsed, SprintAttack, Pounced;
     internal Vec2? ShieldWall;
     internal bool Learned(string route,int tier=1) => Route?.Id==route && Tier>=tier;
     internal Status? Effect(string name,Modifier kind=Modifier.Mark)

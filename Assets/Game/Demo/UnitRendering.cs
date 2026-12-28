@@ -193,13 +193,13 @@ public sealed partial class KingdomsDemo
     {
         string id=shot.Source.Definition.Id;
         var art=unitArt[id].shot;
-        int facing=Facing(shot.Start,shot.Source.AttackTarget,shot.Source.Side);
+        int facing=Facing(shot.Start,shot.FlowerVolley?shot.Target.Position:shot.Source.AttackTarget,shot.Source.Side);
         var start=new Vector2(MapX(shot.Start.X),MapY(shot.Start.Y))+art.offsets[facing];
         var end=AimPoint(shot.Target)-new Vector2(Scroll,0);
         if (Mathf.Max(start.x,end.x)<-48 || Mathf.Min(start.x,end.x)>Width+48) return;
         int tick=Tick(time-shot.Fired);
         float t=Mathf.Clamp01((time-shot.Fired)/(float)Math.Max(1,shot.Arrival-shot.Fired));
-        float arc=id=="O5"?Mathf.Min(38,Mathf.Abs(end.x-start.x)*.069f):id=="H4"?4:0;
+        float arc=shot.FlowerVolley?32:id=="O5"?Mathf.Min(38,Mathf.Abs(end.x-start.x)*.069f):id=="H4"?4:0;
         var point=Vector2.Lerp(start,end,t)-Vector2.up*(4*arc*t*(1-t));
         var direction=id is "E4" or "E7"?Vector2.right:end-start-Vector2.up*(4*arc*(1-2*t));
         unitArt.DrawProjectile(art,tick,point,direction,false);

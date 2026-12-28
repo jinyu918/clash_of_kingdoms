@@ -34,7 +34,7 @@ internal static class EvolutionChecks
         var (battle,warrior)=Spawn(rules,"H1-A",1);
         True(Math.Abs(Battlefield.MeleeReach(warrior)-80d/3)<1e-10,"scaled melee contact");
         var (_,fairy)=Spawn(rules,"E4-B",1);
-        True(Math.Abs(fairy.Definition.Reach-(3.8+.5)*2/3)<1e-10,"unrounded evolution reach");
+        True(Math.Abs(fairy.Definition.Reach-(3.8*2/3+.33))<1e-10,"flower reach bonus");
         var edge=Add(battle,rules,"H4",10+1.4*2/3);
         var outside=Add(battle,rules,"H4",edge.Position.X+.001);
         True(battle.BuySpell(Side.Player,SpellKind.Lightning,out _),"buy lightning");
@@ -58,13 +58,22 @@ internal static class EvolutionChecks
             t.Hp=600;
             t.BloodMarkUntil=long.MaxValue;
             t.Grant("流血",Bleed,2,game.NowMs,5000,a);
-            Add(game,rules,"H3",t.Position.X+.1);
-            Add(game,rules,"H3",t.Position.X+.2);
+            string extra=skill.Id=="E4-B2"?"H4":"H3";
+            Add(game,rules,extra,t.Position.X+.1);
+            Add(game,rules,extra,t.Position.X+.2);
             for (int i=0;i<2;i++)
             {
                 var friend=Add(game,rules,"H3",9.5-i*.65,Side.Player);
                 friend.Hp=500;
                 friend.Grant("图腾",Rate,20,game.NowMs,5000,a);
+            }
+            if (skill.Id=="E4-B2")
+            {
+                a.NextCast=long.MaxValue;
+                a.NextAttackMs=0;
+                game.Advance(850);
+                a.NextAttackMs=long.MaxValue;
+                a.NextCast=0;
             }
             if (skill.Id=="H6-A1") t.RuntimeArmor=25;
             game.Advance(25);
@@ -77,6 +86,7 @@ internal static class EvolutionChecks
             Equal(game.NowMs+1000,a.NextCast,skill.Id+" cast interval");
             Equal(game.NowMs+skill.CooldownMs,a.Ready[tier-1],skill.Id+" independent cooldown");
         }
+        Flowers(rules);
         Guards(rules);
         Frost(rules);
         Thunder(rules);
@@ -84,6 +94,93 @@ internal static class EvolutionChecks
         Events(rules);
         HitCounters(rules);
         Console.WriteLine("v0.5 evolution checks passed");
+    }
+
+    private static void Flowers(RuleConfig rules)
+    {
+        var (game,fairy)=Spawn(rules,"E4-A",0);
+        var second=Add(game,rules,"E4",10,Side.Player);
+        var enemy=Add(game,rules,"H4",11);
+        var field=new Battlefield(rules,game.Sides,(_,_)=>{},(_,_)=>{});
+        fairy.Hp=30;
+        void Attack(SoldierState source)
+        {
+            field.BasicHit(source,enemy,100,1);
+            field.FlushHealing();
+        }
+        Attack(fairy);
+        Attack(second);
+        Attack(fairy);
+        Equal(30,fairy.Hp,"different fairies do not share seeds");
+        int before=enemy.Hp;
+        Attack(fairy);
+        Equal(80,fairy.Hp,"third hit heals a nearby caster");
+        Equal(5,enemy.HitsTaken,"basic hit and one bloom");
+        True(before-enemy.Hp>100,"bloom deals extra damage");
+        field.Step(4000,25);
+        Attack(second);
+        Attack(second);
+        Equal(7,enemy.HitsTaken,"expired seeds cannot bloom");
+
+        var (garden,dew)=Spawn(rules,"E4-A",2);
+        var weak=Add(garden,rules,"H4",10.4,Side.Player);
+        var ally=Add(garden,rules,"H4",10.6,Side.Player);
+        weak.Hp=500;
+        ally.Hp=1000;
+        garden.Advance(25);
+        Equal("花海庇护",dew.LastSkill,"garden starts with two wounded allies");
+        garden.Advance(999);
+        Equal(500,weak.Hp,"no immediate tick");
+        garden.Advance(4001);
+        Equal(540,weak.Hp,"five garden ticks");
+        True(!garden.Zones.Any(),"garden expires after final heal");
+        var foe=Add(garden,rules,"H4",11);
+        var attacks=new Battlefield(rules,garden.Sides,(_,_)=>{},(_,_)=>{});
+        for (int i=0;i<3;i++) attacks.BasicHit(dew,foe,100,1);
+        attacks.FlushHealing();
+        Equal(620,weak.Hp,"dew replaces normal heal");
+        Equal(1120,ally.Hp,"dew heals two");
+        Equal(15,weak.TotalShield,"low health receives petal shield");
+        Equal(0,ally.TotalShield,"no shield above threshold");
+
+        var gardenField=new Battlefield(rules,garden.Sides,(_,_)=>{},(_,_)=>{});
+        dew.NextCast=dew.Ready[1]=0;
+        gardenField.AutoCast(dew,null,null);
+        var protectedAlly=Add(garden,rules,"H4",9,Side.Player);
+        protectedAlly.Hp=1000;
+        int reduced=Combat.ResolveHit(100,AttackType.Pierce,ArmorType.Light,5,rules,.9).Damage;
+        Equal(reduced,gardenField.Damage(foe,protectedAlly,100,1),"garden reduces incoming damage");
+        for (int i=0;i<12;i++) gardenField.BasicHit(dew,foe,10,1);
+        gardenField.FlushHealing();
+        Equal(1000-reduced+15,protectedAlly.Hp,"only three garden surges outside bloom radius");
+
+        var (spread,burst)=Spawn(rules,"E4-B",1);
+        var direct=Add(spread,rules,"H4",11);
+        var edge=Add(spread,rules,"H4",12);
+        var far=Add(spread,rules,"H4",12.01);
+        var blasts=new Battlefield(rules,spread.Sides,(_,_)=>{},(_,_)=>{});
+        for (int i=0;i<9;i++) blasts.BasicHit(burst,direct,100,1);
+        Equal(2,edge.Effect("花种")!.Power,"spread stops at two seeds");
+        Equal(3,edge.HitsTaken,"splash does not chain");
+        Equal(0,far.HitsTaken,"splash radius is one tile");
+
+        var (volley,bloom)=Spawn(rules,"E4-B",2);
+        var main=Add(volley,rules,"H4",11);
+        var nearby=Add(volley,rules,"H4",11.5);
+        bloom.NextAttackMs=0;
+        volley.Advance(625);
+        Equal(1,main.HitsTaken,"volley waits for second seed to land");
+        volley.Advance(100);
+        bloom.NextAttackMs=long.MaxValue;
+        Equal("万花齐放",bloom.LastSkill,"two seeds unlock volley");
+        Equal(2,main.HitsTaken,"volley waits for projectile arrival");
+        volley.Advance(200);
+        Equal(4,main.HitsTaken,"one flower shot and one detonation");
+        int MagicHit(double scale)=>Combat.ResolveHit(bloom.Attack,AttackType.Magic,ArmorType.Light,5,rules,scale).Damage;
+        Equal(3*MagicHit(1)+MagicHit(1.8),main.MaxHp-main.Hp,"two seeds add 60% to the detonation");
+        Equal(2,nearby.HitsTaken,"splash and unseeded shot");
+        Equal(2,bloom.Hits,"flower shots do not count as basic attacks");
+        True(!nearby.Active("花种") && !main.Active("花种"),"detonation consumes without spreading");
     }
 
     private static void Guards(RuleConfig rules)

@@ -268,16 +268,13 @@ public sealed partial class SoldierState
     internal int ChargeSplashPercent { get; set; }
     internal bool ChargeRefreshOnKill { get; set; }
     internal long BaseHealReadyAt { get; set; }
-    internal long NextBaseHealAt { get; set; }
     internal long TotemReadyAt { get; set; }
     internal int TotemDurationMs { get; set; } = 5000;
     internal bool BloodRageApplied { get; set; }
-    internal bool FlowerThresholdTriggered { get; set; }
     internal bool FirstShieldPrepared { get; set; }
     internal SoldierState? LastAttacker { get; set; }
     internal int LastFastSlashHit { get; set; }
     internal int LastEventHits { get; set; }
-    internal int RegenPercent { get; set; } = 2;
     internal int HealPercent { get; set; } = 8;
     internal int BloodRageAttackPercent { get; set; } = 30;
     internal int BloodRageRatePercent { get; set; } = 20;
@@ -481,8 +478,7 @@ public sealed partial class GameController
                     NextAttackMs = _nowMs, Route = route, Tier = statue.EvolutionTier,
                     PassiveValue = tier?.Stat == Growth.Passive ? (int)tier.Value : 0,
                     BaseHealReadyAt = statue.UnitId == "E5" ? _nowMs + 6000 : 0,
-                    TotemReadyAt = statue.UnitId == "O6" ? _nowMs + 10000 : 0,
-                    NextBaseHealAt = statue.UnitId == "E4" ? _nowMs + 1000 : 0
+                    TotemReadyAt = statue.UnitId == "O6" ? _nowMs + 10000 : 0
                 };
                 switch (statue.UnitId)
                 {
@@ -499,7 +495,6 @@ public sealed partial class GameController
                     case "E1": soldier.PierceCount=soldier.PassiveOr(1); break;
                     case "E2": soldier.VineSlow=soldier.PassiveOr(35); break;
                     case "E3": soldier.ThornThreshold=soldier.PassiveOr(5); break;
-                    case "E4": soldier.RegenPercent=soldier.PassiveOr(2); break;
                     case "E5": soldier.HealPercent=soldier.PassiveOr(8); break;
                     case "O1": soldier.BloodRageAttackPercent=soldier.PassiveOr(30); break;
                     case "O3": soldier.WoundDurationMs=soldier.PassiveOr(5)*1000; break;

@@ -212,21 +212,13 @@ internal sealed partial class Battlefield
                 Zone(a.Position,2,4000);
                 return true;
             case "E4-A2":
-                if (a.Health>.5) return false;
-                Buff(a,Shield,35,3); Buff(a,Regen,5,3);
-                Zone(a.Position,4d/15,3000);
-                return true;
-            case "E4-B1":
-                if (t==null) return false;
-                Hit(t,60);
-                Zone(t.Position,2d/3,2000);
-                foreach (var x in Enemies(2d/3,99,t)) Buff(x,Slow,40,2);
+                group=Allies(8d/3,2,x=>x.Health<.8);
+                if (group.Length<2) return false;
+                Zone(group[0].Position,5d/3,5000);
                 return true;
             case "E4-B2":
-                if (t==null) return false;
-                group=Enemies(range,3);
-                if (group.Length==3) foreach (var x in group) DoubleHit(x,60);
-                else { DoubleHit(t,60); Hit(t,60); }
+                if (!FlowerVolley(a,t,power)) return false;
+                Buff(a,Rate,35,4);
                 return true;
             case "E5-A1":
                 var wounded=Allies(8d/3,1,x=>x.Health<=.65).FirstOrDefault();

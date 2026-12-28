@@ -5,7 +5,7 @@ using System.Linq;
 
 namespace ClashOfKingdoms
 {
-public sealed record Shot(SoldierState Source, SoldierState Target, Vec2 Start, long Fired, long Arrival, double Power, double Cover);
+public sealed record Shot(SoldierState Source, SoldierState Target, Vec2 Start, long Fired, long Arrival, double Power, double Cover, bool FlowerVolley=false);
 public sealed record FireZone(SoldierState Source, Vec2 Center, double Power, long Next, long End);
 internal sealed class VinePatch
 {
@@ -19,7 +19,7 @@ internal sealed class VinePatch
 
 internal enum PassiveEvent
 {
-    Shield, Parry, Charge, Burst, Ember, ArmorPierce, Pierce, Vines, Regenerate, Bloom, Moon,
+    Shield, Parry, Charge, Burst, Ember, ArmorPierce, Pierce, Vines, Petal, Bloom, Moon,
     Ricochet, Leech, Roar, Wound, Bleed, Totem, Mark, Volley, BurstStrike
 }
 
@@ -117,6 +117,8 @@ internal sealed partial class Battlefield
 
     public long NextStep(long start, long end)
     {
+        foreach (var zone in zones)
+            if (zone.Id=="E4-A2" && zone.NextHeal>start) end=Math.Min(end,zone.NextHeal);
         foreach (var f in fires)
             if (f.Next>start) end=Math.Min(end,f.Next);
         foreach (var vine in vines)
@@ -255,7 +257,9 @@ internal sealed partial class Battlefield
             var s = shots[i];
             if (s.Target.Alive && now < s.Arrival) continue;
             shots.RemoveAt(i--);
-            if (s.Target.Alive) BasicHit(s.Source, s.Target, s.Power, s.Cover);
+            if (!s.Target.Alive) continue;
+            if (s.FlowerVolley) FlowerImpact(s);
+            else BasicHit(s.Source, s.Target, s.Power, s.Cover);
         }
         foreach (var a in actors)
         {
@@ -323,12 +327,6 @@ internal sealed partial class Battlefield
         if (a.Definition.Id=="E3") Thorns(a);
         if (a.Definition.Id == "E6" && a.Alive && !a.BearForm && (a.FirstContact || a.Health < .6) && a.Hp > 0)
             TransformBear(a);
-        if (a.Definition.Id == "E4" && a.Alive && now >= a.NextBaseHealAt)
-        {
-            if (a.Hp<a.MaxHp) Trigger(PassiveEvent.Regenerate,a);
-            Restore(a, a.MaxHp * (a.Active("E4-A1")?5:a.RegenPercent) / 100d, a);
-            a.NextBaseHealAt = now + 1000;
-        }
         if (a.Definition.Id == "E5" && now >= a.BaseHealReadyAt)
         {
             Moon(a);
@@ -423,7 +421,6 @@ internal sealed partial class Battlefield
             if (a.Definition.Id=="O4" && b.Definition.Flying) scale*=1+a.AirAttackPercent/100d;
             if (a.Definition.Id=="O5" && b.Health<=(b.Active("O5-A1",Modifier.Heal) ? .6 : .5))
                 scale*=1+((b.Health<.2?a.ExecuteCriticalPercent:a.ExecuteLowPercent)+(b.Active("O5-B1",Modifier.Slow)?10:0))/100d;
-            if (a.Definition.Id=="E4" && b.Active("E4-B1",Modifier.Slow)) scale*=1.2;
             if (b.Effect("E7-B1")?.Source==a) pierce+=10;
         }
         var firstH1Damage = b.Definition.Id == "H1" && !b.FirstDamageTaken;
@@ -459,7 +456,6 @@ internal sealed partial class Battlefield
 
     private int ApplyDamage(SoldierState? a,SoldierState b,int damage,Side caster)
     {
-        bool bud=b.Active("E4-A2",Modifier.Shield);
         var shieldBefore = b.TotalShield;
         var accountedDamage = Math.Min(damage, b.Hp + shieldBefore);
         int lost = Math.Min(b.Hp, b.Absorb(damage));
@@ -483,17 +479,6 @@ internal sealed partial class Battlefield
             b.LeechUntil=now+(b.Learned("O1-A",2)?5000:3000);
             b.LeechPercent=15;
         }
-        if (b.Alive && b.Learned("E4-A") && b.Health<=.7 && !b.DewUsed)
-        {
-            b.DewUsed=true;
-            Restore(b,b.MaxHp*.15,b);
-            b.Grant("E4-A1",Modifier.Mark,1,now,4000);
-        }
-        if (bud && !b.Active("E4-A2",Modifier.Shield) && !b.BudBroken)
-        {
-            b.BudBroken=true;
-            Restore(b,b.MaxHp*.1,b);
-        }
         if (b.Alive && b.Definition.Id == "O2" && (now >= b.TauntReadyAt || b.Active("O2-B1",Modifier.Armor)))
         {
             foreach (var enemy in Nearby(Enemy(b.Side), b.Position, 5d/3, 4))
@@ -504,12 +489,6 @@ internal sealed partial class Battlefield
             b.Grant("嘲讽减伤", Modifier.Taken, -20, now, 2000);
             Trigger(PassiveEvent.Roar,b);
             b.TauntReadyAt = now + 8000;
-        }
-        if (b.Definition.Id == "E4" && !b.FlowerThresholdTriggered && b.Health <= .5)
-        {
-            b.FlowerThresholdTriggered = true;
-            Trigger(PassiveEvent.Bloom,b);
-            Restore(b, b.MaxHp * .15, b);
         }
         if (b.Alive && b.Definition.Id=="E3" && now>=b.ThornReadyAt)
         {
@@ -577,6 +556,7 @@ internal sealed partial class Battlefield
             return;
         }
         int actual=Damage(a,b,power,multiplier);
+        if (id=="E4" && b.Alive) Seed(a,b,power,false);
         if (id=="H4" && ++a.ArrowHits>=(now<a.RapidEnd?3:4))
         {
             a.ArrowHits=0;
