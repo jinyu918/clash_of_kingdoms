@@ -1,0 +1,242 @@
+using ClashOfKingdoms;
+using static AssertEx;
+using static ClashOfKingdoms.Modifier;
+
+internal static class EvolutionChecks
+{
+    private static (GameController game,SoldierState unit) Spawn(RuleConfig rules,string route,int tier)
+    {
+        var game=new GameController(rules,new Random(9));
+        True(game.ConfirmDeck(new[]{"H1","H2","H3","H4","H5","H6","H7"},Difficulty.Normal,out _),"start");
+        var team=game.GetSide(Side.Player);
+        team.Gold=5000;
+        game.SetDeckForTest(team.Side,new[]{route[..2]});
+        True(game.Build(team.Side,route[..2],new Cell(3,8),out _),route);
+        for (int i=1;i<=tier;i++) True(game.Evolve(team.Side,1,route,i,out _),route+i);
+        game.Advance(RuleConfig.PreparationMs);
+        var unit=team.Soldiers.Values.Single();
+        unit.Position=new Vec2(10,3);
+        unit.NextAttackMs=unit.HoldUntilMs=long.MaxValue;
+        return (game,unit);
+    }
+
+    private static SoldierState Add(GameController game,RuleConfig rules,string id,double x,Side side=Side.Computer)
+    {
+        var army=game.GetSide(side).Soldiers;
+        var s=new SoldierState(100+game.Sides.Values.Sum(t=>t.Soldiers.Count),side,0,rules.Units[id],new Vec2(x,3),2000,10)
+            { HoldUntilMs=long.MaxValue,NextAttackMs=long.MaxValue };
+        army.Add(s.Id,s);
+        return s;
+    }
+
+    public static void Run(RuleConfig rules)
+    {
+        var routes=rules.Evolutions.Values.SelectMany(x=>x).ToArray();
+        Equal(13,routes.Count(r=>r.Tiers.Count==1),"single upgrades");
+        Equal(26,routes.Count(r=>r.Tiers.Count==2),"two upgrades");
+        Equal(3,routes.Count(r=>r.Tiers.Count==3),"three upgrades");
+        foreach (var route in routes)
+        for (int tier=1;tier<=route.Tiers.Count;tier++)
+        {
+            var (game,a)=Spawn(rules,route.Id,tier);
+            var skill=route.Tiers[tier-1];
+            Equal(5000-a.Definition.Cost-route.Tiers.Take(tier).Sum(x=>x.Price),game.GetSide(a.Side).Gold,skill.Id+" cost");
+            if (tier==route.Tiers.Count) True(!game.Evolve(a.Side,1,route.Id,tier+1,out _),skill.Id+" cap");
+            for (int i=0;i<tier-1;i++) a.Ready[i]=long.MaxValue;
+            a.Hp=a.MaxHp/3;
+            var t=Add(game,rules,"H7",skill.Id is "O1-B1" or "O1-B2"?12:10.2);
+            t.Hp=600;
+            t.BloodMarkUntil=long.MaxValue;
+            t.Grant("流血",Bleed,2,game.NowMs,5000,a);
+            Add(game,rules,"H3",t.Position.X+.1);
+            Add(game,rules,"H3",t.Position.X+.2);
+            for (int i=0;i<2;i++)
+            {
+                var friend=Add(game,rules,"H3",9.5-i,Side.Player);
+                friend.Hp=500;
+                friend.Grant("图腾",Rate,20,game.NowMs,5000,a);
+            }
+            if (skill.Id=="H6-A1") t.RuntimeArmor=25;
+            game.Advance(25);
+            if (skill.CooldownMs==0)
+            {
+                Equal(0L,a.NextCast,skill.Id+" passive does not spend cast interval");
+                continue;
+            }
+            Equal(skill.Name,a.LastSkill,skill.Id+" valid cast");
+            Equal(game.NowMs+1000,a.NextCast,skill.Id+" cast interval");
+            Equal(game.NowMs+skill.CooldownMs,a.Ready[tier-1],skill.Id+" independent cooldown");
+        }
+        Guards(rules);
+        Frost(rules);
+        Thunder(rules);
+        Periodic(rules);
+        Events(rules);
+        HitCounters(rules);
+        Console.WriteLine("v0.5 evolution checks passed");
+    }
+
+    private static void Guards(RuleConfig rules)
+    {
+        foreach (int tier in new[]{1,2})
+        {
+            var (game,king)=Spawn(rules,"H2-B",tier);
+            var enemy=Add(game,rules,"H6",11);
+            var army=game.GetSide(Side.Player);
+            game.Advance(25);
+            var guards=army.Soldiers.Values.Where(s=>s.King==king).ToArray();
+            Equal(tier,guards.Length,"guard count");
+            Equal(1,army.Spawned,"guards excluded from wave count");
+            var guard=guards[0];
+            Equal(tier==1?141:254,guard.MaxHp,"guard health");
+            Equal(tier==1?7:13,guard.Attack,"guard attack");
+            Equal(tier==1?16:24,guard.CurrentArmor,"guard armor");
+            Equal(tier==1?.8:1,guard.Rate,"guard rate");
+            var field=new Battlefield(rules,game.Sides,(_,_)=>{},(_,_)=>{});
+            int incoming=Combat.ResolveHit(300,enemy.Definition.AttackType,king.Definition.ArmorType,king.CurrentArmor-15,rules).Damage;
+            field.Damage(enemy,king,300,1);
+            Equal(incoming,guard.MaxHp-guard.Hp+king.MaxHp-king.Hp,"no second armor calculation");
+            Equal((int)Math.Floor(incoming*.2+.5),guard.MaxHp-guard.Hp,"share");
+            king.NextCast=long.MaxValue;
+            king.Ready[0]=999999;
+            if (tier==2)
+            {
+                field.Damage(enemy,guard,99999,1);
+                Equal(0L,king.Ready[0],"guard death refreshes recruitment");
+            }
+            foreach (var g in guards) g.HoldUntilMs=g.NextAttackMs=long.MaxValue;
+            game.Advance(10000);
+            Equal(1,army.Soldiers.Count,"guard lifetime");
+            Equal(0,game.CombatEvents.Count,"no guard expiration reward");
+        }
+    }
+
+    private static void Frost(RuleConfig rules)
+    {
+        var (game,mage)=Spawn(rules,"H5-B",1);
+        var t=Add(game,rules,"H4",11);
+        game.Advance(25);
+        Equal(15,t.Sum(Slow),"first frost");
+        game.Advance(6000);
+        Equal(30,t.Sum(Slow),"second frost");
+        game.Advance(6000);
+        True(t.Has(Root) && !t.Has(Slow) && !t.Has(Magic) && t.Sum(Armor)==0,"third frost converts without vulnerability");
+        game.Advance(1500);
+        True(!t.Has(Root),"frost root expires");
+        var (forest,_)=Spawn(rules,"H5-B",2);
+        var first=Add(forest,rules,"H4",11);
+        var second=Add(forest,rules,"H4",11.5);
+        first.Grant("霜痕",Slow,30,forest.NowMs,8000);
+        forest.Advance(25);
+        True(first.Has(Root) && first.Sum(Rate)==-25 && second.Sum(Slow)==15,"forest resolves each pillar independently");
+    }
+
+    private static void Thunder(RuleConfig rules)
+    {
+        foreach (var route in new[]{"H7-A","H7-B"})
+        {
+            var (game,rider)=Spawn(rules,route,1);
+            var t=Add(game,rules,"H4",11);
+            game.Advance(25);
+            long start=game.NowMs;
+            True(rider.Charged,"charged on cast");
+            if (route=="H7-A") Equal(99,rider.TotalShield,"shield rounded");
+            else Equal(11.5,t.Position.X,"initial knockback");
+            rider.NextAttackMs=0;
+            for (int i=1;i<=6;i++)
+            {
+                game.Advance(25);
+                var shot=game.Shots.Single();
+                game.Advance(shot.Arrival-game.NowMs);
+                Equal(i%3==0,rider.Charged,"every third primary hit charges");
+                rider.NextAttackMs=0;
+            }
+            rider.NextAttackMs=long.MaxValue;
+            Equal(start+12000,rider.Ready[0],"refresh preserves cooldown");
+            Equal(start+1000,rider.NextCast,"refresh preserves cast interval");
+            if (route=="H7-B") True(rider.ThunderEnd>start+6000 && t.Position.X==12.5,"ball refreshes at original point");
+            game.Advance(rider.ThunderEnd-game.NowMs);
+            True(!rider.Charged && rider.TotalShield==0 && rider.ThunderHits==0,"thunder ends");
+        }
+    }
+
+    private static void Periodic(RuleConfig rules)
+    {
+        var (game,priest)=Spawn(rules,"E5-A",2);
+        var ally=Add(game,rules,"H4",9,Side.Player);
+        var other=Add(game,rules,"H4",11,Side.Player);
+        ally.Hp=other.Hp=500;
+        long next=priest.BaseHealReadyAt;
+        game.Advance(25);
+        Equal(785,ally.Hp,"full moon plus immediate moon");
+        Equal(25,ally.TotalShield,"full moon shield");
+        Equal(next,priest.BaseHealReadyAt,"extra moon preserves timer");
+        var (totems,shaman)=Spawn(rules,"O6-A",1);
+        var friend=Add(totems,rules,"H4",9,Side.Player);
+        Add(totems,rules,"H4",11,Side.Player);
+        long at=shaman.TotemReadyAt;
+        totems.Advance(10000);
+        Equal(at+10000,shaman.TotemReadyAt,"extra totem preserves timer");
+        Equal(at+9000,friend.Effect("图腾",Rate)!.End,"totem duration");
+        Equal(35,friend.TotalShield,"ancestral shield");
+    }
+
+    private static void HitCounters(RuleConfig rules)
+    {
+        var (game,fighter)=Spawn(rules,"H1-B",2);
+        var target=Add(game,rules,"H4",10.2);
+        var other=Add(game,rules,"H4",10.5);
+        var field=new Battlefield(rules,game.Sides,(_,_)=>{},(_,_)=>{});
+        target.RuntimeArmor=other.RuntimeArmor=0;
+        target.Hp=target.MaxHp=5000;
+        for (int i=1;i<=5;i++)
+        {
+            int before=target.Hp;
+            for (int hit=0;hit<3;hit++) field.BasicHit(fighter,target,100,1);
+            Equal(400+Math.Min(3,i-1)*20,before-target.Hp,"slash scales to 160%");
+            Equal(3*i,fighter.Hits,"additional strikes do not advance the counter");
+            Equal(2000-100*i,other.Hp,"one sweep per slash");
+            Equal(-20,other.Sum(Rate),"sweep refreshes instead of stacking");
+        }
+        var (arrows,archer)=Spawn(rules,"H4-B",2);
+        var enemy=Add(arrows,rules,"H4",11);
+        archer.Ready[0]=long.MaxValue;
+        arrows.Advance(25);
+        archer.NextAttackMs=0;
+        arrows.Advance(1800);
+        Equal(3,archer.Hits,"three rapid attacks");
+        Equal(4,enemy.HitsTaken,"rapid third attack fires twice");
+
+        var (combat,knight)=Spawn(rules,"H3-B",2);
+        var primary=Add(combat,rules,"H4",11);
+        var secondary=Add(combat,rules,"H4",11.2);
+        secondary.Hp=1;
+        combat.Advance(25);
+        True(!secondary.Alive && primary.Alive && knight.ChargeReadyAt==combat.NowMs,"splash kill refreshes charge");
+    }
+
+    private static void Events(RuleConfig rules)
+    {
+        var (game,bat)=Spawn(rules,"O7-B",1);
+        bat.Hp=100;
+        var victim=Add(game,rules,"H4",10.2);
+        victim.Hp=20;
+        victim.BloodMarkUntil=long.MaxValue;
+        game.Advance(25);
+        True(!victim.Alive && bat.Ready[0]==0 && bat.NextCast>game.NowMs,"execution refreshes only its own cooldown");
+        Equal(106,bat.Hp,"marked drain uses lost hp once");
+        var (archers,archer)=Spawn(rules,"H4-B",3);
+        for (int i=0;i<4;i++) Add(archers,rules,"H4",11+i*.5);
+        archer.Ready[2]=archers.NowMs+1025;
+        archers.Advance(25);
+        long end=archer.RapidEnd;
+        archers.Advance(1000);
+        Equal(end+3000,archer.RapidEnd,"fan duration capped");
+        var (bears,druid)=Spawn(rules,"E6-A",2);
+        Equal(245,druid.MaxHp,"bear growth does not affect human");
+        druid.Hp=100;
+        bears.Advance(25);
+        Equal(468,druid.MaxHp,"bear growth replaces previous tier");
+        Equal(39,druid.Attack,"bear attack");
+    }
+}

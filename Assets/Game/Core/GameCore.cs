@@ -303,7 +303,6 @@ public sealed partial class GameController
     private readonly Random _random;
     private readonly Dictionary<Side, SideState> _sides;
     private long _nextStatueId = 1;
-    private long _nextSoldierId = 1;
     private long _nowMs;
     private bool _finished;
     private readonly List<CombatEvent> _combatEvents = new();
@@ -336,6 +335,7 @@ public sealed partial class GameController
     }
     private readonly Battlefield _field;
     public IReadOnlyList<Shot> Shots => _field.Shots;
+    internal IReadOnlyList<SkillZone> Zones => _field.Zones;
     public IReadOnlyList<FireZone> Fires => _field.Fires;
     public GameController(RuleConfig rules, Random? random = null) { _rules = rules; _random = random ?? new Random(); _sides = new Dictionary<Side, SideState> { [Side.Player] = new(Side.Player, 0), [Side.Computer] = new(Side.Computer, 0) }; _field = new Battlefield(rules,_sides,ResolveKill,ResolveBreach,_random); }
     public SideState GetSide(Side side) => _sides[side];
@@ -473,7 +473,7 @@ public sealed partial class GameController
                 if (tier != null) unit = tier.Apply(unit);
                 statue.HasSpawned = true;
                 var pos = BattlefieldLayout.Spawn(state.Side, statue.Cell);
-                var soldier = new SoldierState(_nextSoldierId++, state.Side, statue.Id, unit, _rules.Units[statue.UnitId], pos, unit.MaxHp, unit.Attack)
+                var soldier = new SoldierState(_field.NextSoldierId(), state.Side, statue.Id, unit, _rules.Units[statue.UnitId], pos, unit.MaxHp, unit.Attack)
                 {
                     NextAttackMs = _nowMs, Route = route, Tier = statue.EvolutionTier,
                     PassiveValue = tier?.Stat == Growth.Passive ? (int)tier.Value : 0,
@@ -481,46 +481,31 @@ public sealed partial class GameController
                     TotemReadyAt = statue.UnitId == "O6" ? _nowMs + 10000 : 0,
                     NextBaseHealAt = statue.UnitId == "E4" ? _nowMs + 1000 : 0
                 };
-                soldier.PassiveTierValue = tier?.Stat == Growth.Passive ? (int)tier.Value : 0;
-                if (statue.UnitId == "E4") soldier.RegenPercent = tier?.Bonus.Contains("每秒4%") == true ? 4 : tier?.Bonus.Contains("每秒3%") == true ? 3 : 2;
-                if (statue.UnitId == "E5") soldier.HealPercent = tier?.Bonus.Contains("12%") == true ? 12 : tier?.Bonus.Contains("10%") == true ? 10 : 8;
-                if (statue.UnitId == "O1")
+                switch (statue.UnitId)
                 {
-                    soldier.BloodRageAttackPercent = tier?.Bonus.Contains("65%") == true ? 65 : tier?.Bonus.Contains("45%") == true ? 45 : 30;
-                    soldier.BloodRageRatePercent = 20;
-                }
-                if (statue.UnitId == "O4") soldier.AirAttackPercent = tier?.Bonus.Contains("80%") == true ? 80 : tier?.Bonus.Contains("65%") == true ? 65 : 50;
-                if (statue.UnitId == "O5")
-                {
-                    soldier.ExecuteLowPercent = tier?.Bonus.Contains("55%") == true ? 55 : tier?.Bonus.Contains("40%") == true ? 40 : 30;
-                    soldier.ExecuteCriticalPercent = tier?.Bonus.Contains("100%") == true ? 100 : tier?.Bonus.Contains("75%") == true ? 75 : 60;
-                }
-                if (statue.UnitId == "O3") soldier.WoundDurationMs = 5000;
-                if (statue.UnitId == "E2" && tier != null)
-                {
-                    soldier.VineSlow = tier.Bonus.Contains("55%") ? 55 : tier.Bonus.Contains("45%") ? 45 : 35;
-                    soldier.VineSlowDurationMs = tier.Bonus.Contains("持续6秒") ? 6000 : 250;
-                }
-                if (statue.UnitId == "E1" && tier != null)
-                {
-                    soldier.PierceCount = tier.Stat == Growth.Passive ? Math.Max(1, (int)tier.Value) : 1;
-                    soldier.PiercePercent = tier.Bonus.Contains("80%") ? 80 : 60;
-                }
-                if (statue.UnitId == "E3" && tier != null)
-                    soldier.ThornThreshold = tier.Bonus.Contains("每受击3次") ? 3 : tier.Bonus.Contains("每受击4次") ? 4 : 5;
-                if (statue.UnitId == "H3")
-                {
-                    soldier.ChargeRange = 5;
-                    soldier.ChargeMultiplier = 1.8;
-                    soldier.ChargeCooldownMs = 8000;
-                    soldier.ChargeSplashPercent = 0;
-                    soldier.ChargeRefreshOnKill = false;
-                    if (route?.Id == "H3-B")
-                    {
-                        if (statue.EvolutionTier >= 1) { soldier.ChargeRange = 6; soldier.ChargeCooldownMs = 6000; }
-                        if (statue.EvolutionTier >= 2) { soldier.ChargeMultiplier = 2.2; soldier.ChargeSplashPercent = 90; }
-                        if (statue.EvolutionTier >= 3) soldier.ChargeRefreshOnKill = true;
-                    }
+                    case "H3" when route?.Id=="H3-B":
+                        soldier.ChargeRange=6;
+                        soldier.ChargeCooldownMs=6000;
+                        if (soldier.Tier==2)
+                        {
+                            soldier.ChargeMultiplier=2.2;
+                            soldier.ChargeSplashPercent=90;
+                            soldier.ChargeRefreshOnKill=true;
+                        }
+                        break;
+                    case "E1": soldier.PierceCount=soldier.PassiveOr(1); break;
+                    case "E2": soldier.VineSlow=soldier.PassiveOr(35); break;
+                    case "E3": soldier.ThornThreshold=soldier.PassiveOr(5); break;
+                    case "E4": soldier.RegenPercent=soldier.PassiveOr(2); break;
+                    case "E5": soldier.HealPercent=soldier.PassiveOr(8); break;
+                    case "O1": soldier.BloodRageAttackPercent=soldier.PassiveOr(30); break;
+                    case "O3": soldier.WoundDurationMs=soldier.PassiveOr(5)*1000; break;
+                    case "O4": soldier.AirAttackPercent=soldier.PassiveOr(50); break;
+                    case "O5":
+                        soldier.ExecuteLowPercent=soldier.PassiveOr(30);
+                        soldier.ExecuteCriticalPercent=soldier.PassiveValue switch { 55=>100,40=>75,_=>60 };
+                        break;
+                    case "O6": soldier.TotemDurationMs=soldier.PassiveOr(5)*1000; break;
                 }
                 var effects = formation.TryGetValue(statue.Id, out var effectSet) ? effectSet : Array.Empty<string>();
                 soldier.FormationIds = effects;
@@ -656,6 +641,7 @@ public sealed partial class GameController
     private void ResolveKill(Side side, SoldierState target)
     {
         SoldierKilled?.Invoke(_nowMs,target);
+        if (target.King!=null) return;
         target.Deaths++;
         var killer = target.LastAttacker;
         if (killer != null) killer.Kills++;

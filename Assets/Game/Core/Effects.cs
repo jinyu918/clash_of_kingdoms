@@ -4,7 +4,7 @@ using System.Collections.Generic;
 
 namespace ClashOfKingdoms
 {
-internal enum Modifier { Armor, Attack, Rate, Move, Slow, Root, Stun, Taken, Pierce, Magic, Heal, Shield, Poison, Regen, Bleed }
+internal enum Modifier { Armor, Attack, Rate, Move, Slow, Root, Stun, Taken, Pierce, Magic, Heal, Shield, Poison, Regen, Bleed, Outgoing, Mark }
 internal sealed class Status
 {
     public readonly string Name;
@@ -24,13 +24,26 @@ internal sealed class Status
 public sealed partial class SoldierState
 {
     internal readonly List<Status> Effects = new();
+    internal SoldierState? King;
+    internal long Expires, ThunderEnd, RapidEnd;
+    internal Vec2 ThunderCenter;
+    internal int ThunderHits, SlashHits, Slashes, ArrowHits;
+    internal bool Charged, DewUsed, BudBroken, PawUsed, SprintAttack, Pounced;
+    internal Vec2? ShieldWall;
+    internal bool Learned(string route,int tier=1) => Route?.Id==route && Tier>=tier;
+    internal Status? Effect(string name,Modifier kind=Modifier.Mark)
+    {
+        foreach (var e in Effects)
+            if (e.Name==name && e.Kind==kind && e.Power!=0) return e;
+        return null;
+    }
+    internal bool Active(string name,Modifier kind=Modifier.Mark) => Effect(name,kind)!=null;
     internal int Hits, Streak;
     internal long LastVictim, LockedId, NextCast;
     internal long LastAttackMs = -5000, TransformedAt;
     internal Vec2 AttackTarget, PreviousPosition;
     internal bool Moving;
     internal Vec2 Destination;
-    internal bool Recovered;
     internal readonly long[] Ready = new long[3];
     public string LastSkill { get; internal set; } = "";
     public long LastCastMs { get; internal set; } = -5000;
@@ -63,6 +76,11 @@ public sealed partial class SoldierState
     {
         double factor = 1;
         foreach (var e in Effects) if (e.Kind == kind) factor *= 1 + e.Power / 100d;
+        if (Definition.Id=="O1" && Health<=.5)
+        {
+            if (kind==Modifier.Attack) factor*=1+BloodRageAttackPercent/100d;
+            if (kind==Modifier.Rate) factor*=1+BloodRageRatePercent/100d;
+        }
         return factor;
     }
     internal void Grant(string name, Modifier kind, int power, long now, int duration, SoldierState? source = null)

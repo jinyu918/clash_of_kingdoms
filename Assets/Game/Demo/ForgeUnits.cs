@@ -62,7 +62,7 @@ internal sealed class ForgeUnits
     }
 
     internal Form this[string id] => forms[id];
-    internal Form For(SoldierState soldier) => forms[soldier.BearForm?"E6_Bear":soldier.Definition.Id];
+    internal Form For(SoldierState soldier) => forms[soldier.King!=null?"H1":soldier.BearForm?"E6_Bear":soldier.Definition.Id];
 
     internal Form DisplayForm(SoldierState soldier,long time) =>
         soldier.BearForm && (time-soldier.TransformedAt)*30<forms["E6"].transform.frames*1000

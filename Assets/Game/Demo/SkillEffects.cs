@@ -54,7 +54,7 @@ public sealed partial class KingdomsDemo
     private void OnShot(Shot shot)
     {
         var s=shot.Source;
-        if (s.Definition.Id=="H4" && s.Hits%4==3) twinArrows.Add(shot);
+        if (s.Definition.Id=="H4" && s.ArrowHits+1>=(shot.Fired<s.RapidEnd?3:4)) twinArrows.Add(shot);
         if (s.Definition.Id=="O4" && s.Hits%4==3)
             Play("O4_Aim",shot.Fired,AimPoint(shot.Target),shot.Target,new Vector2(0,-unitArt.For(shot.Target).aim),150);
         if (s.Definition.Id=="H7")
@@ -72,6 +72,17 @@ public sealed partial class KingdomsDemo
         var chest=new Vector2(0,-unitArt.For(target).aim);
         switch (kind)
         {
+            case PassiveEvent.Volley:
+                string id=source.Definition.Id;
+                if (id=="O3") id="O5";
+                int delay=0;
+                for (int i=effects.Count-1;i>=0 && effects[i].at>=at;i--)
+                    if (effects[i].key==id && effects[i].follow==target) delay+=65;
+                Play(id,at+delay,AimPoint(source),target,chest,180);
+                break;
+            case PassiveEvent.BurstStrike:
+                Play("H3_Break",at,AimPoint(target),facing:dir);
+                break;
             case PassiveEvent.Shield:
                 shieldStarts[source.Id]=at;
                 Play("H1_Shield",at,foot,source,new Vector2(10*dir,-11),333,dir);
@@ -86,7 +97,7 @@ public sealed partial class KingdomsDemo
             case PassiveEvent.Ember: Play("H5_Ember",at,AimPoint(source),target,chest,150); break;
             case PassiveEvent.ArmorPierce: Play("H6_Chip",at,AimPoint(target),facing:dir); break;
             case PassiveEvent.Pierce: Play("E1_Pass",at,AimPoint(source),target,chest,180); break;
-            case PassiveEvent.Vines: Play("E2_Field",at,foot,duration:4000); break;
+            case PassiveEvent.Vines: Play("E2_Field",at,foot,duration:source.Learned("E2-A",2)?6000:4000); break;
             case PassiveEvent.Regenerate: Play("E4_Petal",at,foot,source); break;
             case PassiveEvent.Bloom: Play("E4_Bloom",at,foot,source); break;
             case PassiveEvent.Moon: Play("E5_Moon",at,Foot(target),target); break;
@@ -112,11 +123,28 @@ public sealed partial class KingdomsDemo
 
     private void DrawGroundSkills(long time)
     {
+        foreach (var zone in game.Zones)
+        {
+            var point=new Vector2(MapX(zone.Center.X),MapY(zone.Center.Y));
+            bool ice=zone.Id is "H5-B1" or "H5-B2";
+            var color=ice?Blue:zone.Id[0]=='E'?Mint:zone.Id[0]=='O'?Vermilion:Gold;
+            Circle(zone.Center,zone.Radius,Fade(color,Crowded(point) ? .12f : .32f));
+            if (zone.Id=="O6-A1") fx.Draw("O6_Totem",point,700);
+            else if (zone.Id is "E3-A1" or "E2-A1") fx.Draw("E3_Bind",point,time);
+            else if (zone.Id=="E4-A2") fx.Draw("E4_Bloom",point,time%600);
+            else if (zone.Id=="H7-B1") fx.Draw("H6_Spark",point+new Vector2(0,-20),time%160,scaleX:2,scaleY:2);
+            else if (zone.Id is "O2-A1" or "H3-A1" or "H4-A2" or "H5-B1" or "O4-B2" or "H2-A1")
+            {
+                Box(point.x-3,point.y-30,6,30,Ink);
+                Box(point.x-2,point.y-29,4,28,color);
+                if (zone.Id is "O2-A1" or "H3-A1" or "H2-A1") Box(point.x,point.y-29,18,11,color);
+            }
+        }
         nextAura.Clear();
         foreach (var army in game.Sides.Values)
         foreach (var king in army.Soldiers.Values)
         {
-            if (king.Definition.Id!="H2") continue;
+            if (king.Definition.Id!="H2" || king.King!=null) continue;
             var center=Foot(king);
             if (kings.Add(king.Id))
             {
@@ -125,14 +153,19 @@ public sealed partial class KingdomsDemo
             }
             foreach (var ally in army.Soldiers.Values)
             {
-                if (ally==king || king.Position.DistanceSquared(ally.Position)>9 || !nextAura.Add(ally.Id)) continue;
+                if (ally==king || king.Position.DistanceSquared(ally.Position)>(king.Active("H2-A1")?16:9) || !nextAura.Add(ally.Id)) continue;
                 if (!aura.Contains(ally.Id)) Play("H2_Guard",time+150,Foot(ally),ally);
             }
         }
         (aura,nextAura)=(nextAura,aura);
         foreach (var (s,foot,form) in visible)
         {
-            if (s.Definition.Id=="H2") fx.Draw("H2_Crown",foot+new Vector2(0,4),time);
+            if (s.ShieldWall is Vec2 wall && s.Shield>0)
+            {
+                Circle(wall,2,Fade(Gold,.5f));
+                fx.Draw("H1_Rim",new Vector2(MapX(wall.X),MapY(wall.Y)-12),time,scaleX:Forward(s));
+            }
+            if (s.Definition.Id=="H2" && s.King==null) fx.Draw("H2_Crown",foot+new Vector2(0,4),time);
             long age=time-s.TransformedAt-300;
             if (s.BearForm && age>=0 && age<fx.Duration("E6_Paws"))
                 fx.Draw("E6_Paws",foot+new Vector2(9*Forward(s),0),age,scaleX:Forward(s));
@@ -144,6 +177,8 @@ public sealed partial class KingdomsDemo
     {
         int dir=Forward(s);
         var head=foot-new Vector2(0,form.height);
+        if (s.ThunderEnd>time && s.Learned("H7-A"))
+            fx.Draw("H1_Rim",foot+new Vector2(dir*10,-form.aim),time,scaleX:dir);
         if (s.TauntUntil>time) fx.Draw("O2_Horns",head,time);
         if (s.BloodMarkUntil>time && markStarts.TryGetValue(s.Id,out long marked))
             fx.Draw("O7_Pact",foot+new Vector2(-9*dir,-form.aim),time-marked,alpha:time-marked<300?1:.6f);
@@ -152,6 +187,12 @@ public sealed partial class KingdomsDemo
             if (status.End<=time) continue;
             switch (status.Name)
             {
+                case "H4-B2" or "E5-B1" or "E5-B2" or "O6-B2" when status.Kind==Modifier.Rate:
+                case "E1-B1" or "O1-B1" when status.Kind==Modifier.Move:
+                case "E4-A1" when status.Kind==Modifier.Mark:
+                case "E6-B1" or "O2-B1" when status.Kind==Modifier.Armor:
+                    fx.Draw("O6_Haste",foot+new Vector2(7*dir,-form.aim),time,alpha:.65f);
+                    break;
                 case "破阵眩晕": fx.Draw("H3_Stun",head,time); break;
                 case "藤蔓定身": fx.Draw("E2_Snare",foot,time); break;
                 case "缠绕": fx.Draw("E3_Bind",foot,time); break;
@@ -194,10 +235,19 @@ public sealed partial class KingdomsDemo
                 effects.RemoveAt(i);
                 continue;
             }
-            if (age<0 || (fx[key].ground || key=="O6_Totem")!=ground) continue;
+            if (age<0) continue;
+            bool projectile=key.Length==2;
+            if ((!projectile && (fx[key].ground || key=="O6_Totem"))!=ground) continue;
             var start=origin-scroll;
             var point=follow==null?start+offset:Foot(follow)+offset-scroll;
             if (Mathf.Max(start.x,point.x)<-200 || Mathf.Min(start.x,point.x)>Width+200) continue;
+            if (projectile)
+            {
+                var shot=unitArt[key].shot;
+                var direction=key is "E4" or "E7"?Vector2.right:point-start;
+                unitArt.DrawProjectile(shot,Tick(age),Vector2.Lerp(start,point,age/(float)duration),direction,false);
+                continue;
+            }
             if (key is "H7_Shock" or "H7_Chain" or "H7_Link")
             {
                 fx.Beam(key,start,point,age);

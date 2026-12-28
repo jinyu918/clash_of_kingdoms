@@ -137,6 +137,22 @@ public sealed partial class KingdomsDemo
             var anchor=new Vector2(foot.x,foot.y-form.bar);
             DrawSoldierHud(s,anchor,time);
         }
+        foreach (var (s,foot,form) in visible)
+        {
+            if (time-s.LastCastMs>=800) continue;
+            var tag=new Rect(foot.x-41,foot.y-form.bar-26,82,20);
+            if (tag.y<85 || (tag.y<118 && tag.xMax>502 && tag.x<778) || Overlaps(occupied,tag)) continue;
+            occupied.Add(tag);
+            Box(tag.x,tag.y,tag.width,tag.height,Ink);
+            Center(tag.x,tag.y,tag.width,tag.height,s.LastSkill,14,Gold);
+        }
+    }
+
+    private static bool Overlaps(List<Rect> occupied,Rect rect)
+    {
+        foreach (var bounds in occupied)
+            if (rect.Overlaps(bounds)) return true;
+        return false;
     }
 
     internal static Rect? PlaceBar(List<Rect> occupied,Vector2 anchor,bool status)
@@ -146,14 +162,7 @@ public sealed partial class KingdomsDemo
         for (int i=0;i<3;i++,bar.y-=8)
         {
             var padded=new Rect(bar.x-2,bar.y-extra-2,bar.width+4,bar.height+extra+4);
-            bool blocked=false;
-            foreach (var bounds in occupied)
-            {
-                if (!padded.Overlaps(bounds)) continue;
-                blocked=true;
-                break;
-            }
-            if (!blocked) return bar;
+            if (!Overlaps(occupied,padded)) return bar;
         }
         return null;
     }
@@ -177,7 +186,7 @@ public sealed partial class KingdomsDemo
         if (twin) fx.Draw("H4_Twin",point,age%fx.Duration("H4_Twin"),angle);
         if (id=="O4" && shot.Target.Definition.Flying)
             fx.Draw("O4_Silver",point,age%fx.Duration("O4_Silver"),angle);
-        if (id=="O5" && shot.Target.Health<=.5)
+        if (id=="O5" && shot.Target.Health<=(shot.Target.Active("O5-A1",Modifier.Heal) ? .6 : .5))
         {
             var key=shot.Target.Health<.2?"O5_Execute":"O5_Weak";
             fx.Draw(key,point,age%fx.Duration(key),angle);
@@ -198,11 +207,6 @@ public sealed partial class KingdomsDemo
             occupied.Add(bar);
         }
         float x=anchor.x,y=anchor.y;
-        if (time-s.LastCastMs<800)
-        {
-            Box(x-41,y-24,82,20,Ink);
-            Center(x-41,y-24,82,20,s.LastSkill,14,Gold);
-        }
         if (options.ShowDamage && time-s.LastHitMs<410)
         {
             float v=y+8-(time-s.LastHitMs)*.053f;

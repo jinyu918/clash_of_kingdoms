@@ -178,10 +178,10 @@ public sealed class RuleConfig
             string id = $"{faction}{i}";
             if (!Units.TryGetValue(id,out var u) || u.Cost<=0 || u.MaxHp<=0 || u.Attack<=0 || u.Armor<0 ||
                 !Evolutions.TryGetValue(id,out var paths) || paths.Count!=2 || paths[0].Id!=id+"-A" ||
-                paths[1].Id!=id+"-B" || paths.Any(p=>p.Tiers.Count is <2 or >3 ||
+                paths[1].Id!=id+"-B" || paths.Any(p=>p.Tiers.Count is <1 or >3 ||
                 p.Tiers.Any(t=>t.Price<=0 || t.CooldownMs<0))) errors.Add(id);
         }
-        if (Evolutions.Values.SelectMany(x=>x).Sum(p=>p.Tiers.Count)!=100) errors.Add("进化表缺项");
+        if (Evolutions.Values.SelectMany(x=>x).Sum(p=>p.Tiers.Count)!=74) errors.Add("进化表缺项");
         if (Spells.Count!=5 || Spells.Values.Any(x=>!Enum.IsDefined(typeof(SpellKind),x.Kind) ||
             x.Price<=0 || x.Power<=0 || x.CooldownMs<=0 || x.DurationMs<0 ||
             (x.Kind is SpellKind.Frost or SpellKind.Barrier or SpellKind.Anthem && x.DurationMs==0))) errors.Add("法术配置错误");

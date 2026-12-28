@@ -171,7 +171,7 @@ public sealed partial class KingdomsDemo
                 var tier=path.Tiers[statue.EvolutionTier];
                 PanelTitle(path.Name+"   /   "+tier.Name,700,378);
                 Center(315,266,650,49,$"{tier.Bonus}    ·    {tier.Condition}    ·    冷却 {tier.CooldownMs/1000} 秒",17,Mint);
-                Center(315,319,650,67,tier.Effect,18,Text);
+                Center(315,315,650,72,tier.Effect,tier.Effect.Length>94?14:16,Text);
                 Center(315,386,650,36,$"路线将锁定，最早在第 {game.Wave+1} 波生效。",17,Gold);
                 if (Button(329,454,270,51,"取消")) Cancel();
                 if (Button(621,454,330,51,$"支付 {tier.Price} 金并进化",true,game.Wave<50))
@@ -184,13 +184,13 @@ public sealed partial class KingdomsDemo
                 var s=person;
                 var u=s.Definition;
                 PanelTitle(u.Name+"   /   "+(s.Alive?"战斗详情":"已离场"),680,480);
-                Unit(s.BearForm?"E6_Bear":u.Id,347,217,94);
+                Unit(s.King!=null?"H1":s.BearForm?"E6_Bear":u.Id,347,217,94);
                 Write(468,213,470,40,$"{s.Route?.Name ?? "基础形态"}   {s.Tier} 阶     ·     {Formations(s.FormationIds)}",19,Gold);
                 Write(468,264,464,43,$"生命 {s.Hp} / {s.MaxHp}     护盾 {s.TotalShield}",19,Text);
                 Write(342,326,604,38,$"{AttackName(u)} {s.CurrentAttack:0.#}      {ArmorName(u)} {s.CurrentArmor}      攻速 {s.Rate:0.##}      {AttackRange(u)}",18,Text);
                 Write(342,371,604,68,u.Passive+"    "+u.Description,17,Mint);
                 string skills=s.Route==null?"尚未习得主动技能":string.Join("   /   ",s.Route.Tiers.Take(s.Tier).Select((a,i)=>
-                    a.Name+" "+(s.Ready[i]>game.NowMs?$"{(s.Ready[i]-game.NowMs)/1000d:0.0}s":"就绪")));
+                    a.Name+" "+(a.CooldownMs==0?"被动":s.Ready[i]>game.NowMs?$"{(s.Ready[i]-game.NowMs)/1000d:0.0}s":"就绪")));
                 Write(342,451,604,52,skills,16,Muted);
                 if (Button(344,520,592,45,"返回战场",true)) Cancel();
                 break;
@@ -216,10 +216,11 @@ public sealed partial class KingdomsDemo
             for(int j=0;j<route.Tiers.Count;j++)
             {
                 var t=route.Tiers[j];
-                int y=251+j*87;
+                int gap=261/route.Tiers.Count;
+                int y=251+j*gap;
                 Write(x+18,y,461,25,$"{j+1} 阶   {t.Price} 金   /   {t.Bonus}   /   {t.Name}  {t.CooldownMs/1000}s",16,
                     locked?Muted:j<level?Mint:Text);
-                Write(x+18,y+23,460,54,t.Condition+" · "+t.Effect,15,Muted);
+                Write(x+18,y+23,460,gap-25,t.Condition+" · "+t.Effect,route.Tiers.Count==3?13:15,Muted,TextAnchor.UpperLeft);
             }
             bool full=level>=route.Tiers.Count;
             int price=full?0:route.Tiers[level].Price;

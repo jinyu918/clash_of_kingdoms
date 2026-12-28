@@ -20,7 +20,7 @@ internal sealed class VinePatch
 internal enum PassiveEvent
 {
     Shield, Parry, Charge, Burst, Ember, ArmorPierce, Pierce, Vines, Regenerate, Bloom, Moon,
-    Ricochet, Leech, Roar, Wound, Bleed, Totem, Mark
+    Ricochet, Leech, Roar, Wound, Bleed, Totem, Mark, Volley, BurstStrike
 }
 
 internal sealed partial class Battlefield
@@ -123,12 +123,13 @@ internal sealed partial class Battlefield
         foreach (var side in sides.Values)
         foreach (var a in side.Soldiers.Values)
         {
+            if (a.Expires>start) end=Math.Min(end,a.Expires);
             if (a.HoldUntilMs>start) end=Math.Min(end,a.HoldUntilMs);
             if (a.ChargeUntilMs>start) end=Math.Min(end,a.ChargeUntilMs);
             foreach (var e in a.Effects)
             {
                 if (e.End>start) end=Math.Min(end,e.End);
-                if (e.Kind is Modifier.Regen or Modifier.Poison && e.Next>start) end=Math.Min(end,e.Next);
+                if (e.Kind is Modifier.Regen or Modifier.Poison or Modifier.Bleed && e.Next>start) end=Math.Min(end,e.Next);
             }
             double gap=BattlefieldLayout.DistanceToEnemyGate(a);
             if (gap<=0 || gap>1) continue;
@@ -183,6 +184,7 @@ internal sealed partial class Battlefield
         occupied.Clear();
         foreach (var a in actors)
         {
+            if (!a.Alive) continue;
             var distance=a.MoveRate(start)*elapsed/1000;
             var nearest=FindTarget(a);
             if (a.LockedId==0)
@@ -201,6 +203,7 @@ internal sealed partial class Battlefield
         }
         foreach (var a in actors)
         {
+            if (!a.Alive) continue;
             a.PreviousPosition=a.Position;
             a.Moving=!a.Position.Equals(a.Destination);
             a.Position=a.Destination;
@@ -212,8 +215,11 @@ internal sealed partial class Battlefield
         now = time;
         actors.Clear();
         foreach (var army in sides.Values) actors.AddRange(army.Soldiers.Values);
+        foreach (var a in actors)
+            if (a.King!=null && a.Expires<=now) a.Hp=0;
         AdvancePositions(time-elapsed,elapsed);
-        foreach (var a in actors) Tick(a);
+        foreach (var a in actors) if (a.Alive) Tick(a);
+        UpdateZones();
         for (int i = 0; i < fires.Count; i++)
         {
             var f = fires[i];
@@ -227,11 +233,7 @@ internal sealed partial class Battlefield
         {
             var vine = vines[i];
             if (now >= vine.End) { vines.RemoveAt(i); continue; }
-            foreach (var enemy in Nearby(Enemy(vine.Source.Side), vine.Center, 2, 99))
-            {
-                enemy.Grant("劲草", Modifier.Slow, vine.Slow, now, vine.Source.VineSlowDurationMs);
-                if (vine.Entered.Add(enemy.Id)) enemy.Grant("藤蔓定身", Modifier.Root, 1, now, 1000);
-            }
+            ApplyVine(vine);
         }
         for (int i = 0; i < shots.Count; i++)
         {
@@ -245,8 +247,13 @@ internal sealed partial class Battlefield
             if (!a.Alive) continue;
             var closest = FindTarget(a);
             TryCharge(a, closest);
-            var target = closest!=null && InRange(a,closest) ? closest : null;
-            if (a.Tier > 0 && now >= a.NextCast && !a.Has(Modifier.Stun)) AutoCast(a, target, closest);
+            var target = closest!=null && closest.Alive && InRange(a,closest) ? closest : null;
+            if (a.Tier>0 && now>=a.NextCast && !a.Has(Modifier.Stun))
+            {
+                var nearest=Nearby(Enemy(a.Side),a.Position,5,1).FirstOrDefault();
+                AutoCast(a,target,nearest);
+            }
+            if (!a.Alive) continue;
             if (target != null && target.Alive && !a.Has(Modifier.Stun))
             {
                 a.FirstContact = true;
@@ -272,36 +279,48 @@ internal sealed partial class Battlefield
             if (!a.Alive) Army(a.Side).Remove(a.Id);
             else if (BattlefieldLayout.DistanceToEnemyGate(a)<=1e-9)
             {
-                breach(a.Side,a);
+                if (a.King==null) breach(a.Side,a);
+                else Army(a.Side).Remove(a.Id);
                 a.Hp = 0;
             }
         }
     }
 
+    private void ApplyVine(VinePatch vine)
+    {
+        foreach (var enemy in Nearby(Enemy(vine.Source.Side),vine.Center,2,99))
+        {
+            enemy.Grant("劲草",Modifier.Slow,vine.Slow,now,vine.Source.VineSlowDurationMs);
+            if (vine.Entered.Add(enemy.Id))
+                enemy.Grant("藤蔓定身",Modifier.Root,1,now,vine.End-now>2000 && vine.Source.Learned("E2-A",2)?1500:1000);
+        }
+    }
+
     private void Tick(SoldierState a)
     {
+        if (a.ThunderEnd!=0 && now>=a.ThunderEnd)
+        {
+            a.ThunderEnd=0;
+            a.ThunderHits=0;
+            a.Charged=false;
+        }
+        if (a.Definition.Id=="E3") Thorns(a);
         if (a.Definition.Id == "E6" && a.Alive && !a.BearForm && (a.FirstContact || a.Health < .6) && a.Hp > 0)
             TransformBear(a);
         if (a.Definition.Id == "E4" && a.Alive && now >= a.NextBaseHealAt)
         {
             if (a.Hp<a.MaxHp) Trigger(PassiveEvent.Regenerate,a);
-            Restore(a, a.MaxHp * a.RegenPercent / 100d, a);
+            Restore(a, a.MaxHp * (a.Active("E4-A1")?5:a.RegenPercent) / 100d, a);
             a.NextBaseHealAt = now + 1000;
         }
         if (a.Definition.Id == "E5" && now >= a.BaseHealReadyAt)
         {
-            var wounded = Friends(a, 4, 3, x => x.Hp < x.MaxHp).ToArray();
-            foreach (var friend in wounded)
-            {
-                Restore(friend, friend.MaxHp * a.HealPercent / 100d, a);
-                Trigger(PassiveEvent.Moon,a,friend);
-            }
+            Moon(a);
             a.BaseHealReadyAt = now + 6000;
         }
         if (a.Definition.Id == "O6" && now >= a.TotemReadyAt)
         {
-            Trigger(PassiveEvent.Totem,a);
-            foreach (var friend in Friends(a, 3, 5)) friend.Grant("图腾", Modifier.Rate, 20, now, a.TotemDurationMs, a);
+            Totem(a);
             a.TotemReadyAt = now + 10000;
         }
         for (int i = a.Effects.Count-1; i >= 0; i--)
@@ -313,7 +332,7 @@ internal sealed partial class Battlefield
                 if (e.Kind == Modifier.Bleed)
                 {
                     Trigger(PassiveEvent.Bleed,e.Source!,a);
-                    Damage(e.Source!, a, a.MaxHp * e.Power / 100d, 1);
+                    Damage(e.Source!, a, a.MaxHp * (a.Active("O3-A2")?3:e.Power) / 100d, 1);
                 }
                 if (e.Kind == Modifier.Regen) Restore(a, e.Power, e.Source ?? a);
                 e.Next += 1000;
@@ -324,7 +343,7 @@ internal sealed partial class Battlefield
 
     private void TryCharge(SoldierState a, SoldierState? nearest)
     {
-        if (a.Definition.Id != "H3" || nearest == null || now < a.ChargeReadyAt || !nearest.Alive) return;
+        if (a.Has(Modifier.Stun) || a.Has(Modifier.Root) || a.Definition.Id != "H3" || nearest == null || now < a.ChargeReadyAt || !nearest.Alive) return;
         var distance = Math.Sqrt(SeparationSquared(a, nearest)) / BattlefieldLayout.PixelsPerUnit;
         if (distance > a.ChargeRange) return;
         a.FirstContact = true;
@@ -337,12 +356,15 @@ internal sealed partial class Battlefield
             var direction = a.Side == Side.Player ? -1 : 1;
             a.Position = new Vec2(nearest.Position.X + direction * reach, nearest.Position.Y);
         }
-        var before = nearest.Hp;
+        bool killed=false;
         Damage(a, nearest, a.CurrentAttack, a.ChargeMultiplier);
         if (a.ChargeSplashPercent > 0)
             foreach (var other in Nearby(Enemy(a.Side), nearest.Position, 1, 2, x => x != nearest))
+            {
                 Damage(a, other, a.CurrentAttack, a.ChargeSplashPercent / 100d);
-        if (a.ChargeRefreshOnKill && before > 0 && !nearest.Alive)
+                killed|=!other.Alive;
+            }
+        if (a.ChargeRefreshOnKill && (killed || !nearest.Alive))
             a.ChargeReadyAt = now;
         nearest.Grant("破阵眩晕", Modifier.Stun, 1, now, 800);
     }
@@ -367,20 +389,27 @@ internal sealed partial class Battlefield
         if (!b.Alive) return 0;
         var type = a?.RuntimeAttackType ?? a?.Definition.AttackType ?? AttackType.Magic;
         if (a?.Definition.Id == "H6") pierce += a.PassiveOr(15);
-        var scale = coefficient * b.Factor(Modifier.Taken);
-        if (type == AttackType.Pierce)
+        var scale=coefficient*b.Factor(Modifier.Taken)*Protection(b);
+        if (type==AttackType.Pierce) scale*=b.Factor(Modifier.Pierce);
+        if (type==AttackType.Magic) scale*=b.Factor(Modifier.Magic);
+        if (a!=null)
         {
-            scale *= b.Factor(Modifier.Pierce);
-            if (b.Definition.Id == "H2") scale *= 1 - b.PassiveOr(20)/100d;
+            scale*=a.Factor(Modifier.Outgoing);
+            if (a.Definition.Id=="O4" && b.Definition.Flying) scale*=1+a.AirAttackPercent/100d;
+            if (a.Definition.Id=="O5" && b.Health<=(b.Active("O5-A1",Modifier.Heal) ? .6 : .5))
+                scale*=1+((b.Health<.2?a.ExecuteCriticalPercent:a.ExecuteLowPercent)+(b.Active("O5-B1",Modifier.Slow)?10:0))/100d;
+            if (a.Definition.Id=="E4" && b.Active("E4-B1",Modifier.Slow)) scale*=1.2;
+            if (b.Effect("E7-B1")?.Source==a) pierce+=10;
         }
-        if (type == AttackType.Magic) scale *= b.Factor(Modifier.Magic);
-        if (Nearby(b.Side, b.Position, 3, 99, x => x != b && x.Definition.Id == "H2").Any())
-            scale *= .88;
         var firstH1Damage = b.Definition.Id == "H1" && !b.FirstDamageTaken;
         if (firstH1Damage)
         {
             b.Shield += (int)Math.Floor(b.MaxHp * .15 + .5);
-            if (b.Route?.Id == "H1-A" && b.Tier >= 1) b.Shield += (int)Math.Floor(b.MaxHp * .20 + .5);
+            if (b.Learned("H1-A"))
+            {
+                b.Shield+=Round(b.MaxHp*.2);
+                b.ShieldWall=b.Position;
+            }
             b.FirstDamageTaken = true;
             Trigger(PassiveEvent.Shield,b);
         }
@@ -390,8 +419,22 @@ internal sealed partial class Battlefield
             return 0;
         }
         var damage = Combat.ResolveHit(power,type,b.Definition.ArmorType,b.CurrentArmor-pierce,rules,scale).Damage;
-        if (damage > 0 && a?.LeechUntil >= now && a.LeechPercent > 0)
-            Restore(a, Math.Min(b.Hp, damage) * a.LeechPercent / 100d, a, b);
+        if (b.Learned("H2-B"))
+        {
+            var guard=Army(b.Side).Values.FirstOrDefault(x=>x.King==b && x.Alive);
+            if (guard!=null)
+            {
+                int share=Round(damage*.2);
+                damage-=share;
+                ApplyDamage(a,guard,share,caster);
+            }
+        }
+        return ApplyDamage(a,b,damage,caster);
+    }
+
+    private int ApplyDamage(SoldierState? a,SoldierState b,int damage,Side caster)
+    {
+        bool bud=b.Active("E4-A2",Modifier.Shield);
         var shieldBefore = b.TotalShield;
         var accountedDamage = Math.Min(damage, b.Hp + shieldBefore);
         int lost = Math.Min(b.Hp, b.Absorb(damage));
@@ -404,16 +447,29 @@ internal sealed partial class Battlefield
         b.LastDamage = lost;
         b.LastHitMs = now;
         b.HitsTaken++;
-        if (b.Definition.Id == "H1" && b.Health <= .5) b.Grant("护卫", Modifier.Taken, -10, now, int.MaxValue);
-        if (b.Definition.Id == "O1" && b.Health <= .5 && !b.BloodRageApplied)
+        if (a?.Definition.Id=="O1" && a.Alive && lost>0)
         {
-            b.BloodRageApplied = true;
-            b.LeechUntil = now + 3000;
-            b.LeechPercent = 15;
-            b.Grant("血怒", Modifier.Attack, b.BloodRageAttackPercent, now, 3000);
-            b.Grant("血怒攻速", Modifier.Rate, b.BloodRageRatePercent, now, 3000);
+            int drain=(a.LeechUntil>now?a.LeechPercent:0)+(a.Active("O1-A2",Modifier.Shield)?10:0);
+            if (drain>0) Restore(a,lost*drain/100d,a,b);
         }
-        if (b.Definition.Id == "O2" && now >= b.TauntReadyAt)
+        if (b.Alive && b.Definition.Id=="O1" && b.Health<=.5 && !b.BloodRageApplied)
+        {
+            b.BloodRageApplied=true;
+            b.LeechUntil=now+(b.Learned("O1-A",2)?5000:3000);
+            b.LeechPercent=15;
+        }
+        if (b.Alive && b.Learned("E4-A") && b.Health<=.7 && !b.DewUsed)
+        {
+            b.DewUsed=true;
+            Restore(b,b.MaxHp*.15,b);
+            b.Grant("E4-A1",Modifier.Mark,1,now,4000);
+        }
+        if (bud && !b.Active("E4-A2",Modifier.Shield) && !b.BudBroken)
+        {
+            b.BudBroken=true;
+            Restore(b,b.MaxHp*.1,b);
+        }
+        if (b.Alive && b.Definition.Id == "O2" && (now >= b.TauntReadyAt || b.Active("O2-B1",Modifier.Armor)))
         {
             foreach (var enemy in Nearby(Enemy(b.Side), b.Position, 2.5, 4))
             {
@@ -430,31 +486,22 @@ internal sealed partial class Battlefield
             Trigger(PassiveEvent.Bloom,b);
             Restore(b, b.MaxHp * .15, b);
         }
-        if (b.Definition.Id == "E3" && now >= b.ThornReadyAt) b.ThornHits++;
-        if (b.Definition.Id == "E3" && b.ThornHits >= b.ThornThreshold && now >= b.ThornReadyAt)
+        if (b.Alive && b.Definition.Id=="E3" && now>=b.ThornReadyAt)
         {
-            var enemies = Nearby(Enemy(b.Side), b.Position, 2, 2).ToArray();
-            if (enemies.Length > 0)
-            {
-                foreach (var enemy in enemies) enemy.Grant("缠绕", Modifier.Stun, 1, now, 1500);
-                b.ThornHits = 0;
-                b.ThornReadyAt = now + 4000;
-            }
+            b.ThornHits++;
+            Thorns(b);
         }
         if (!b.Alive)
         {
-            if (b.Definition.Id == "E2")
+            if (b.Definition.Id=="E2")
             {
-                vines.Add(new VinePatch(b, b.Position, now + 4000, b.VineSlow));
+                var vine=new VinePatch(b,b.Position,now+(b.Learned("E2-A",2)?6000:4000),b.VineSlow);
+                vines.Add(vine);
+                ApplyVine(vine);
                 Trigger(PassiveEvent.Vines,b);
             }
+            if (b.King?.Tier==2) b.King.Ready[0]=0;
             kill(a?.Side ?? caster,b);
-            if (a?.Definition.Id == "O3") Restore(a,a.PassiveOr(35),a);
-        }
-        else if (b.Definition.Id == "E3" && !b.Recovered && b.Health <= .5)
-        {
-            b.Recovered = true;
-            Restore(b,b.MaxHp * b.PassiveOr(12)/100d,b);
         }
         return lost;
     }
@@ -467,7 +514,7 @@ internal sealed partial class Battlefield
         a.TransformedAt = now;
         var bear = a.BaseDefinition with { MaxHp = 360, Attack = 26, AttacksPerSecond = .80, Armor = 30, AttackType = AttackType.Pierce };
         if (a.Route != null)
-            for (var i = 0; i < a.Tier; i++) bear = a.Route.Tiers[i].ApplyBear(bear);
+            bear = a.Route.Tiers[a.Tier-1].ApplyBear(bear);
         a.Definition = bear;
         a.MaxHp = bear.MaxHp;
         a.Attack = bear.Attack;
@@ -484,50 +531,61 @@ internal sealed partial class Battlefield
         a.Hits++;
         a.Streak = a.LastVictim == b.Id ? a.Streak + 1 : 1;
         a.LastVictim = b.Id;
-        int bonus = a.Definition.Id switch
+        string id=a.Definition.Id;
+        bool marked=b.BloodMarkUntil>now;
+        bool bleeding=b.Has(Modifier.Bleed) && a.Learned("O3-A");
+        double multiplier=cover;
+        if (id=="O4" && a.Hits%4==0) multiplier*=1.5;
+        if (a.SprintAttack) { multiplier*=1.3; a.SprintAttack=false; }
+        if (a.Charged && now<a.ThunderEnd) { multiplier*=1.6; a.Charged=false; }
+        if (a.Learned("H4-A") && (Distance(a,b)>=16 || b.Active("H4-A2")))
+            multiplier*=b.Active("H4-A2")?1.4:1.2;
+        if (id=="O7")
         {
-            "H4" when a.Hits % 4 == 0 => 0,
-            "E1" => 0,
-            "E4" => 0,
-            "O1" when a.Health<=.5 => a.BloodRageAttackPercent,
-            "O4" when b.Definition.Flying => a.AirAttackPercent,
-            "O5" when b.Health<.2 => a.ExecuteCriticalPercent,
-            "O5" when b.Health<=.5 => a.ExecuteLowPercent,
-            _ => 0
-        };
-        if (a.Definition.Id == "E6" && b.Definition.ArmorType == ArmorType.Heavy) bonus += 0;
-        if (a.Definition.Id == "E1" && b.Health < .5) bonus += 0;
-        if (a.Definition.Id == "O4" && a.Hits % 4 == 0) bonus += 50;
-        if (a.Definition.Id == "H4" && a.Hits % 4 == 0)
-        {
-            Damage(a, b, power, cover);
-            Damage(a, b, power, cover);
+            BatHit(a,b,power,multiplier,marked);
+            MarkBat(a,b);
+            if (marked && a.Learned("O7-A"))
+            {
+                foreach (var x in Nearby(b.Side,b.Position,1.5,2,x=>x!=b && x.BloodMarkUntil<=now)) MarkBat(a,x);
+                BatHit(a,b,power,.8,true);
+            }
+            return;
         }
-        else
+        int actual=Damage(a,b,power,multiplier);
+        if (id=="H4" && ++a.ArrowHits>=(now<a.RapidEnd?3:4))
         {
-            var actual = Damage(a,b,power,cover * (1 + bonus/100d));
-            if (a.Definition.Id == "O1" && a.LeechUntil >= now)
-                Restore(a, actual * .15, a, b);
+            a.ArrowHits=0;
+            Damage(a,b,power,multiplier);
         }
-        if (a.Definition.Id == "O3")
+        if (a.Learned("H1-B") && ++a.SlashHits==3)
         {
+            a.SlashHits=0;
+            Trigger(PassiveEvent.BurstStrike,a,b);
+            Damage(a,b,power,1+Math.Min(3,a.Slashes++)*.2);
+            if (a.Tier>=2)
+                foreach (var x in Nearby(b.Side,b.Position,1,1,x=>x!=b))
+                {
+                    Damage(a,x,power,1);
+                    x.Grant("横挑",Modifier.Rate,-20,now,2000,a);
+                }
+        }
+        if (id=="O3")
+        {
+            if (bleeding)
+            {
+                actual+=Damage(a,b,power,.4);
+                Restore(a,actual*.6,a);
+            }
             Trigger(PassiveEvent.Wound,a,b);
-            b.Grant("流血", Modifier.Bleed, 2, now, a.WoundDurationMs, a);
+            b.Grant("流血",Modifier.Bleed,2,now,a.WoundDurationMs,a);
         }
-        if (a.Definition.Id == "O7")
-        {
-            var marked = b.BloodMarkUntil > now;
-            a.LeechPercent = marked ? 30 : 20;
-            a.LeechUntil = now + 1000;
-            b.BloodMarkUntil = long.MaxValue;
-            Trigger(PassiveEvent.Mark,a,b);
-            Restore(a, Math.Max(0, a.LastDamage) * (marked ? .30 : .20), a, b);
-        }
+        if (now<a.ThunderEnd && a.Alive && ++a.ThunderHits==3) Thunder(a);
         switch (a.Definition.Id)
         {
             case "H5":
                 Trigger(PassiveEvent.Burst,b);
-                foreach (var other in Nearby(b.Side,b.Position,1,2,x=>x!=b))
+                double radius=fires.Any(f=>f.Source.Side==a.Side && f.Center.DistanceSquared(b.Position)<=2.25)?2:1;
+                foreach (var other in Nearby(b.Side,b.Position,radius,2,x=>x!=b))
                 {
                     Trigger(PassiveEvent.Ember,b,other);
                     Damage(a,other,power,a.PassiveOr(35)/100d);
@@ -544,7 +602,7 @@ internal sealed partial class Battlefield
                 }
                 break;
             case "E1":
-                foreach (var other in Nearby(b.Side,b.Position,2,a.PierceCount,x=>x!=b && Math.Abs(x.Position.Y-b.Position.Y)<.25))
+                foreach (var other in Behind(a,b,a.Active("E1-A1")?3:2,a.PierceCount))
                 {
                     Trigger(PassiveEvent.Pierce,b,other);
                     Damage(a,other,power,a.PiercePercent/100d);
@@ -552,7 +610,7 @@ internal sealed partial class Battlefield
                 break;
             case "E7":
                 var previous=b;
-                foreach (var other in Nearby(b.Side,b.Position,2,2,x=>x!=b))
+                foreach (var other in Nearby(b.Side,b.Position,a.Active("E7-A1")?3:2,a.PassiveOr(2),x=>x!=b))
                 {
                     Trigger(PassiveEvent.Ricochet,previous,other);
                     Damage(a,other,power,.50);
