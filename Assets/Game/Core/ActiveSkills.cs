@@ -29,7 +29,7 @@ internal sealed partial class Battlefield
     {
         var enemy=Enemy(a.Side);
         double range=a.Definition.Reach, power=a.CurrentAttack;
-        bool Close(double radius) => nearest!=null && Distance(a,nearest)<=radius*radius;
+        bool Close(double radius) => nearest!=null && a.Position.Within(nearest.Position,radius);
         void Buff(SoldierState x,Modifier kind,int value,double seconds)
             => x.Grant(skill.Id,kind,value,now,(int)(seconds*1000),a);
         int Hit(SoldierState x,int pct)
@@ -54,7 +54,7 @@ internal sealed partial class Battlefield
         {
             case "H1-A2":
                 if (a.Health>.5) return false;
-                group=Allies(2,2);
+                group=Allies(4d/3,2);
                 int pool=a.TotalShield/2;
                 foreach (var ally in group)
                 {
@@ -63,37 +63,37 @@ internal sealed partial class Battlefield
                     Buff(ally,Taken,-25,4);
                 }
                 Buff(a,Taken,-25,4);
-                Zone(a.Position,2,4000);
+                Zone(a.Position,WallRadius,4000);
                 return true;
             case "H1-B3":
                 if (t==null) return false;
-                group=Enemies(1.5,5);
+                group=Enemies(1,5);
                 Restore(a,group.Sum(x=>Hit(x,180))*.2,a);
                 if (group.Length>=3) a.SlashHits=0;
                 return true;
             case "H2-A1":
-                if (!Close(5)) return false;
+                if (!Close(10d/3)) return false;
                 Buff(a,Shield,Round(a.MaxHp*.15),4);
                 Buff(a,Mark,1,4);
-                Zone(a.Position,4,4000);
-                foreach (var x in Allies(3,3)) Buff(x,Pierce,-30,4);
+                Zone(a.Position,8d/3,4000);
+                foreach (var x in Allies(2,3)) Buff(x,Pierce,-30,4);
                 return true;
             case "H2-B1":
             case "H2-B2":
-                if (!Close(5)) return false;
+                if (!Close(10d/3)) return false;
                 return Summon(a,skill.Id=="H2-B2");
             case "H3-A1":
-                if (!Close(5)) return false;
+                if (!Close(10d/3)) return false;
                 Buff(a,Shield,Round(a.MaxHp*.15),4);
-                Zone(a.Position,2.5,4000);
+                Zone(a.Position,5d/3,4000);
                 return true;
             case "H4-A2":
                 if (t==null) return false;
-                bool far=Distance(a,t)>=16;
+                bool far=LongShot(a,t);
                 Hit(t,140);
                 Buff(t,Root,1,far?2:1.5);
                 if (far) Buff(t,Mark,1,2);
-                Zone(t.Position,.25,far?2000:1500);
+                Zone(t.Position,1d/6,far?2000:1500);
                 return true;
             case "H4-B1":
                 if (t==null) return false;
@@ -113,7 +113,7 @@ internal sealed partial class Battlefield
                     a.RapidEnd=rapid.End+=Math.Min(3,group.Length)*1000;
                 return true;
             case "H5-A1":
-                if (t==null || (group=Enemies(1.5,3,t)).Length<2) return false;
+                if (t==null || (group=Enemies(1,3,t)).Length<2) return false;
                 foreach (var x in group) { Hit(x,60); Buff(x,Magic,15,3); }
                 return true;
             case "H5-A2":
@@ -132,8 +132,8 @@ internal sealed partial class Battlefield
                 Frost(a,t,false);
                 return true;
             case "H5-B2":
-                if (t==null || (group=Enemies(2,3,t)).Length<2) return false;
-                Zone(t.Position,2,4000);
+                if (t==null || (group=Enemies(4d/3,3,t)).Length<2) return false;
+                Zone(t.Position,4d/3,4000);
                 foreach (var x in group) { Hit(x,60); Frost(a,x,true); }
                 return true;
             case "H6-A1":
@@ -141,36 +141,36 @@ internal sealed partial class Battlefield
                 if (armored==null) return false;
                 Buff(armored,Armor,-15,4);
                 Hit(armored,85);
-                foreach (var x in Enemies(1.5,1,armored,x=>x!=armored)) Hit(x,85);
+                foreach (var x in Enemies(1,1,armored,x=>x!=armored)) Hit(x,85);
                 return true;
             case "H6-B1":
                 if (t==null) return false;
                 Hit(t,125);
-                foreach (var x in Enemies(2,3)) { Hit(x,75); Buff(x,Slow,35,2); }
+                foreach (var x in Enemies(4d/3,3)) { Hit(x,75); Buff(x,Slow,35,2); }
                 return true;
             case "H7-A1":
             case "H7-B1":
-                if (skill.Id=="H7-A1" ? t==null : !Close(3)) return false;
-                a.ThunderCenter=skill.Id=="H7-B1"?Enemies(3,1)[0].Position:a.Position;
+                if (skill.Id=="H7-A1" ? t==null : !Close(2)) return false;
+                a.ThunderCenter=skill.Id=="H7-B1"?Enemies(2,1)[0].Position:a.Position;
                 a.ThunderEnd=now+6000;
                 Thunder(a);
                 return true;
             case "E1-A1":
                 if (t==null) return false;
-                group=Behind(a,t,2,1);
+                group=Behind(a,t,4d/3,1);
                 if (group.Length==0) return false;
                 Hit(t,90); Hit(group[0],90);
                 Buff(a,Mark,1,4);
                 return true;
             case "E1-A2":
                 if (t==null) return false;
-                group=Behind(a,t,3,2);
+                group=Behind(a,t,2,2);
                 Hit(t,120);
                 foreach (var x in group) Hit(x,80);
                 if (group.Length==2) a.Ready[0]=0;
                 return true;
             case "E1-B1":
-                if (!Close(3)) return false;
+                if (!Close(2)) return false;
                 Buff(a,Taken,-20,2); Buff(a,Move,30,2);
                 return true;
             case "E1-B2":
@@ -179,48 +179,48 @@ internal sealed partial class Battlefield
                 foreach (var x in group) DoubleHit(x,a.Active("E1-B1",Move)?65:55);
                 return true;
             case "E2-A1":
-                var victim=Enemies(2,1).FirstOrDefault();
+                var victim=Enemies(4d/3,1).FirstOrDefault();
                 if (victim==null) return false;
-                bool inVines=vines.Any(v=>v.Source.Side==a.Side && v.Center.DistanceSquared(victim.Position)<=4);
+                bool inVines=vines.Any(v=>v.Source.Side==a.Side && v.Center.Within(victim.Position,VineRadius));
                 Buff(victim,Root,1,inVines?2:1.5);
-                Zone(victim.Position,.35,inVines?2000:1500);
+                Zone(victim.Position,7d/30,inVines?2000:1500);
                 return true;
             case "E2-B1":
-                if (!Close(3)) return false;
+                if (!Close(2)) return false;
                 Buff(a,Shield,45,4);
                 return true;
             case "E2-B2":
                 if (a.Health>.6) return false;
-                foreach (var x in Allies(2,2).Append(a)) { Buff(x,Armor,15,4); Buff(x,Shield,30,4); }
-                foreach (var x in Enemies(1.5,2)) Buff(x,Rate,-25,3);
-                Zone(a.Position,2,4000);
+                foreach (var x in Allies(4d/3,2).Append(a)) { Buff(x,Armor,15,4); Buff(x,Shield,30,4); }
+                foreach (var x in Enemies(1,2)) Buff(x,Rate,-25,3);
+                Zone(a.Position,4d/3,4000);
                 return true;
             case "E3-A1":
-                if (t==null || (group=Enemies(2,3,null,x=>!x.Active("缠绕",Stun))).Length<2) return false;
+                if (t==null || (group=Enemies(4d/3,3,null,x=>!x.Active("缠绕",Stun))).Length<2) return false;
                 foreach (var x in group)
                 {
                     x.Grant("缠绕",Stun,1,now,1500,a);
-                    Zone(x.Position,.35,1500);
+                    Zone(x.Position,7d/30,1500);
                 }
                 a.ThornHits=0;
                 a.ThornReadyAt=0;
                 return true;
             case "E3-B2":
-                group=Allies(3,3);
+                group=Allies(2,3);
                 if (a.Health>.6 && !group.Any(x=>x.Health<=.6)) return false;
                 foreach (var x in group.Append(a)) { Buff(x,Magic,-35,4); Buff(x,Shield,60,4); }
-                Zone(a.Position,3,4000);
+                Zone(a.Position,2,4000);
                 return true;
             case "E4-A2":
                 if (a.Health>.5) return false;
                 Buff(a,Shield,35,3); Buff(a,Regen,5,3);
-                Zone(a.Position,.4,3000);
+                Zone(a.Position,4d/15,3000);
                 return true;
             case "E4-B1":
                 if (t==null) return false;
                 Hit(t,60);
-                Zone(t.Position,1,2000);
-                foreach (var x in Enemies(1,99,t)) Buff(x,Slow,40,2);
+                Zone(t.Position,2d/3,2000);
+                foreach (var x in Enemies(2d/3,99,t)) Buff(x,Slow,40,2);
                 return true;
             case "E4-B2":
                 if (t==null) return false;
@@ -229,60 +229,60 @@ internal sealed partial class Battlefield
                 else { DoubleHit(t,60); Hit(t,60); }
                 return true;
             case "E5-A1":
-                var wounded=Allies(4,1,x=>x.Health<=.65).FirstOrDefault();
+                var wounded=Allies(8d/3,1,x=>x.Health<=.65).FirstOrDefault();
                 if (wounded==null) return false;
                 Restore(wounded,60,a);
                 wounded.Grant(skill.Id,Mark,5,now,int.MaxValue,a);
-                Zone(wounded.Position,.4,700);
+                Zone(wounded.Position,4d/15,700);
                 return true;
             case "E5-A2":
-                group=Allies(4,3,x=>x.Health<1);
+                group=Allies(8d/3,3,x=>x.Health<1);
                 if (group.Length<2) return false;
                 foreach (var x in group) { Restore(x,45,a); Buff(x,Shield,25,3); }
-                Zone(a.Position,4,3000);
+                Zone(a.Position,8d/3,3000);
                 Moon(a);
                 return true;
             case "E5-B1":
-                if (t==null || (group=Rally(3,2)).Length==0) return false;
+                if (t==null || (group=Rally(2,2)).Length==0) return false;
                 foreach (var x in group) Buff(x,Rate,20,3);
                 group.FirstOrDefault(x=>x.Has(Slow)||x.Has(Root))?.Effects.RemoveAll(e=>e.Kind is Slow or Root);
                 return true;
             case "E5-B2":
-                if (t==null || (group=Rally(3,3)).Length==0) return false;
+                if (t==null || (group=Rally(2,3)).Length==0) return false;
                 foreach (var x in group) { Buff(x,Attack,20,4); Buff(x,Rate,15,4); }
                 return true;
             case "E6-A1":
                 if (!a.BearForm || t==null) return false;
                 Hit(t,140); Buff(t,Root,1,1);
                 if (!a.PawUsed)
-                    foreach (var x in Enemies(1,1,t,x=>x!=t)) Hit(x,140);
+                    foreach (var x in Enemies(2d/3,1,t,x=>x!=t)) Hit(x,140);
                 a.PawUsed=true;
                 return true;
             case "E6-A2":
-                if (!a.BearForm || (group=Enemies(2,3)).Length<2) return false;
+                if (!a.BearForm || (group=Enemies(4d/3,3)).Length<2) return false;
                 foreach (var x in group) { Hit(x,100); Buff(x,Rate,-20,3); }
                 Buff(a,Taken,-20,3);
-                Zone(a.Position,2,3000);
+                Zone(a.Position,4d/3,3000);
                 return true;
             case "E6-B1":
-                if (t==null || (group=Allies(2,2)).Length==0) return false;
+                if (t==null || (group=Allies(4d/3,2)).Length==0) return false;
                 foreach (var x in group.Append(a)) Buff(x,Armor,15,4);
                 Buff(group.Append(a).OrderBy(x=>x.Health).ThenBy(x=>x.Id).First(),Shield,40,4);
                 return true;
             case "E7-A1":
-                if (t==null || (group=Enemies(2,4,t)).Length<2) return false;
+                if (t==null || (group=Enemies(4d/3,4,t)).Length<2) return false;
                 foreach (var x in group) { Hit(x,85); Buff(x,Slow,30,2); }
-                Zone(t.Position,2,2000);
+                Zone(t.Position,4d/3,2000);
                 Buff(a,Mark,1,4);
                 return true;
             case "E7-B1":
                 if (t==null) return false;
                 Buff(t,Armor,-15,4);
                 Buff(t,Mark,1,4); Hit(t,70);
-                foreach (var x in Enemies(1,1,t,x=>x!=t)) { Buff(x,Mark,1,4); Hit(x,70); }
+                foreach (var x in Enemies(2d/3,1,t,x=>x!=t)) { Buff(x,Mark,1,4); Hit(x,70); }
                 return true;
             case "E7-B2":
-                if (t==null || (group=Enemies(2,4,t)).Length<2) return false;
+                if (t==null || (group=Enemies(4d/3,4,t)).Length<2) return false;
                 int pct=90+group.Count(x=>x.Sum(Armor)<0)*10;
                 foreach (var x in group) Hit(x,pct);
                 return true;
@@ -293,46 +293,46 @@ internal sealed partial class Battlefield
             case "O1-A2":
                 if (t==null || a.Health>.5) return false;
                 Buff(a,Shield,Round(a.MaxHp*.2),3); Buff(a,Rate,35,3);
-                Zone(a.Position,1.5,3000);
+                Zone(a.Position,1,3000);
                 return true;
             case "O1-B1":
-                if (t!=null || !Close(5)) return false;
+                if (t!=null || !Close(10d/3)) return false;
                 Buff(a,Move,50,2); a.SprintAttack=true;
                 return true;
             case "O1-B2":
-                if (t!=null || nearest==null || !Close(3) || a.Has(Root)) return false;
+                if (t!=null || nearest==null || !Close(2) || a.Has(Root)) return false;
                 a.Position=new Vec2(nearest.Position.X+(a.Side==Side.Player?-1:1),nearest.Position.Y);
                 Hit(nearest,90); Buff(nearest,Slow,30,2);
                 a.Pounced=true;
                 return true;
             case "O1-B3":
                 if (t==null) return false;
-                foreach (var x in Enemies(1.5,3)) { Hit(x,80); if (a.Pounced) Buff(x,Root,1,1); }
+                foreach (var x in Enemies(1,3)) { Hit(x,80); if (a.Pounced) Buff(x,Root,1,1); }
                 a.Pounced=false;
                 Buff(a,Shield,30,3);
                 return true;
             case "O2-A1":
-                group=Enemies(3,3,null,x=>x.TauntTargetId!=a.Id || x.TauntUntil<=now);
+                group=Enemies(2,3,null,x=>x.TauntTargetId!=a.Id || x.TauntUntil<=now);
                 if (group.Length==0) return false;
                 if (Army(enemy).Values.Count(x=>x.Alive && x.LockedId==a.Id)>=2) Buff(a,Taken,-25,3);
                 foreach (var x in group) { x.TauntTargetId=a.Id; x.TauntUntil=now+2000; }
-                Zone(a.Position,3,2000);
+                Zone(a.Position,2,2000);
                 return true;
             case "O2-B1":
-                if (!Close(3)) return false;
+                if (!Close(2)) return false;
                 Buff(a,Armor,25,4);
                 return true;
             case "O2-B2":
-                if (t==null || (group=Rally(2,3,Melee)).Length==0) return false;
+                if (t==null || (group=Rally(4d/3,3,Melee)).Length==0) return false;
                 foreach (var x in group) Buff(x,Rate,25,4);
                 Buff(a,Shield,45,4);
                 Buff(group.OrderBy(x=>x.Health).ThenBy(x=>x.Id).First(),Shield,45,4);
-                Zone(a.Position,2,4000);
+                Zone(a.Position,4d/3,4000);
                 return true;
             case "O3-A2":
-                if (a.Health>.5 || (group=Enemies(1.5,3,null,x=>x.Has(Bleed))).Length==0) return false;
+                if (a.Health>.5 || (group=Enemies(1,3,null,x=>x.Has(Bleed))).Length==0) return false;
                 foreach (var x in group) { Hit(x,70); Restore(a,25,a); Buff(x,Mark,1,4); }
-                Zone(a.Position,1.5,4000);
+                Zone(a.Position,1,4000);
                 return true;
             case "O3-B1":
                 if (t==null) return false;
@@ -342,7 +342,7 @@ internal sealed partial class Battlefield
                 if (t==null) return false;
                 bool low=t.Health<=.5;
                 Hit(t,170); Buff(t,Rate,-30,3);
-                if (low) foreach (var x in Enemies(1,2,t,x=>x!=t)) Hit(x,80);
+                if (low) foreach (var x in Enemies(2d/3,2,t,x=>x!=t)) Hit(x,80);
                 return true;
             case "O4-A1":
                 group=Enemies(range,3,null,x=>x.Definition.Flying);
@@ -354,15 +354,15 @@ internal sealed partial class Battlefield
                 }
                 return true;
             case "O4-B1":
-                if (!Close(3)) return false;
+                if (!Close(2)) return false;
                 Buff(a,Magic,-30,4); Buff(a,Shield,40,4);
                 return true;
             case "O4-B2":
-                group=Enemies(2,3);
+                group=Enemies(4d/3,3);
                 if (group.Length==0) return false;
                 int spear=a.Health<=.65?110:85;
                 foreach (var x in group) { Hit(x,spear); Buff(x,Root,1,1.5); }
-                Zone(a.Position,2,1500);
+                Zone(a.Position,4d/3,1500);
                 return true;
             case "O5-A1":
                 if (t==null) return false;
@@ -381,22 +381,22 @@ internal sealed partial class Battlefield
             case "O5-B2":
                 if (t==null) return false;
                 Hit(t,110);
-                foreach (var x in Enemies(1.5,2,t,x=>x!=t)) Hit(x,60);
+                foreach (var x in Enemies(1,2,t,x=>x!=t)) Hit(x,60);
                 return true;
             case "O6-A1":
-                group=Allies(3,3,x=>x.Active("图腾",Rate));
+                group=Allies(2,3,x=>x.Active("图腾",Rate));
                 if (group.Length<2) return false;
                 foreach (var x in group) { Buff(x,Taken,-20,3); Buff(x,Shield,35,4); }
-                Zone(a.Position,3,4000);
+                Zone(a.Position,2,4000);
                 Totem(a);
                 return true;
             case "O6-B1":
-                if (t==null || (group=Rally(3,3,Melee)).Length==0) return false;
+                if (t==null || (group=Rally(2,3,Melee)).Length==0) return false;
                 foreach (var x in group) { Buff(x,Rate,20,3); Buff(x,Outgoing,10,3); }
-                Zone(a.Position,3,3000);
+                Zone(a.Position,2,3000);
                 return true;
             case "O6-B2":
-                group=Allies(3,2,x=>x.Health<=.6);
+                group=Allies(2,2,x=>x.Health<=.6);
                 if (group.Length==0) return false;
                 foreach (var x in group)
                 {
@@ -407,7 +407,7 @@ internal sealed partial class Battlefield
             case "O7-A2":
                 if (t==null || !Marked(t) || t.Health>.5) return false;
                 BatHit(a,t,power,1.6,true);
-                foreach (var x in Enemies(2,2,t,x=>x!=t && Marked(x))) BatHit(a,x,power,.85,true);
+                foreach (var x in Enemies(4d/3,2,t,x=>x!=t && Marked(x))) BatHit(a,x,power,.85,true);
                 return true;
             case "O7-B1":
                 if (t==null || !Marked(t)) return false;

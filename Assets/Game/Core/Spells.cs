@@ -31,7 +31,7 @@ public sealed partial class GameController
         { error="目标超出战场"; return false; }
         var spell = _rules.Spells[kind];
         var targets = _sides[spell.Friendly ? side : Battlefield.Enemy(side)].Soldiers.Values
-            .Where(x=>x.Alive && x.Position.DistanceSquared(point)<=spell.Radius*spell.Radius &&
+            .Where(x=>x.Alive && x.Position.Within(point,spell.Radius) &&
                 (kind!=SpellKind.Heal || x.Hp<x.MaxHp)).ToArray();
         if (targets.Length==0) { error="范围内没有有效目标"; return false; }
         foreach (var target in targets)

@@ -31,6 +31,16 @@ internal static class EvolutionChecks
 
     public static void Run(RuleConfig rules)
     {
+        var (battle,warrior)=Spawn(rules,"H1-A",1);
+        True(Math.Abs(Battlefield.MeleeReach(warrior)-80d/3)<1e-10,"scaled melee contact");
+        var (_,fairy)=Spawn(rules,"E4-B",1);
+        True(Math.Abs(fairy.Definition.Reach-(3.8+.5)*2/3)<1e-10,"unrounded evolution reach");
+        var edge=Add(battle,rules,"H4",10+1.4*2/3);
+        var outside=Add(battle,rules,"H4",edge.Position.X+.001);
+        True(battle.BuySpell(Side.Player,SpellKind.Lightning,out _),"buy lightning");
+        True(battle.CastSpell(Side.Player,SpellKind.Lightning,warrior.Position,out _),"cast on radius boundary");
+        True(edge.Hp<edge.MaxHp && outside.Hp==outside.MaxHp,"lightning includes only the scaled radius");
+
         var routes=rules.Evolutions.Values.SelectMany(x=>x).ToArray();
         Equal(13,routes.Count(r=>r.Tiers.Count==1),"single upgrades");
         Equal(26,routes.Count(r=>r.Tiers.Count==2),"two upgrades");
@@ -44,7 +54,7 @@ internal static class EvolutionChecks
             if (tier==route.Tiers.Count) True(!game.Evolve(a.Side,1,route.Id,tier+1,out _),skill.Id+" cap");
             for (int i=0;i<tier-1;i++) a.Ready[i]=long.MaxValue;
             a.Hp=a.MaxHp/3;
-            var t=Add(game,rules,"H7",skill.Id is "O1-B1" or "O1-B2"?12:10.2);
+            var t=Add(game,rules,"H7",skill.Id is "O1-B1" or "O1-B2"?12:10.15);
             t.Hp=600;
             t.BloodMarkUntil=long.MaxValue;
             t.Grant("流血",Bleed,2,game.NowMs,5000,a);
@@ -52,7 +62,7 @@ internal static class EvolutionChecks
             Add(game,rules,"H3",t.Position.X+.2);
             for (int i=0;i<2;i++)
             {
-                var friend=Add(game,rules,"H3",9.5-i,Side.Player);
+                var friend=Add(game,rules,"H3",9.5-i*.65,Side.Player);
                 friend.Hp=500;
                 friend.Grant("图腾",Rate,20,game.NowMs,5000,a);
             }
@@ -184,7 +194,7 @@ internal static class EvolutionChecks
     private static void HitCounters(RuleConfig rules)
     {
         var (game,fighter)=Spawn(rules,"H1-B",2);
-        var target=Add(game,rules,"H4",10.2);
+        var target=Add(game,rules,"H4",10.15);
         var other=Add(game,rules,"H4",10.5);
         var field=new Battlefield(rules,game.Sides,(_,_)=>{},(_,_)=>{});
         target.RuntimeArmor=other.RuntimeArmor=0;
@@ -219,7 +229,7 @@ internal static class EvolutionChecks
     {
         var (game,bat)=Spawn(rules,"O7-B",1);
         bat.Hp=100;
-        var victim=Add(game,rules,"H4",10.2);
+        var victim=Add(game,rules,"H4",10.15);
         victim.Hp=20;
         victim.BloodMarkUntil=long.MaxValue;
         game.Advance(25);

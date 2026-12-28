@@ -132,7 +132,7 @@ public sealed partial class KingdomsDemo
             if (offset>8)
                 foreach (var tower in Enemy.Statues.Values)
                     DrawStatue(tower,CenterOf(tower.Side,tower.Cell));
-            foreach (var fire in game.Fires) Circle(fire.Center,1.5,Red);
+            foreach (var fire in game.Fires) Circle(fire.Center,Battlefield.FireRadius,Red);
             DrawForces();
             if (spell!=null && OnMap && CanTarget(WorldPoint))
                 Circle(WorldPoint,spell.Radius,spell.Friendly?Mint:Red);

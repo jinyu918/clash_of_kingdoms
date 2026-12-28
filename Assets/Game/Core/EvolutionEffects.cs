@@ -32,7 +32,7 @@ internal sealed partial class Battlefield
                 continue;
             }
             if (z.Id=="E4-B1")
-                foreach (var x in Nearby(Enemy(z.Source.Side),z.Center,1,99))
+                foreach (var x in Nearby(Enemy(z.Source.Side),z.Center,z.Radius,99))
                     if (!x.Active(z.Id,Slow)) x.Grant(z.Id,Slow,40,now,2000,z.Source);
         }
     }
@@ -51,7 +51,7 @@ internal sealed partial class Battlefield
         }
         target.Grant("霜痕",Slow,(frost?.Power??0)+15,now,8000,source);
         zones.RemoveAll(z=>z.Id=="H5-B1" && z.Source==target);
-        Place("H5-B1",target.Position,1,8000,target);
+        Place("H5-B1",target.Position,2d/3,8000,target);
     }
 
     private bool Summon(SoldierState king,bool fill)
@@ -83,12 +83,12 @@ internal sealed partial class Battlefield
         foreach (var friend in Army(b.Side).Values)
         {
             if (friend==b || !friend.Alive) continue;
-            if (friend.Definition.Id=="H2" && friend.King==null && Distance(friend,b)<=(friend.Active("H2-A1")?16:9))
+            if (friend.Definition.Id=="H2" && friend.King==null && friend.Position.Within(b.Position,HornRadius(friend)))
             {
                 bool elite=friend.Learned("H2-B",2) && Army(b.Side).Values.Any(x=>x.King==friend && x.Alive);
                 horn=Math.Max(horn,elite?20:12);
             }
-            if (friend.ShieldWall is Vec2 point && friend.Shield>0 && point.DistanceSquared(b.Position)<=4) wall=true;
+            if (friend.ShieldWall is Vec2 point && friend.Shield>0 && point.Within(b.Position,WallRadius)) wall=true;
         }
         double scale=(1-horn/100d)*(wall ? .9 : 1);
         if (b.Active("E2-B1",Shield)) scale*=.85;
@@ -101,7 +101,7 @@ internal sealed partial class Battlefield
 
     private void Moon(SoldierState a)
     {
-        foreach (var friend in Friends(a,4,3,x=>x.Hp<x.MaxHp).ToArray())
+        foreach (var friend in Friends(a,8d/3,3,x=>x.Hp<x.MaxHp).ToArray())
         {
             var bonus=friend.Effect("E5-A1");
             Restore(friend,friend.MaxHp*(a.HealPercent+(bonus?.Power??0))/100d,a);
@@ -113,7 +113,7 @@ internal sealed partial class Battlefield
     private void Totem(SoldierState a)
     {
         Trigger(PassiveEvent.Totem,a);
-        foreach (var friend in Nearby(a.Side,a.Position,3,5,x=>x!=a))
+        foreach (var friend in Nearby(a.Side,a.Position,2,5,x=>x!=a))
             friend.Grant("图腾",Rate,20,now,a.TotemDurationMs,a);
     }
 
@@ -127,9 +127,9 @@ internal sealed partial class Battlefield
             return;
         }
         a.ThunderEnd=now+6000;
-        Place("H7-B1",a.ThunderCenter,1.5,6000,a);
+        Place("H7-B1",a.ThunderCenter,1,6000,a);
         double power=a.CurrentAttack;
-        foreach (var x in Nearby(Enemy(a.Side),a.ThunderCenter,1.5,3).ToArray())
+        foreach (var x in Nearby(Enemy(a.Side),a.ThunderCenter,1,3).ToArray())
         {
             Damage(a,x,power,.6);
             if (!x.Alive) continue;
@@ -138,7 +138,7 @@ internal sealed partial class Battlefield
             if (length==0) { dx=a.Side==Side.Player?1:-1; length=1; }
             var point=new Vec2(x.Position.X+.5*dx/length,Math.Clamp(x.Position.Y+.5*dy/length,.2,5.8));
             foreach (var v in vines)
-                if (v.Source.Side!=x.Side && v.Center.DistanceSquared(x.Position)>4 && v.Center.DistanceSquared(point)<=4)
+                if (v.Source.Side!=x.Side && !v.Center.Within(x.Position,VineRadius) && v.Center.Within(point,VineRadius))
                     v.Entered.Add(x.Id);
             x.Position=point;
         }
@@ -147,12 +147,12 @@ internal sealed partial class Battlefield
     private void Thorns(SoldierState a)
     {
         if (!a.Alive || a.ThornHits<a.ThornThreshold || now<a.ThornReadyAt) return;
-        var enemies=Nearby(Enemy(a.Side),a.Position,2,2).ToArray();
+        var enemies=Nearby(Enemy(a.Side),a.Position,4d/3,2).ToArray();
         if (enemies.Length==0) return;
         foreach (var x in enemies) x.Grant("缠绕",Stun,1,now,1500,a);
         if (a.Learned("E3-B"))
         {
-            foreach (var x in Nearby(Enemy(a.Side),a.Position,2,3)) x.Grant("盘根",Root,1,now,1500,a);
+            foreach (var x in Nearby(Enemy(a.Side),a.Position,4d/3,3)) x.Grant("盘根",Root,1,now,1500,a);
             a.Grant("盘根",Taken,-20,now,3000,a);
         }
         a.ThornHits=0;
@@ -167,7 +167,7 @@ internal sealed partial class Battlefield
         return Nearby(b.Side,b.Position,range,count,x=>
         {
             double u=x.Position.X-b.Position.X,v=x.Position.Y-b.Position.Y;
-            return u*dx+v*dy>0 && Math.Abs(dx*v-dy*u)<.25*length;
+            return u*dx+v*dy>0 && Math.Abs(dx*v-dy*u)<length/6;
         }).ToArray();
     }
 

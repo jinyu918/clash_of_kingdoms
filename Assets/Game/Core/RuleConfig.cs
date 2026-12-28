@@ -130,7 +130,7 @@ public sealed class RuleConfig
         {
             var match = System.Text.RegularExpressions.Regex.Match(bonus, pattern);
             if (match.Success && double.TryParse(match.Groups[1].Value, NumberStyles.Float, CultureInfo.InvariantCulture, out var amount))
-                result[growth] = amount;
+                result[growth] = growth == Growth.Reach && stat == Growth.Reach ? value : amount;
         }
         foreach (System.Text.RegularExpressions.Match match in System.Text.RegularExpressions.Regex.Matches(bonus, @"每秒(\d+(?:\.\d+)?)%"))
             result[Growth.Passive] = double.Parse(match.Groups[1].Value, CultureInfo.InvariantCulture);

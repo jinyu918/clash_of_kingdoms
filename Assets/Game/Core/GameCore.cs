@@ -116,6 +116,7 @@ public readonly struct Vec2 : IEquatable<Vec2>
     public double X { get; }
     public double Y { get; }
     public Vec2(double x, double y) { X = x; Y = y; }
+    internal bool Within(Vec2 other,double radius) => DistanceSquared(other)<=radius*radius+1e-12;
     public double DistanceSquared(Vec2 other) { var dx = X - other.X; var dy = Y - other.Y; return dx * dx + dy * dy; }
     public bool Equals(Vec2 other) => X.Equals(other.X) && Y.Equals(other.Y);
     public override bool Equals(object? obj) => obj is Vec2 other && Equals(other);
@@ -260,7 +261,7 @@ public sealed partial class SoldierState
     internal long ChargeReadyAt { get; set; }
     internal int ChargeCooldownMs { get; set; } = 8000;
     internal long LastChargeMs { get; set; } = -1;
-    internal double ChargeRange { get; set; } = 5;
+    internal double ChargeRange { get; set; } = 10d/3;
     internal double ChargeMultiplier { get; set; } = 1.8;
     internal int ChargeSplashPercent { get; set; }
     internal bool ChargeRefreshOnKill { get; set; }
@@ -484,7 +485,7 @@ public sealed partial class GameController
                 switch (statue.UnitId)
                 {
                     case "H3" when route?.Id=="H3-B":
-                        soldier.ChargeRange=6;
+                        soldier.ChargeRange=4;
                         soldier.ChargeCooldownMs=6000;
                         if (soldier.Tier==2)
                         {

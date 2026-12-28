@@ -153,7 +153,7 @@ public sealed partial class KingdomsDemo
             }
             foreach (var ally in army.Soldiers.Values)
             {
-                if (ally==king || king.Position.DistanceSquared(ally.Position)>(king.Active("H2-A1")?16:9) || !nextAura.Add(ally.Id)) continue;
+                if (ally==king || !king.Position.Within(ally.Position,Battlefield.HornRadius(king)) || !nextAura.Add(ally.Id)) continue;
                 if (!aura.Contains(ally.Id)) Play("H2_Guard",time+150,Foot(ally),ally);
             }
         }
@@ -162,7 +162,7 @@ public sealed partial class KingdomsDemo
         {
             if (s.ShieldWall is Vec2 wall && s.Shield>0)
             {
-                Circle(wall,2,Fade(Gold,.5f));
+                Circle(wall,Battlefield.WallRadius,Fade(Gold,.5f));
                 fx.Draw("H1_Rim",new Vector2(MapX(wall.X),MapY(wall.Y)-12),time,scaleX:Forward(s));
             }
             if (s.Definition.Id=="H2" && s.King==null) fx.Draw("H2_Crown",foot+new Vector2(0,4),time);
@@ -259,7 +259,7 @@ public sealed partial class KingdomsDemo
             float t=age/(float)duration;
             if (key=="E2_Field")
             {
-                fx.Draw(key,point,age,alpha:.75f,scaleX:(float)PixelsPerUnit*4/308,scaleY:Row*4f/163);
+                fx.Draw(key,point,age,alpha:.75f,scaleX:(float)(PixelsPerUnit*2*Battlefield.VineRadius/308),scaleY:(float)(Row*2*Battlefield.VineRadius/163));
                 continue;
             }
             if (key is "O1_Drain" or "O1_Pulse")

@@ -86,7 +86,7 @@ public sealed partial class KingdomsDemo
                 Write(x+63,y+12,83,25,card?.Name ?? (i==5?"冲锋":"固守"),18,active?Pitch:Ivory,TextAnchor.MiddleLeft,true);
                 Write(x+63,y+39,82,22,card==null?"策略":"法术",14,active?Pitch:Steel);
                 Center(x,y+63,150,24,!owned?$"购买  {card!.Price} 金":cd>0?$"{cd/1000d:0.0} 秒":"可施放",15,active?Pitch:owned?cd>0?Steel:Mint:Amber);
-                if (hover) hint=card!=null ? $"{card.Detail}  ·  半径 {card.Radius} 格  ·  冷却 {card.CooldownMs/1000} 秒" :
+                if (hover) hint=card!=null ? $"{card.Detail}  ·  半径 {card.Radius:0.##} 格  ·  冷却 {card.CooldownMs/1000} 秒" :
                     i==5 ? "家园内友军移速翻倍 2.5 秒，策略共享 45.9 秒冷却" : "家园内友军停移 2 秒，仍可攻击，策略共享 45.9 秒冷却";
                 if (phase==1 && hover && Tap(x,y,150,98))
                 {
@@ -147,7 +147,7 @@ public sealed partial class KingdomsDemo
             case Popup.Purchase:
                 PanelTitle("购买法术   /   "+purchase.Name,600,346);
                 Center(354,285,572,36,purchase.Detail,19,Text);
-                Center(354,332,572,38,$"范围 {purchase.Radius} 格    ·    冷却 {purchase.CooldownMs/1000} 秒    ·    本局永久持有",17,Muted);
+                Center(354,332,572,38,$"范围 {purchase.Radius:0.##} 格    ·    冷却 {purchase.CooldownMs/1000} 秒    ·    本局永久持有",17,Muted);
                 if (Button(370,423,225,54,"取消")) Cancel();
                 if (Button(612,423,294,54,$"支付 {purchase.Price} 金",true))
                 {

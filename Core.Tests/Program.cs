@@ -86,7 +86,7 @@ static GameController Start(RuleConfig config, IReadOnlyList<string>? playerDeck
 
 var griffin = rules.Units["H7"];
 AssertEx.True(griffin is { Name: "狮鹫骑手", Range: RangeClass.Ranged, Flying: true, Role: "连锁法伤",
-    Cost: 440, MaxHp: 430, Attack: 28, AttacksPerSecond: .8, Speed: 1, Reach: 4,
+    Cost: 440, MaxHp: 430, Attack: 28, AttacksPerSecond: .8, Speed: 1, Reach: 8d/3,
     AttackType: AttackType.Magic, ArmorType: ArmorType.Heavy, Armor: 28, Passive: "雷链" }, "griffin base stats");
 foreach (var (tier, percent) in new[] { (0, 50), (1, 50) })
 {
@@ -109,12 +109,12 @@ foreach (var (tier, percent) in new[] { (0, 50), (1, 50) })
     match.LightningJump += (_, from, to) => jumps.Add((from.Id, to.Id));
     for (int i = 0; i < targets.Length; i++)
     {
-        targets[i].Position = new Vec2(14 + offsets[i], 3);
+        targets[i].Position = new Vec2(10 + (4 + offsets[i])*2/3, 3);
         targets[i].MaxHp = targets[i].Hp = 300;
         targets[i].HoldUntilMs = targets[i].NextAttackMs = long.MaxValue;
     }
     match.Advance(25);
-    AssertEx.True(match.Shots.Single().Target == targets[0] && !rider.Moving, "shoot at four tiles");
+    AssertEx.True(match.Shots.Single().Target == targets[0] && !rider.Moving, "shoot at the scaled reach boundary");
     var hit = Combat.ResolveHit(rider.Attack, AttackType.Magic, ArmorType.Light, 5, rules).Damage;
     var chain = Combat.ResolveHit(rider.Attack, AttackType.Magic, ArmorType.Light, 5, rules, percent / 100d).Damage;
     match.Advance(1650);
@@ -126,12 +126,12 @@ foreach (var (tier, percent) in new[] { (0, 50), (1, 50) })
     AssertEx.True(jumps.SequenceEqual(new[] { (targets[0].Id, targets[2].Id), (targets[2].Id, targets[4].Id) }),
         "lightning links follow the actual damage targets");
     targets[2].Position = new Vec2(18, 3);
-    targets[4].Position = new Vec2(16, 3);
+    targets[4].Position = new Vec2(14, 3);
     targets[1].Position = new Vec2(17, 3);
     targets[0].Hp = 300;
     match.Advance(3750);
-    AssertEx.Equal(300 - 2 * chain, targets[4].Hp, "sixth hit includes the two-tile boundary");
-    AssertEx.Equal(300, targets[3].Hp, "chain excludes enemies just outside two tiles");
+    AssertEx.Equal(300 - 2 * chain, targets[4].Hp, "sixth hit includes the scaled chain boundary");
+    AssertEx.Equal(300, targets[3].Hp, "chain excludes enemies just outside the scaled chain radius");
 }
 
 var aLine = Start(rules);

@@ -338,7 +338,7 @@ public class MatchPlayMode
         var rules=Resources.Load<GameRules>("GameRules").Load();
         var art=new ForgeUnits();
         var form=art["H7"];
-        var rider=new SoldierState(1,Side.Computer,1,rules.Units["H7"],new Vec2(14,3),430,28);
+        var rider=new SoldierState(1,Side.Computer,1,rules.Units["H7"],new Vec2(10+8d/3,3),430,28);
         var target=new SoldierState(2,Side.Player,2,rules.Units["H1"],new Vec2(10,3),230,12);
         rider.NextAttackMs=1000;
         var ready=KingdomsDemo.Pose(form,rider,target,600);

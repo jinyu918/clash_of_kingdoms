@@ -58,9 +58,12 @@ internal sealed partial class Battlefield
     private Dictionary<long,SoldierState> Army(Side side) => sides[side].Soldiers;
     private static double Distance(SoldierState a, SoldierState b) => a.Position.DistanceSquared(b.Position);
     private static int Round(double value) => (int)Math.Floor(value + .5);
-    private const double SearchRows=3, SearchDepth=9;
-    private const double ContactPixels=40;
-    internal static double MeleeReach(SoldierState a) => ContactPixels+8*(a.Definition.Reach-1);
+    private const double SearchRows=2, SearchDepth=6;
+    private const double ContactPixels=80d/3;
+    internal const double VineRadius=4d/3, WallRadius=4d/3, FireRadius=1;
+    internal static double HornRadius(SoldierState king) => king.Active("H2-A1") ? 8d/3 : 2;
+    private static bool LongShot(SoldierState a,SoldierState b) => Distance(a,b)>=64d/9-1e-12;
+    internal static double MeleeReach(SoldierState a) => ContactPixels+8*(a.Definition.Reach-2d/3);
     private static double SeparationSquared(SoldierState a,SoldierState b)
     {
         double dx=(a.Position.X-b.Position.X)*BattlefieldLayout.PixelsPerUnit;
@@ -73,9 +76,9 @@ internal sealed partial class Battlefield
     private static bool InRange(SoldierState a,SoldierState b)
     {
         if (a.Definition.Range==RangeClass.Ranged)
-            return Distance(a,b)<=a.Definition.Reach*a.Definition.Reach;
+            return a.Position.Within(b.Position,a.Definition.Reach);
         double reach=MeleeReach(a);
-        return SeparationSquared(a,b)<=reach*reach;
+        return SeparationSquared(a,b)<=reach*reach+1e-9;
     }
 
     private static bool CanTrack(SoldierState a,SoldierState b) =>
@@ -224,7 +227,7 @@ internal sealed partial class Battlefield
         {
             var f = fires[i];
             if (now < f.Next) continue;
-            foreach (var b in Nearby(Enemy(f.Source.Side), f.Center, 1.5, 4))
+            foreach (var b in Nearby(Enemy(f.Source.Side), f.Center, FireRadius, 4))
                 Damage(f.Source, b, f.Power, .4);
             if (f.Next >= f.End) fires.RemoveAt(i--);
             else fires[i] = f with { Next = f.Next + 1000 };
@@ -250,7 +253,7 @@ internal sealed partial class Battlefield
             var target = closest!=null && closest.Alive && InRange(a,closest) ? closest : null;
             if (a.Tier>0 && now>=a.NextCast && !a.Has(Modifier.Stun))
             {
-                var nearest=Nearby(Enemy(a.Side),a.Position,5,1).FirstOrDefault();
+                var nearest=Nearby(Enemy(a.Side),a.Position,10d/3,1).FirstOrDefault();
                 AutoCast(a,target,nearest);
             }
             if (!a.Alive) continue;
@@ -288,7 +291,7 @@ internal sealed partial class Battlefield
 
     private void ApplyVine(VinePatch vine)
     {
-        foreach (var enemy in Nearby(Enemy(vine.Source.Side),vine.Center,2,99))
+        foreach (var enemy in Nearby(Enemy(vine.Source.Side),vine.Center,VineRadius,99))
         {
             enemy.Grant("劲草",Modifier.Slow,vine.Slow,now,vine.Source.VineSlowDurationMs);
             if (vine.Entered.Add(enemy.Id))
@@ -359,7 +362,7 @@ internal sealed partial class Battlefield
         bool killed=false;
         Damage(a, nearest, a.CurrentAttack, a.ChargeMultiplier);
         if (a.ChargeSplashPercent > 0)
-            foreach (var other in Nearby(Enemy(a.Side), nearest.Position, 1, 2, x => x != nearest))
+            foreach (var other in Nearby(Enemy(a.Side), nearest.Position, 2d/3, 2, x => x != nearest))
             {
                 Damage(a, other, a.CurrentAttack, a.ChargeSplashPercent / 100d);
                 killed|=!other.Alive;
@@ -471,7 +474,7 @@ internal sealed partial class Battlefield
         }
         if (b.Alive && b.Definition.Id == "O2" && (now >= b.TauntReadyAt || b.Active("O2-B1",Modifier.Armor)))
         {
-            foreach (var enemy in Nearby(Enemy(b.Side), b.Position, 2.5, 4))
+            foreach (var enemy in Nearby(Enemy(b.Side), b.Position, 5d/3, 4))
             {
                 enemy.TauntTargetId = b.Id;
                 enemy.TauntUntil = now + 2000;
@@ -538,7 +541,7 @@ internal sealed partial class Battlefield
         if (id=="O4" && a.Hits%4==0) multiplier*=1.5;
         if (a.SprintAttack) { multiplier*=1.3; a.SprintAttack=false; }
         if (a.Charged && now<a.ThunderEnd) { multiplier*=1.6; a.Charged=false; }
-        if (a.Learned("H4-A") && (Distance(a,b)>=16 || b.Active("H4-A2")))
+        if (a.Learned("H4-A") && (LongShot(a,b) || b.Active("H4-A2")))
             multiplier*=b.Active("H4-A2")?1.4:1.2;
         if (id=="O7")
         {
@@ -546,7 +549,7 @@ internal sealed partial class Battlefield
             MarkBat(a,b);
             if (marked && a.Learned("O7-A"))
             {
-                foreach (var x in Nearby(b.Side,b.Position,1.5,2,x=>x!=b && x.BloodMarkUntil<=now)) MarkBat(a,x);
+                foreach (var x in Nearby(b.Side,b.Position,1,2,x=>x!=b && x.BloodMarkUntil<=now)) MarkBat(a,x);
                 BatHit(a,b,power,.8,true);
             }
             return;
@@ -563,7 +566,7 @@ internal sealed partial class Battlefield
             Trigger(PassiveEvent.BurstStrike,a,b);
             Damage(a,b,power,1+Math.Min(3,a.Slashes++)*.2);
             if (a.Tier>=2)
-                foreach (var x in Nearby(b.Side,b.Position,1,1,x=>x!=b))
+                foreach (var x in Nearby(b.Side,b.Position,2d/3,1,x=>x!=b))
                 {
                     Damage(a,x,power,1);
                     x.Grant("横挑",Modifier.Rate,-20,now,2000,a);
@@ -584,7 +587,7 @@ internal sealed partial class Battlefield
         {
             case "H5":
                 Trigger(PassiveEvent.Burst,b);
-                double radius=fires.Any(f=>f.Source.Side==a.Side && f.Center.DistanceSquared(b.Position)<=2.25)?2:1;
+                double radius=fires.Any(f=>f.Source.Side==a.Side && f.Center.Within(b.Position,FireRadius))?4d/3:2d/3;
                 foreach (var other in Nearby(b.Side,b.Position,radius,2,x=>x!=b))
                 {
                     Trigger(PassiveEvent.Ember,b,other);
@@ -594,7 +597,7 @@ internal sealed partial class Battlefield
             case "H6": Trigger(PassiveEvent.ArmorPierce,a,b); break;
             case "H7" when a.Hits % 3 == 0:
                 var from = b;
-                foreach (var other in Nearby(b.Side,b.Position,2,2,x=>x!=b))
+                foreach (var other in Nearby(b.Side,b.Position,4d/3,2,x=>x!=b))
                 {
                     Damage(a,other,power,a.PassiveOr(50)/100d);
                     LightningJump?.Invoke(now,from,other);
@@ -602,7 +605,7 @@ internal sealed partial class Battlefield
                 }
                 break;
             case "E1":
-                foreach (var other in Behind(a,b,a.Active("E1-A1")?3:2,a.PierceCount))
+                foreach (var other in Behind(a,b,a.Active("E1-A1")?2:4d/3,a.PierceCount))
                 {
                     Trigger(PassiveEvent.Pierce,b,other);
                     Damage(a,other,power,a.PiercePercent/100d);
@@ -610,7 +613,7 @@ internal sealed partial class Battlefield
                 break;
             case "E7":
                 var previous=b;
-                foreach (var other in Nearby(b.Side,b.Position,a.Active("E7-A1")?3:2,a.PassiveOr(2),x=>x!=b))
+                foreach (var other in Nearby(b.Side,b.Position,a.Active("E7-A1")?2:4d/3,a.PassiveOr(2),x=>x!=b))
                 {
                     Trigger(PassiveEvent.Ricochet,previous,other);
                     Damage(a,other,power,.50);
@@ -624,7 +627,7 @@ internal sealed partial class Battlefield
     private IEnumerable<SoldierState> Nearby(Side side, Vec2 center, double radius, int count,
         Func<SoldierState,bool>? filter = null, Func<SoldierState,double>? order = null)
     {
-        var candidates = Army(side).Values.Where(x=>x.Alive && center.DistanceSquared(x.Position)<=radius*radius &&
+        var candidates = Army(side).Values.Where(x=>x.Alive && center.Within(x.Position,radius) &&
             (filter == null || filter(x)));
         return candidates.OrderBy(order ?? (x=>center.DistanceSquared(x.Position))).ThenBy(x=>x.Id).Take(count);
     }
