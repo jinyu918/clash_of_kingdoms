@@ -69,6 +69,7 @@ public sealed partial class KingdomsDemo : MonoBehaviour
         sheet=Resources.Load<Texture2D>("Art/Legion");
         pass=Resources.Load<Texture2D>("Art/Pass");
         unitArt=new ForgeUnits();
+        fx=new ForgeFx();
         LoadMap();
         LoadHud();
         circle=Resources.Load<Texture2D>("Art/Circle");
@@ -133,7 +134,7 @@ public sealed partial class KingdomsDemo : MonoBehaviour
         game=null!;
         unitArt.ReleaseSheets();
         fallen.Clear();
-        lightning.Clear();
+        ClearEffects();
         visible.Clear();
         preview=null!;
         person=null!;
@@ -145,14 +146,17 @@ public sealed partial class KingdomsDemo : MonoBehaviour
     {
         game=new GameController(rules);
         if (!game.ConfirmDeck(hand,difficulty,out var error)) { Notify(error); return; }
-        game.SoldierKilled+=(time,unit)=>fallen.Add((unit,time,
-            Facing(unit.Position,unit.LastAttacker?.Position ?? unit.Position,unit.Side)));
-        game.LightningJump+=(time,from,to)=>
+        game.SoldierKilled+=(time,unit)=>
         {
-            var start=AimPoint(from);
-            if (lightning.Count>0 && lightning[^1].time==time && lightning[^1].to==start) time+=67;
-            lightning.Add((time,start,AimPoint(to)));
+            kings.Remove(unit.Id);
+            shieldStarts.Remove(unit.Id);
+            markStarts.Remove(unit.Id);
+            fallen.Add((unit,time,Facing(unit.Position,unit.LastAttacker?.Position ?? unit.Position,unit.Side)));
         };
+        ClearEffects();
+        game.PassiveTriggered+=OnPassive;
+        game.LightningJump+=(at,from,to)=>Chain("H7_Link",at,from,to,67);
+        game.ShotFired+=OnShot;
         page=Page.Match;
         offset=0;
         portalAlpha[0]=portalAlpha[1]=1;

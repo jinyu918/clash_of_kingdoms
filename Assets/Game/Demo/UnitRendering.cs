@@ -11,7 +11,6 @@ public sealed partial class KingdomsDemo
 {
     private ForgeUnits unitArt=null!;
     private readonly List<(SoldierState unit,long time,int facing)> fallen=new();
-    private readonly List<(long time,Vector2 from,Vector2 to)> lightning=new();
     private readonly List<(SoldierState unit,Vector2 foot,ForgeUnits.Form form)> visible=new();
     private readonly List<Rect> occupied=new();
 
@@ -100,6 +99,8 @@ public sealed partial class KingdomsDemo
             DrawPose(form,form.death,Math.Min(Tick(age),form.death.frames-1),facing,foot);
             GUI.color=Color.white;
         }
+        wolfPoses.Clear();
+        DrawGroundSkills(time);
         visible.Sort((a,b)=>
         {
             int order=a.unit.Definition.Flying.CompareTo(b.unit.Definition.Flying);
@@ -118,14 +119,19 @@ public sealed partial class KingdomsDemo
                 GUI.color=Color.white;
             }
             occupied.Add(DrawPose(form,clip,frame,facing,foot));
+            DrawUnitSkills(s,foot,form,clip,frame,facing,time);
+            if (s.Definition.Id=="O4" && s.Hits%4==3 && target!=null && clip.top==form.attack.top && frame<form.impact)
+                fx.Draw("O4_Aim",AimPoint(target)-new Vector2(Scroll,0),frame*1000/30);
         }
-        foreach (var shot in game.Shots) DrawShot(shot,time);
-        for (int i=lightning.Count-1;i>=0;i--)
+        foreach (var shot in game.Shots)
+            if (shot.Source.Definition.Id!="H7") DrawShot(shot,time);
+        for (int i=twinArrows.Count-1;i>=0;i--)
         {
-            var (at,from,to)=lightning[i];
-            if (time-at>=150) { lightning.RemoveAt(i); continue; }
-            DrawBolt(unitArt.Link,time-at,from-new Vector2(Scroll,0),to-from);
+            var shot=twinArrows[i];
+            if (time>=shot.Arrival+100) twinArrows.RemoveAt(i);
+            else if (time>=shot.Fired+100) DrawShot(shot,time-100,true);
         }
+        DrawEffects(time,false);
         foreach (var (s,foot,form) in visible)
         {
             var anchor=new Vector2(foot.x,foot.y-form.bar);
@@ -152,16 +158,7 @@ public sealed partial class KingdomsDemo
         return null;
     }
 
-    private void DrawBolt(ForgeUnits.Projectile art,long age,Vector2 point,Vector2 direction)
-    {
-        if (age<0 || age>=150) return;
-        int frame60=(int)(age*60/1000);
-        GUI.color=Fade(Color.white,.81f*Mathf.Min(1,(9-frame60)/5f));
-        unitArt.DrawProjectile(art,frame60/2,point,direction,true);
-        GUI.color=Color.white;
-    }
-
-    private void DrawShot(Shot shot,long time)
+    private void DrawShot(Shot shot,long time,bool twin=false)
     {
         string id=shot.Source.Definition.Id;
         var art=unitArt[id].shot;
@@ -170,16 +167,21 @@ public sealed partial class KingdomsDemo
         var end=AimPoint(shot.Target)-new Vector2(Scroll,0);
         if (Mathf.Max(start.x,end.x)<-48 || Mathf.Min(start.x,end.x)>Width+48) return;
         int tick=Tick(time-shot.Fired);
-        if (id=="H7")
-        {
-            DrawBolt(art,time-shot.Fired,start,end-start);
-            return;
-        }
         float t=Mathf.Clamp01((time-shot.Fired)/(float)Math.Max(1,shot.Arrival-shot.Fired));
         float arc=id=="O5"?Mathf.Min(38,Mathf.Abs(end.x-start.x)*.069f):id=="H4"?4:0;
         var point=Vector2.Lerp(start,end,t)-Vector2.up*(4*arc*t*(1-t));
         var direction=id is "E4" or "E7"?Vector2.right:end-start-Vector2.up*(4*arc*(1-2*t));
         unitArt.DrawProjectile(art,tick,point,direction,false);
+        float angle=Mathf.Atan2(direction.y,direction.x)*Mathf.Rad2Deg;
+        long age=time-shot.Fired;
+        if (twin) fx.Draw("H4_Twin",point,age%fx.Duration("H4_Twin"),angle);
+        if (id=="O4" && shot.Target.Definition.Flying)
+            fx.Draw("O4_Silver",point,age%fx.Duration("O4_Silver"),angle);
+        if (id=="O5" && shot.Target.Health<=.5)
+        {
+            var key=shot.Target.Health<.2?"O5_Execute":"O5_Weak";
+            fx.Draw(key,point,age%fx.Duration(key),angle);
+        }
     }
 
     private void DrawSoldierHud(SoldierState s,Vector2 anchor,long time)

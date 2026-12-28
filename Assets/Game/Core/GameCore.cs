@@ -319,6 +319,16 @@ public sealed partial class GameController
     public IReadOnlyDictionary<Side, SideState> Sides => _sides;
     public event Action? StateChanged;
     internal event Action<long,SoldierState>? SoldierKilled;
+    internal event Action<Shot>? ShotFired
+    {
+        add => _field.ShotFired += value;
+        remove => _field.ShotFired -= value;
+    }
+    internal event Action<long,PassiveEvent,SoldierState,SoldierState>? PassiveTriggered
+    {
+        add => _field.PassiveTriggered += value;
+        remove => _field.PassiveTriggered -= value;
+    }
     internal event Action<long,SoldierState,SoldierState>? LightningJump
     {
         add => _field.LightningJump += value;

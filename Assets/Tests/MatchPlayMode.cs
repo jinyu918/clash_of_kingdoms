@@ -193,6 +193,64 @@ public class MatchPlayMode
         }
     }
 
+    [UnityTest]
+    public IEnumerator PassiveEffectsFollowActualHitsAndBleedTicks()
+    {
+        var game=StartGame(1280);
+        game.SetDeckForTest(Side.Player,new[]{"O3"});
+        game.SetDeckForTest(Side.Computer,new[]{"H1"});
+        Assert.IsTrue(game.Build(Side.Player,"O3",new Cell(3,7),out _));
+        Assert.IsTrue(game.Build(Side.Computer,"H1",new Cell(3,7),out _));
+        game.Advance(RuleConfig.PreparationMs);
+        var attacker=game.GetSide(Side.Player).Soldiers.Values.Single();
+        var target=game.GetSide(Side.Computer).Soldiers.Values.Single();
+        attacker.Position=new Vec2(5,3);
+        target.Position=new Vec2(5.2,3);
+        target.NextAttackMs=long.MaxValue;
+        var events=new System.Collections.Generic.List<(long time,PassiveEvent kind,long id)>();
+        game.PassiveTriggered+=(at,kind,source,victim)=>events.Add((at,kind,victim.Id));
+        game.Advance(25);
+        attacker.NextAttackMs=long.MaxValue;
+        long hit=game.NowMs;
+        CollectionAssert.AreEqual(new[]{(hit,PassiveEvent.Shield,target.Id),(hit,PassiveEvent.Wound,target.Id)},events);
+        yield return null;
+        game.Advance(hit+1000-game.NowMs);
+        Assert.AreEqual((hit+1000,PassiveEvent.Bleed,target.Id),events[2]);
+        yield return null;
+        Assert.AreEqual(1,events.Count(e=>e.kind==PassiveEvent.Wound));
+        Assert.AreEqual(1,events.Count(e=>e.kind==PassiveEvent.Bleed));
+    }
+
+    [Test]
+    public void PassiveSheetsMatchTheCatalogAndWolfAnimationFrames()
+    {
+        var fx=new ForgeFx();
+        var rules=Resources.Load<GameRules>("GameRules").Load();
+        CollectionAssert.AreEquivalent(rules.Units.Keys,fx.Clips.Select(c=>c.key.Substring(0,2)).Distinct());
+        Assert.AreEqual(46,fx.Clips.Count());
+        foreach (var c in fx.Clips)
+        {
+            var sheet=Resources.Load<Texture2D>("ForgeFX/"+c.key);
+            Assert.IsNotNull(sheet,c.key);
+            Assert.AreEqual(c.cols*c.w,sheet.width,c.key);
+            Assert.AreEqual((c.n+c.cols-1)/c.cols*c.h,sheet.height,c.key);
+            Assert.AreEqual(FilterMode.Point,sheet.filterMode,c.key);
+            Assert.AreEqual(1,sheet.mipmapCount,c.key);
+            var last=c.UV(c.n-1);
+            Assert.AreEqual((c.n-1)%c.cols*c.w,Mathf.RoundToInt(last.x*sheet.width),c.key);
+            Assert.AreEqual(0,Mathf.RoundToInt(last.y*sheet.height),c.key);
+        }
+        var wolf=new ForgeUnits()["O1"];
+        foreach (var (action,clip) in new[]{("Idle",wolf.idle),("Move",wolf.move),("Attack",wolf.attack)})
+        for (int facing=0;facing<8;facing++)
+        for (int frame=0;frame<clip.frames;frame++)
+        {
+            var pose=fx.Pose(action,facing,frame);
+            Assert.AreEqual(2,pose.chest.Length);
+            Assert.AreEqual(action=="Attack" && frame>=4 && frame<=7?9:0,pose.tips.Length,pose.key);
+        }
+    }
+
     [Test]
     public void UnitSheetsCoverAllFormsDirectionsAndProjectiles()
     {
