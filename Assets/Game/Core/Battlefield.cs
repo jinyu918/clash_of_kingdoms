@@ -155,7 +155,14 @@ internal sealed partial class Battlefield
             if (i==0) break;
         }
         occupied[target.Id]=mask|slot;
-        if (slot==0 || step==0 || (mask==0 && InRange(a,target))) return a.Position;
+        if (step==0 || ((mask==0 || slot==0) && InRange(a,target))) return a.Position;
+        if (slot==0)
+        {
+            double fraction=radius/Math.Sqrt(SeparationSquared(a,target));
+            point=new Vec2(target.Position.X+(a.Position.X-target.Position.X)*fraction,
+                target.Position.Y+(a.Position.Y-target.Position.Y)*fraction);
+            best=a.Position.DistanceSquared(point);
+        }
         if (best<=step*step) return point;
         var scale=step/Math.Sqrt(best);
         return new Vec2(a.Position.X+(point.X-a.Position.X)*scale,a.Position.Y+(point.Y-a.Position.Y)*scale);

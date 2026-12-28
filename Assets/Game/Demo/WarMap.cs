@@ -131,7 +131,7 @@ public sealed partial class KingdomsDemo
                 for (int col=1;col<=8;col++) Tile(new Cell(row,col));
             if (offset>8)
                 foreach (var tower in Enemy.Statues.Values)
-                    DrawStatue(tower,CenterOf(tower.Side,tower.Cell),false);
+                    DrawStatue(tower,CenterOf(tower.Side,tower.Cell));
             foreach (var fire in game.Fires) Circle(fire.Center,1.5,Red);
             DrawForces();
             if (spell!=null && OnMap && CanTarget(WorldPoint))
@@ -195,7 +195,7 @@ public sealed partial class KingdomsDemo
             GUI.DrawTexture(new Rect(x,y,Col,Row),hoverTile);
             GUI.color=Color.white;
         }
-        if (Player.Statues.TryGetValue(cell,out var tower)) DrawStatue(tower,center,benefit);
+        if (Player.Statues.TryGetValue(cell,out var tower)) DrawStatue(tower,center);
         else if (hovering && (moving!=null || selected!=""))
         {
             GUI.color=Fade(Color.white,.8f);
@@ -211,12 +211,11 @@ public sealed partial class KingdomsDemo
         }
     }
 
-    private void DrawStatue(StatueState s,Vector2 center,bool active)
+    private void DrawStatue(StatueState s,Vector2 center)
     {
         float x=center.x,y=center.y;
         if (x < -56 || x > Width+56) return;
         unitArt.DrawStatue(s.UnitId,s.Side,center);
-        Box(x-11,y+25,22,4,active?Gold:Team(s.Side));
         if (s.EvolutionTier>0)
         {
             Box(x+10,y-34,32,20,Ink);

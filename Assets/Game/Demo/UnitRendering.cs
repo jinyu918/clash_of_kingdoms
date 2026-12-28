@@ -13,7 +13,7 @@ public sealed partial class KingdomsDemo
     private readonly List<(SoldierState unit,long time,int facing)> fallen=new();
     private readonly List<(long time,Vector2 from,Vector2 to)> lightning=new();
     private readonly List<(SoldierState unit,Vector2 foot,ForgeUnits.Form form)> visible=new();
-    private readonly List<Vector2> bars=new();
+    private readonly List<Rect> occupied=new();
 
     private Vector2 AimPoint(SoldierState unit) =>
         new(X(unit.Position.X),Y(unit.Position.Y)-unitArt.For(unit).aim);
@@ -62,17 +62,19 @@ public sealed partial class KingdomsDemo
         return (clip,(int)((Tick(time)+s.Id)%clip.frames),facing);
     }
 
-    private static void DrawPose(ForgeUnits.Form form,ForgeUnits.Clip clip,int frame,int facing,Vector2 foot)
+    private static Rect DrawPose(ForgeUnits.Form form,ForgeUnits.Clip clip,int frame,int facing,Vector2 foot)
     {
         var sheet=form.Sheet;
-        GUI.DrawTextureWithTexCoords(new Rect(foot.x-clip.x,foot.y-clip.y,clip.width,clip.height),
-            sheet,clip.UV(sheet,facing,frame));
+        var bounds=new Rect(foot.x-clip.x,foot.y-clip.y,clip.width,clip.height);
+        GUI.DrawTextureWithTexCoords(bounds,sheet,clip.UV(sheet,facing,frame));
+        return bounds;
     }
 
     private void DrawForces()
     {
         long time=game.NowMs+(long)clock;
         visible.Clear();
+        occupied.Clear();
         foreach (var army in game.Sides.Values)
         foreach (var s in army.Soldiers.Values)
         {
@@ -115,7 +117,7 @@ public sealed partial class KingdomsDemo
                 GUI.DrawTexture(new Rect(foot.x-34,foot.y-form.height/2-34,68,68),circle);
                 GUI.color=Color.white;
             }
-            DrawPose(form,clip,frame,facing,foot);
+            occupied.Add(DrawPose(form,clip,frame,facing,foot));
         }
         foreach (var shot in game.Shots) DrawShot(shot,time);
         for (int i=lightning.Count-1;i>=0;i--)
@@ -124,24 +126,30 @@ public sealed partial class KingdomsDemo
             if (time-at>=150) { lightning.RemoveAt(i); continue; }
             DrawBolt(unitArt.Link,time-at,from-new Vector2(Scroll,0),to-from);
         }
-        bars.Clear();
         foreach (var (s,foot,form) in visible)
         {
-            var bar=PlaceBar(bars,new Vector2(foot.x,foot.y-form.bar));
-            bars.Add(bar);
-            DrawSoldierHud(s,bar.x,bar.y,time);
+            var anchor=new Vector2(foot.x,foot.y-form.bar);
+            DrawSoldierHud(s,anchor,time);
         }
     }
 
-    internal static Vector2 PlaceBar(List<Vector2> placed,Vector2 point)
+    internal static Rect? PlaceBar(List<Rect> occupied,Vector2 anchor,bool status)
     {
-        for (int i=0;i<placed.Count;i++)
+        var bar=new Rect(anchor.x-18,anchor.y,36,6);
+        int extra=status?4:0;
+        for (int i=0;i<3;i++,bar.y-=8)
         {
-            if (Mathf.Abs(placed[i].x-point.x)>=54 || Mathf.Abs(placed[i].y-point.y)>=10) continue;
-            point.y+=10;
-            i=-1;
+            var padded=new Rect(bar.x-2,bar.y-extra-2,bar.width+4,bar.height+extra+4);
+            bool blocked=false;
+            foreach (var bounds in occupied)
+            {
+                if (!padded.Overlaps(bounds)) continue;
+                blocked=true;
+                break;
+            }
+            if (!blocked) return bar;
         }
-        return point;
+        return null;
     }
 
     private void DrawBolt(ForgeUnits.Projectile art,long age,Vector2 point,Vector2 direction)
@@ -174,11 +182,20 @@ public sealed partial class KingdomsDemo
         unitArt.DrawProjectile(art,tick,point,direction,false);
     }
 
-    private void DrawSoldierHud(SoldierState s,float x,float y,long time)
+    private void DrawSoldierHud(SoldierState s,Vector2 anchor,long time)
     {
-        unitArt.DrawHealth(s,x,y);
-        if (s.Has(Modifier.Poison) || s.Has(Modifier.Slow) || s.Has(Modifier.Root))
-            Box(x-24,y-4,48,3,s.Has(Modifier.Poison)?Mint:s.Has(Modifier.Root)?Gold:colors[0]);
+        bool status=s.Has(Modifier.Poison) || s.Has(Modifier.Slow) || s.Has(Modifier.Root);
+        if (PlaceBar(occupied,anchor,status) is Rect bar)
+        {
+            unitArt.DrawHealth(s,bar);
+            if (status)
+            {
+                Box(bar.x+1,bar.y-4,bar.width-2,3,s.Has(Modifier.Poison)?Mint:s.Has(Modifier.Root)?Gold:colors[0]);
+                bar.yMin-=4;
+            }
+            occupied.Add(bar);
+        }
+        float x=anchor.x,y=anchor.y;
         if (time-s.LastCastMs<800)
         {
             Box(x-41,y-24,82,20,Ink);

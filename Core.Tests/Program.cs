@@ -31,6 +31,19 @@ AssertEx.Equal(42, rules.Evolutions.Values.SelectMany(x => x).Count(), "v0.3 rou
 
 var deck = new[] { "H1", "H2", "H3", "H4", "H5", "H6", "H7" };
 AssertEx.True(DeckValidator.Validate(rules, deck, out var deckError), deckError);
+var sortie = new GameController(rules, new Random(31));
+AssertEx.True(sortie.ConfirmDeck(deck, Difficulty.Normal, out _), "start sortie");
+sortie.SetDeckForTest(Side.Computer, deck);
+sortie.GetSide(Side.Player).Gold = 1000;
+for (int row = 1; row <= 6; row++)
+    AssertEx.True(sortie.Build(Side.Player, "H1", new Cell(row, 7), out _), "build melee column");
+AssertEx.True(sortie.Build(Side.Computer, "H2", new Cell(3, 8), out _), "build single target");
+sortie.Advance(RuleConfig.PreparationMs);
+var column = sortie.GetSide(Side.Player).Soldiers.Values;
+var startX = BattlefieldLayout.Spawn(Side.Player, new Cell(1, 7)).X;
+sortie.Advance(1000);
+AssertEx.Equal(6, column.Count(s => s.Position.X > startX), "all melee soldiers leave their statues together");
+
 var hardGame = new GameController(rules, new Random(7));
 AssertEx.True(hardGame.ConfirmDeck(new[] { "H1", "H2", "H3", "H4", "H5", "H6", "H7" }, Difficulty.Hard, out var hardDeckError), hardDeckError);
 var hardDeck = hardGame.GetSide(Side.Computer).Deck;

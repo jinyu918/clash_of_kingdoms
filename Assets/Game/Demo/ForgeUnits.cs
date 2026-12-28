@@ -100,10 +100,11 @@ internal sealed class ForgeUnits
         GUI.DrawTextureWithTexCoords(new Rect(foot.x-40,foot.y-14,80,28),shadows,
             Region(shadows,index%7*80,index/7*28,80,28));
 
-    internal void DrawHealth(SoldierState s,float x,float y)
+    internal void DrawHealth(SoldierState s,Rect bar)
     {
-        GUI.DrawTexture(new Rect(x-26,y,52,8),frame);
-        GUI.DrawTexture(new Rect(x-24,y+2,Mathf.Ceil(48*(float)s.Health),4),s.Side==Side.Player?ally:enemy);
+        GUI.DrawTexture(bar,frame);
+        GUI.DrawTexture(new Rect(bar.x+1,bar.y+1,Mathf.Ceil((bar.width-2)*(float)s.Health),bar.height-2),
+            s.Side==Side.Player?ally:enemy);
     }
 
     internal void DrawProjectile(Projectile shot,int tick,Vector2 point,Vector2 direction,bool beam)

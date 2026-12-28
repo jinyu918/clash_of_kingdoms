@@ -237,11 +237,19 @@ public class MatchPlayMode
     }
 
     [Test]
-    public void CrowdedHealthBarsStaySeparatedWithoutMovingTheUnits()
+    public void HealthBarsStayAboveSoldiersAndHideWhenThereIsNoRoom()
     {
-        var placed=new System.Collections.Generic.List<Vector2> { new(620,220),new(625,210) };
-        Assert.AreEqual(new Vector2(658,230),KingdomsDemo.PlaceBar(placed,new Vector2(658,210)));
-        Assert.AreEqual(new Vector2(681,210),KingdomsDemo.PlaceBar(placed,new Vector2(681,210)));
+        var anchor=new Vector2(620,210);
+        var occupied=new System.Collections.Generic.List<Rect> { new(595,218,50,60) };
+        var first=KingdomsDemo.PlaceBar(occupied,anchor,false).Value;
+        Assert.AreEqual(anchor.y,first.y);
+        occupied.Add(first);
+        var second=KingdomsDemo.PlaceBar(occupied,anchor,false).Value;
+        Assert.Less(second.yMax,first.y);
+        occupied.Add(new Rect(600,180,40,20));
+        Assert.IsNull(KingdomsDemo.PlaceBar(occupied,anchor,true));
+        occupied.Remove(first);
+        Assert.AreEqual(first,KingdomsDemo.PlaceBar(occupied,anchor,false));
     }
 
     [Test]
