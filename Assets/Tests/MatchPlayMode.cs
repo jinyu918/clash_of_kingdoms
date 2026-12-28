@@ -276,8 +276,8 @@ public class MatchPlayMode
     {
         var fx=new ForgeFx();
         var rules=Resources.Load<GameRules>("GameRules").Load();
-        CollectionAssert.AreEquivalent(rules.Units.Keys,fx.Clips.Select(c=>c.key.Substring(0,2)).Distinct());
-        Assert.AreEqual(46,fx.Clips.Count());
+        foreach (var id in rules.Units.Keys)
+            Assert.IsTrue(id=="E4" ? fx.Duration("E_Bud")>0 : fx.Clips.Any(c=>c.key.StartsWith(id+"_")),id);
         foreach (var c in fx.Clips)
         {
             var sheet=Resources.Load<Texture2D>("ForgeFX/"+c.key);
@@ -299,6 +299,84 @@ public class MatchPlayMode
             Assert.AreEqual(2,pose.chest.Length);
             Assert.AreEqual(action=="Attack" && frame>=4 && frame<=7?9:0,pose.tips.Length,pose.key);
         }
+    }
+
+    [UnityTest]
+    public IEnumerator EvolvedVolleyUsesTheEnemiesHitInBattle()
+    {
+        var game=StartGame(1280);
+        game.SetDeckForTest(Side.Player,new[]{"H4"});
+        game.SetDeckForTest(Side.Computer,new[]{"H1"});
+        var army=game.GetSide(Side.Player);
+        army.Gold=5000;
+        var cell=new Cell(3,8);
+        Assert.IsTrue(game.Build(Side.Player,"H4",cell,out var error),error);
+        for (int tier=1;tier<=3;tier++)
+            Assert.IsTrue(game.Evolve(Side.Player,army.Statues[cell].Id,"H4-B",tier,out error),error);
+        for (int row=3;row<=4;row++)
+            Assert.IsTrue(game.Build(Side.Computer,"H1",new Cell(row,8),out error),error);
+        game.Advance(RuleConfig.PreparationMs);
+        var archer=army.Soldiers.Values.Single();
+        archer.Position=new Vec2(4,3);
+        var enemies=game.GetSide(Side.Computer).Soldiers.Values.ToArray();
+        for (int i=0;i<enemies.Length;i++) enemies[i].Position=new Vec2(5+i*.3,3);
+        SoldierState[] hit=null;
+        game.SkillCast+=(_,id,source,targets,_)=>
+        {
+            if (source==archer && id=="H4-B3") hit=targets.ToArray();
+        };
+        game.Advance(100);
+        CollectionAssert.AreEquivalent(enemies,hit);
+        yield return null;
+        yield return null;
+    }
+
+    [Test]
+    public void EvolutionFormsAndSkillsResolveFromBattleRules()
+    {
+        var rules=Resources.Load<GameRules>("GameRules").Load();
+        var art=new ForgeUnits();
+        var fx=new ForgeFx();
+        foreach (var unit in rules.Units.Values)
+        foreach (var route in rules.Evolutions[unit.Id])
+        {
+            var soldier=new SoldierState(1,Side.Player,1,unit,new Vec2(5,3),245,20)
+                { Route=route,Tier=route.Tiers.Count };
+            var form=art.For(soldier);
+            Assert.AreEqual(route.Id,form.id);
+            var sheet=form.Sheet;
+            Assert.IsNotNull(sheet,route.Id);
+            foreach (var clip in new[]{form.idle,form.move,form.attack,form.death,form.ready,form.transform})
+            {
+                if (clip.frames==0) continue;
+                var uv=clip.UV(sheet,7,clip.frames-1);
+                Assert.GreaterOrEqual(uv.y,-.00001f,route.Id);
+                Assert.LessOrEqual(uv.xMax,1.00001f,route.Id);
+            }
+            art.ReleaseSheets();
+            Assert.AreEqual(art[unit.Id].shot.frames>0,form.shot.frames>0,route.Id);
+            foreach (var tier in route.Tiers.Where(t=>t.CooldownMs>0))
+            {
+                var cues=fx.Route(tier.Id);
+                Assert.IsNotEmpty(cues,tier.Id);
+                foreach (var cue in cues) Assert.Greater(fx.Duration(cue.key),0,tier.Id);
+            }
+            if (unit.Id=="E6")
+            {
+                soldier.BearForm=true;
+                soldier.TransformedAt=1000;
+                Assert.AreSame(form,art.DisplayForm(soldier,1333));
+                var bear=art.DisplayForm(soldier,1334);
+                Assert.AreEqual(route.Id+"_Bear",bear.id);
+                Assert.IsNotNull(bear.Sheet);
+                art.ReleaseSheets();
+            }
+        }
+        Assert.IsNotNull(art["Guard"].Sheet);
+        art.ReleaseSheets();
+        Assert.AreEqual(9,art["E6-A_Bear"].impact);
+        Assert.AreEqual("H_Fan",fx.Route("H4-B3")[0].key);
+        Assert.AreEqual("H_String",fx.Route("H4-B2")[0].key);
     }
 
     [Test]

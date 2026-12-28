@@ -1,0 +1,10 @@
+<Project>
+  <ItemGroup Condition="'$(UnityProjectGenerator)' == 'Package' and '$(TargetFrameworkVersion)' == 'v4.7.1'">
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies.net471" Version="1.0.3" PrivateAssets="all" />
+  </ItemGroup>
+  <Target Name="KeepUnityFrameworkShims" BeforeTargets="ResolveAssemblyReferences" Condition="'$(UnityProjectGenerator)' == 'Package' and '$(TargetFrameworkVersion)' == 'v4.7.1'">
+    <ItemGroup>
+      <Reference Remove="@(Reference)" Condition="'%(Reference.Identity)' == 'mscorlib' and '%(Reference.HintPath)' == ''" />
+    </ItemGroup>
+  </Target>
+</Project>

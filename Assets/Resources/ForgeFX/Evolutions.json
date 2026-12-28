@@ -1,0 +1,6082 @@
+{
+  "clips": [
+    {
+      "key": "H_Aegis",
+      "n": 14,
+      "w": 87,
+      "h": 51,
+      "cols": 14,
+      "px": 43,
+      "py": 24,
+      "loop": false,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "H_Arrival",
+      "n": 12,
+      "w": 42,
+      "h": 52,
+      "cols": 12,
+      "px": 20,
+      "py": 42,
+      "loop": false,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "H_Arrow",
+      "n": 4,
+      "w": 39,
+      "h": 14,
+      "cols": 4,
+      "px": 28,
+      "py": 7,
+      "loop": true,
+      "ground": false,
+      "important": true
+    },
+    {
+      "key": "H_Back",
+      "n": 9,
+      "w": 48,
+      "h": 67,
+      "cols": 9,
+      "px": 4,
+      "py": 33,
+      "loop": false,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "H_Ball",
+      "n": 4,
+      "w": 17,
+      "h": 15,
+      "cols": 4,
+      "px": 8,
+      "py": 7,
+      "loop": true,
+      "ground": false,
+      "important": true
+    },
+    {
+      "key": "H_Banner",
+      "n": 14,
+      "w": 42,
+      "h": 97,
+      "cols": 14,
+      "px": 33,
+      "py": 90,
+      "loop": false,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "H_Barding",
+      "n": 1,
+      "w": 69,
+      "h": 69,
+      "cols": 1,
+      "px": 34,
+      "py": 34,
+      "loop": true,
+      "ground": true,
+      "important": true
+    },
+    {
+      "key": "H_Bastion",
+      "n": 1,
+      "w": 69,
+      "h": 69,
+      "cols": 1,
+      "px": 34,
+      "py": 34,
+      "loop": true,
+      "ground": true,
+      "important": true
+    },
+    {
+      "key": "H_Bloom",
+      "n": 13,
+      "w": 94,
+      "h": 87,
+      "cols": 13,
+      "px": 48,
+      "py": 53,
+      "loop": false,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "H_BowTip",
+      "n": 5,
+      "w": 17,
+      "h": 19,
+      "cols": 5,
+      "px": 8,
+      "py": 9,
+      "loop": false,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "H_Coal",
+      "n": 12,
+      "w": 17,
+      "h": 24,
+      "cols": 12,
+      "px": 8,
+      "py": 16,
+      "loop": true,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "H_Cone",
+      "n": 4,
+      "w": 36,
+      "h": 21,
+      "cols": 4,
+      "px": 19,
+      "py": 11,
+      "loop": true,
+      "ground": false,
+      "important": true
+    },
+    {
+      "key": "H_Crack",
+      "n": 8,
+      "w": 26,
+      "h": 26,
+      "cols": 8,
+      "px": 12,
+      "py": 12,
+      "loop": true,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "H_Cut",
+      "n": 9,
+      "w": 46,
+      "h": 65,
+      "cols": 9,
+      "px": 5,
+      "py": 34,
+      "loop": false,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "H_Fan",
+      "n": 4,
+      "w": 41,
+      "h": 14,
+      "cols": 4,
+      "px": 30,
+      "py": 7,
+      "loop": true,
+      "ground": false,
+      "important": true
+    },
+    {
+      "key": "H_Flash",
+      "n": 9,
+      "w": 86,
+      "h": 86,
+      "cols": 9,
+      "px": 42,
+      "py": 42,
+      "loop": false,
+      "ground": false,
+      "important": true
+    },
+    {
+      "key": "H_Fork",
+      "n": 7,
+      "w": 77,
+      "h": 31,
+      "cols": 7,
+      "px": 4,
+      "py": 18,
+      "loop": false,
+      "ground": false,
+      "important": true
+    },
+    {
+      "key": "H_Frost",
+      "n": 21,
+      "w": 199,
+      "h": 93,
+      "cols": 10,
+      "px": 99,
+      "py": 46,
+      "loop": false,
+      "ground": true,
+      "important": true
+    },
+    {
+      "key": "H_Gather",
+      "n": 15,
+      "w": 105,
+      "h": 109,
+      "cols": 15,
+      "px": 47,
+      "py": 53,
+      "loop": false,
+      "ground": false,
+      "important": true
+    },
+    {
+      "key": "H_Gilt",
+      "n": 1,
+      "w": 69,
+      "h": 69,
+      "cols": 1,
+      "px": 34,
+      "py": 34,
+      "loop": true,
+      "ground": true,
+      "important": true
+    },
+    {
+      "key": "H_Line",
+      "n": 12,
+      "w": 34,
+      "h": 38,
+      "cols": 12,
+      "px": 16,
+      "py": 28,
+      "loop": false,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "H_Pierce",
+      "n": 4,
+      "w": 67,
+      "h": 14,
+      "cols": 4,
+      "px": 56,
+      "py": 7,
+      "loop": true,
+      "ground": false,
+      "important": true
+    },
+    {
+      "key": "H_Pillars",
+      "n": 19,
+      "w": 219,
+      "h": 181,
+      "cols": 9,
+      "px": 109,
+      "py": 138,
+      "loop": false,
+      "ground": true,
+      "important": true
+    },
+    {
+      "key": "H_Pulse",
+      "n": 9,
+      "w": 44,
+      "h": 43,
+      "cols": 9,
+      "px": 20,
+      "py": 20,
+      "loop": false,
+      "ground": false,
+      "important": true
+    },
+    {
+      "key": "H_Reverse",
+      "n": 9,
+      "w": 122,
+      "h": 49,
+      "cols": 9,
+      "px": 61,
+      "py": 20,
+      "loop": false,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "H_Root",
+      "n": 10,
+      "w": 37,
+      "h": 25,
+      "cols": 10,
+      "px": 18,
+      "py": 18,
+      "loop": true,
+      "ground": false,
+      "important": true
+    },
+    {
+      "key": "H_RoyalSeal",
+      "n": 20,
+      "w": 169,
+      "h": 87,
+      "cols": 12,
+      "px": 84,
+      "py": 43,
+      "loop": false,
+      "ground": true,
+      "important": true
+    },
+    {
+      "key": "H_Rune",
+      "n": 12,
+      "w": 45,
+      "h": 24,
+      "cols": 12,
+      "px": 21,
+      "py": 10,
+      "loop": true,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "H_Shock",
+      "n": 12,
+      "w": 187,
+      "h": 89,
+      "cols": 10,
+      "px": 93,
+      "py": 43,
+      "loop": false,
+      "ground": true,
+      "important": true
+    },
+    {
+      "key": "H_Slow",
+      "n": 8,
+      "w": 28,
+      "h": 21,
+      "cols": 8,
+      "px": 13,
+      "py": 8,
+      "loop": true,
+      "ground": false,
+      "important": true
+    },
+    {
+      "key": "H_Slug",
+      "n": 4,
+      "w": 27,
+      "h": 15,
+      "cols": 4,
+      "px": 19,
+      "py": 7,
+      "loop": true,
+      "ground": false,
+      "important": true
+    },
+    {
+      "key": "H_Splinter",
+      "n": 4,
+      "w": 27,
+      "h": 15,
+      "cols": 4,
+      "px": 19,
+      "py": 7,
+      "loop": true,
+      "ground": false,
+      "important": true
+    },
+    {
+      "key": "H_Steel",
+      "n": 1,
+      "w": 69,
+      "h": 69,
+      "cols": 1,
+      "px": 34,
+      "py": 34,
+      "loop": true,
+      "ground": true,
+      "important": true
+    },
+    {
+      "key": "H_String",
+      "n": 2,
+      "w": 14,
+      "h": 35,
+      "cols": 2,
+      "px": 8,
+      "py": 17,
+      "loop": false,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "H_Sweep",
+      "n": 9,
+      "w": 87,
+      "h": 43,
+      "cols": 9,
+      "px": 25,
+      "py": 21,
+      "loop": false,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "H_Tick",
+      "n": 8,
+      "w": 23,
+      "h": 29,
+      "cols": 8,
+      "px": 11,
+      "py": 21,
+      "loop": false,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "H_Turn",
+      "n": 9,
+      "w": 118,
+      "h": 48,
+      "cols": 9,
+      "px": 59,
+      "py": 21,
+      "loop": false,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "H_Wall",
+      "n": 12,
+      "w": 34,
+      "h": 38,
+      "cols": 12,
+      "px": 16,
+      "py": 28,
+      "loop": false,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "E_Armor",
+      "n": 16,
+      "w": 59,
+      "h": 24,
+      "cols": 16,
+      "px": 29,
+      "py": 15,
+      "loop": false,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "E_Arrival",
+      "n": 12,
+      "w": 41,
+      "h": 39,
+      "cols": 12,
+      "px": 20,
+      "py": 19,
+      "loop": false,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "E_BigCircle",
+      "n": 18,
+      "w": 102,
+      "h": 102,
+      "cols": 18,
+      "px": 50,
+      "py": 50,
+      "loop": true,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "E_Bind",
+      "n": 18,
+      "w": 55,
+      "h": 34,
+      "cols": 18,
+      "px": 27,
+      "py": 24,
+      "loop": false,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "E_Blade",
+      "n": 12,
+      "w": 43,
+      "h": 43,
+      "cols": 12,
+      "px": 21,
+      "py": 21,
+      "loop": true,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "E_Bloom",
+      "n": 18,
+      "w": 49,
+      "h": 43,
+      "cols": 18,
+      "px": 24,
+      "py": 21,
+      "loop": false,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "E_Bomb",
+      "n": 12,
+      "w": 29,
+      "h": 28,
+      "cols": 12,
+      "px": 14,
+      "py": 14,
+      "loop": true,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "E_Boot",
+      "n": 14,
+      "w": 58,
+      "h": 24,
+      "cols": 14,
+      "px": 33,
+      "py": 11,
+      "loop": true,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "E_Break",
+      "n": 16,
+      "w": 47,
+      "h": 23,
+      "cols": 16,
+      "px": 22,
+      "py": 12,
+      "loop": false,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "E_Bud",
+      "n": 12,
+      "w": 25,
+      "h": 24,
+      "cols": 12,
+      "px": 12,
+      "py": 12,
+      "loop": true,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "E_Burst",
+      "n": 18,
+      "w": 61,
+      "h": 53,
+      "cols": 18,
+      "px": 30,
+      "py": 26,
+      "loop": false,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "E_Cage",
+      "n": 18,
+      "w": 55,
+      "h": 63,
+      "cols": 18,
+      "px": 27,
+      "py": 53,
+      "loop": false,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "E_Canopy",
+      "n": 24,
+      "w": 325,
+      "h": 127,
+      "cols": 6,
+      "px": 162,
+      "py": 117,
+      "loop": false,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "E_Circle",
+      "n": 18,
+      "w": 70,
+      "h": 70,
+      "cols": 18,
+      "px": 34,
+      "py": 34,
+      "loop": true,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "E_Column",
+      "n": 17,
+      "w": 56,
+      "h": 159,
+      "cols": 17,
+      "px": 26,
+      "py": 129,
+      "loop": false,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "E_Comet",
+      "n": 13,
+      "w": 35,
+      "h": 19,
+      "cols": 13,
+      "px": 26,
+      "py": 9,
+      "loop": false,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "E_Crack",
+      "n": 12,
+      "w": 26,
+      "h": 27,
+      "cols": 12,
+      "px": 12,
+      "py": 12,
+      "loop": false,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "E_Dawn",
+      "n": 16,
+      "w": 23,
+      "h": 23,
+      "cols": 16,
+      "px": 10,
+      "py": 10,
+      "loop": false,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "E_Dew",
+      "n": 12,
+      "w": 25,
+      "h": 28,
+      "cols": 12,
+      "px": 11,
+      "py": 14,
+      "loop": true,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "E_Edge",
+      "n": 24,
+      "w": 299,
+      "h": 155,
+      "cols": 6,
+      "px": 149,
+      "py": 77,
+      "loop": true,
+      "ground": true,
+      "important": false
+    },
+    {
+      "key": "E_Feather",
+      "n": 8,
+      "w": 54,
+      "h": 17,
+      "cols": 8,
+      "px": 47,
+      "py": 9,
+      "loop": true,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "E_Flowers",
+      "n": 24,
+      "w": 245,
+      "h": 141,
+      "cols": 8,
+      "px": 122,
+      "py": 70,
+      "loop": true,
+      "ground": true,
+      "important": false
+    },
+    {
+      "key": "E_Garden",
+      "n": 24,
+      "w": 251,
+      "h": 131,
+      "cols": 8,
+      "px": 125,
+      "py": 65,
+      "loop": true,
+      "ground": true,
+      "important": false
+    },
+    {
+      "key": "E_Grand",
+      "n": 18,
+      "w": 159,
+      "h": 137,
+      "cols": 12,
+      "px": 79,
+      "py": 68,
+      "loop": false,
+      "ground": true,
+      "important": false
+    },
+    {
+      "key": "E_Grass",
+      "n": 24,
+      "w": 203,
+      "h": 107,
+      "cols": 10,
+      "px": 101,
+      "py": 53,
+      "loop": true,
+      "ground": true,
+      "important": false
+    },
+    {
+      "key": "E_Haste",
+      "n": 16,
+      "w": 23,
+      "h": 23,
+      "cols": 16,
+      "px": 10,
+      "py": 10,
+      "loop": false,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "E_Heal",
+      "n": 12,
+      "w": 25,
+      "h": 28,
+      "cols": 12,
+      "px": 11,
+      "py": 14,
+      "loop": true,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "E_Leaf",
+      "n": 16,
+      "w": 29,
+      "h": 25,
+      "cols": 16,
+      "px": 16,
+      "py": 19,
+      "loop": false,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "E_LeafArrow",
+      "n": 8,
+      "w": 38,
+      "h": 17,
+      "cols": 8,
+      "px": 31,
+      "py": 9,
+      "loop": true,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "E_Lock",
+      "n": 18,
+      "w": 55,
+      "h": 34,
+      "cols": 18,
+      "px": 27,
+      "py": 24,
+      "loop": false,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "E_Mane",
+      "n": 16,
+      "w": 41,
+      "h": 20,
+      "cols": 16,
+      "px": 20,
+      "py": 15,
+      "loop": false,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "E_Mark",
+      "n": 16,
+      "w": 27,
+      "h": 21,
+      "cols": 16,
+      "px": 12,
+      "py": 6,
+      "loop": false,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "E_Mesh",
+      "n": 24,
+      "w": 202,
+      "h": 106,
+      "cols": 10,
+      "px": 100,
+      "py": 52,
+      "loop": true,
+      "ground": true,
+      "important": false
+    },
+    {
+      "key": "E_Moon",
+      "n": 23,
+      "w": 394,
+      "h": 206,
+      "cols": 5,
+      "px": 196,
+      "py": 102,
+      "loop": false,
+      "ground": true,
+      "important": false
+    },
+    {
+      "key": "E_Morning",
+      "n": 22,
+      "w": 81,
+      "h": 100,
+      "cols": 22,
+      "px": 40,
+      "py": 87,
+      "loop": false,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "E_Paw",
+      "n": 13,
+      "w": 74,
+      "h": 40,
+      "cols": 13,
+      "px": 36,
+      "py": 19,
+      "loop": false,
+      "ground": true,
+      "important": false
+    },
+    {
+      "key": "E_PetalShield",
+      "n": 12,
+      "w": 61,
+      "h": 61,
+      "cols": 12,
+      "px": 30,
+      "py": 30,
+      "loop": false,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "E_Rain",
+      "n": 8,
+      "w": 38,
+      "h": 17,
+      "cols": 8,
+      "px": 31,
+      "py": 9,
+      "loop": true,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "E_Refresh",
+      "n": 16,
+      "w": 37,
+      "h": 31,
+      "cols": 16,
+      "px": 18,
+      "py": 15,
+      "loop": false,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "E_Roar",
+      "n": 20,
+      "w": 211,
+      "h": 113,
+      "cols": 9,
+      "px": 104,
+      "py": 55,
+      "loop": false,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "E_Root",
+      "n": 12,
+      "w": 111,
+      "h": 30,
+      "cols": 12,
+      "px": 4,
+      "py": 17,
+      "loop": false,
+      "ground": true,
+      "important": false
+    },
+    {
+      "key": "E_Seed1",
+      "n": 16,
+      "w": 20,
+      "h": 19,
+      "cols": 16,
+      "px": 13,
+      "py": 14,
+      "loop": true,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "E_Seed2",
+      "n": 16,
+      "w": 28,
+      "h": 19,
+      "cols": 16,
+      "px": 13,
+      "py": 14,
+      "loop": true,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "E_Shards",
+      "n": 11,
+      "w": 54,
+      "h": 47,
+      "cols": 11,
+      "px": 25,
+      "py": 23,
+      "loop": false,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "E_Silk",
+      "n": 12,
+      "w": 106,
+      "h": 11,
+      "cols": 12,
+      "px": 4,
+      "py": 5,
+      "loop": false,
+      "ground": true,
+      "important": false
+    },
+    {
+      "key": "E_Silver",
+      "n": 16,
+      "w": 46,
+      "h": 27,
+      "cols": 16,
+      "px": 23,
+      "py": 21,
+      "loop": false,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "E_Slow",
+      "n": 16,
+      "w": 23,
+      "h": 21,
+      "cols": 16,
+      "px": 10,
+      "py": 4,
+      "loop": false,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "E_Sow",
+      "n": 12,
+      "w": 25,
+      "h": 28,
+      "cols": 12,
+      "px": 11,
+      "py": 14,
+      "loop": true,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "E_Spark",
+      "n": 16,
+      "w": 37,
+      "h": 31,
+      "cols": 16,
+      "px": 18,
+      "py": 15,
+      "loop": false,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "E_Spine",
+      "n": 8,
+      "w": 54,
+      "h": 17,
+      "cols": 8,
+      "px": 47,
+      "py": 9,
+      "loop": true,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "E_Sweep",
+      "n": 20,
+      "w": 233,
+      "h": 137,
+      "cols": 8,
+      "px": 116,
+      "py": 68,
+      "loop": false,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "E_Thread",
+      "n": 12,
+      "w": 106,
+      "h": 11,
+      "cols": 12,
+      "px": 4,
+      "py": 5,
+      "loop": false,
+      "ground": true,
+      "important": false
+    },
+    {
+      "key": "E_Vortex",
+      "n": 20,
+      "w": 179,
+      "h": 89,
+      "cols": 11,
+      "px": 88,
+      "py": 68,
+      "loop": false,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "E_WindField",
+      "n": 24,
+      "w": 202,
+      "h": 106,
+      "cols": 10,
+      "px": 100,
+      "py": 52,
+      "loop": true,
+      "ground": true,
+      "important": false
+    },
+    {
+      "key": "O_Ancestor",
+      "n": 18,
+      "w": 141,
+      "h": 139,
+      "cols": 14,
+      "px": 70,
+      "py": 69,
+      "loop": false,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "O_Barb",
+      "n": 14,
+      "w": 25,
+      "h": 26,
+      "cols": 14,
+      "px": 11,
+      "py": 12,
+      "loop": false,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "O_Bead",
+      "n": 12,
+      "w": 19,
+      "h": 19,
+      "cols": 12,
+      "px": 9,
+      "py": 9,
+      "loop": true,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "O_BigCircle",
+      "n": 18,
+      "w": 102,
+      "h": 102,
+      "cols": 18,
+      "px": 50,
+      "py": 50,
+      "loop": true,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "O_Bite",
+      "n": 11,
+      "w": 49,
+      "h": 47,
+      "cols": 11,
+      "px": 31,
+      "py": 14,
+      "loop": false,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "O_BiteMark",
+      "n": 16,
+      "w": 48,
+      "h": 31,
+      "cols": 16,
+      "px": 23,
+      "py": 14,
+      "loop": false,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "O_Bleed",
+      "n": 12,
+      "w": 58,
+      "h": 22,
+      "cols": 12,
+      "px": 29,
+      "py": 11,
+      "loop": true,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "O_Bone",
+      "n": 12,
+      "w": 43,
+      "h": 32,
+      "cols": 12,
+      "px": 20,
+      "py": 16,
+      "loop": true,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "O_Challenge",
+      "n": 18,
+      "w": 121,
+      "h": 121,
+      "cols": 16,
+      "px": 60,
+      "py": 60,
+      "loop": false,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "O_Circle",
+      "n": 18,
+      "w": 72,
+      "h": 72,
+      "cols": 18,
+      "px": 35,
+      "py": 35,
+      "loop": true,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "O_Crack",
+      "n": 14,
+      "w": 30,
+      "h": 32,
+      "cols": 14,
+      "px": 12,
+      "py": 13,
+      "loop": false,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "O_Deny",
+      "n": 14,
+      "w": 29,
+      "h": 29,
+      "cols": 14,
+      "px": 12,
+      "py": 12,
+      "loop": false,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "O_Drop",
+      "n": 8,
+      "w": 20,
+      "h": 149,
+      "cols": 8,
+      "px": 9,
+      "py": 135,
+      "loop": false,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "O_Drum",
+      "n": 18,
+      "w": 296,
+      "h": 190,
+      "cols": 6,
+      "px": 146,
+      "py": 93,
+      "loop": false,
+      "ground": true,
+      "important": false
+    },
+    {
+      "key": "O_Execute",
+      "n": 11,
+      "w": 111,
+      "h": 132,
+      "cols": 11,
+      "px": 74,
+      "py": 62,
+      "loop": false,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "O_Fan",
+      "n": 11,
+      "w": 59,
+      "h": 73,
+      "cols": 11,
+      "px": 28,
+      "py": 36,
+      "loop": false,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "O_Fangs",
+      "n": 19,
+      "w": 189,
+      "h": 134,
+      "cols": 10,
+      "px": 92,
+      "py": 65,
+      "loop": false,
+      "ground": true,
+      "important": false
+    },
+    {
+      "key": "O_Fence",
+      "n": 20,
+      "w": 212,
+      "h": 201,
+      "cols": 9,
+      "px": 107,
+      "py": 134,
+      "loop": false,
+      "ground": true,
+      "important": false
+    },
+    {
+      "key": "O_Flag",
+      "n": 24,
+      "w": 83,
+      "h": 118,
+      "cols": 24,
+      "px": 22,
+      "py": 106,
+      "loop": true,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "O_Fog",
+      "n": 24,
+      "w": 203,
+      "h": 135,
+      "cols": 10,
+      "px": 101,
+      "py": 67,
+      "loop": true,
+      "ground": true,
+      "important": false
+    },
+    {
+      "key": "O_Funeral",
+      "n": 12,
+      "w": 70,
+      "h": 29,
+      "cols": 12,
+      "px": 35,
+      "py": 14,
+      "loop": true,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "O_Fury",
+      "n": 24,
+      "w": 177,
+      "h": 117,
+      "cols": 11,
+      "px": 88,
+      "py": 58,
+      "loop": true,
+      "ground": true,
+      "important": false
+    },
+    {
+      "key": "O_Grave",
+      "n": 14,
+      "w": 38,
+      "h": 33,
+      "cols": 14,
+      "px": 16,
+      "py": 19,
+      "loop": false,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "O_Haste",
+      "n": 14,
+      "w": 25,
+      "h": 23,
+      "cols": 14,
+      "px": 10,
+      "py": 8,
+      "loop": false,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "O_Heal",
+      "n": 12,
+      "w": 40,
+      "h": 19,
+      "cols": 12,
+      "px": 30,
+      "py": 9,
+      "loop": true,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "O_Hook",
+      "n": 12,
+      "w": 58,
+      "h": 25,
+      "cols": 12,
+      "px": 29,
+      "py": 11,
+      "loop": true,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "O_Horn",
+      "n": 16,
+      "w": 73,
+      "h": 31,
+      "cols": 16,
+      "px": 33,
+      "py": 26,
+      "loop": false,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "O_HotFence",
+      "n": 20,
+      "w": 212,
+      "h": 201,
+      "cols": 9,
+      "px": 107,
+      "py": 134,
+      "loop": false,
+      "ground": true,
+      "important": false
+    },
+    {
+      "key": "O_Lance",
+      "n": 12,
+      "w": 86,
+      "h": 22,
+      "cols": 12,
+      "px": 43,
+      "py": 11,
+      "loop": true,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "O_Lock",
+      "n": 16,
+      "w": 57,
+      "h": 25,
+      "cols": 16,
+      "px": 27,
+      "py": 12,
+      "loop": false,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "O_Mane",
+      "n": 16,
+      "w": 92,
+      "h": 29,
+      "cols": 16,
+      "px": 43,
+      "py": 12,
+      "loop": false,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "O_Mend",
+      "n": 14,
+      "w": 28,
+      "h": 28,
+      "cols": 14,
+      "px": 11,
+      "py": 11,
+      "loop": false,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "O_Merge",
+      "n": 12,
+      "w": 78,
+      "h": 28,
+      "cols": 12,
+      "px": 39,
+      "py": 14,
+      "loop": true,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "O_Mist",
+      "n": 24,
+      "w": 154,
+      "h": 106,
+      "cols": 13,
+      "px": 76,
+      "py": 52,
+      "loop": true,
+      "ground": true,
+      "important": false
+    },
+    {
+      "key": "O_Pillar",
+      "n": 24,
+      "w": 67,
+      "h": 118,
+      "cols": 24,
+      "px": 33,
+      "py": 91,
+      "loop": true,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "O_Pin",
+      "n": 16,
+      "w": 57,
+      "h": 38,
+      "cols": 16,
+      "px": 27,
+      "py": 25,
+      "loop": false,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "O_Plate",
+      "n": 16,
+      "w": 92,
+      "h": 29,
+      "cols": 16,
+      "px": 43,
+      "py": 12,
+      "loop": false,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "O_Quake",
+      "n": 12,
+      "w": 115,
+      "h": 63,
+      "cols": 12,
+      "px": 61,
+      "py": 31,
+      "loop": false,
+      "ground": true,
+      "important": false
+    },
+    {
+      "key": "O_Red",
+      "n": 11,
+      "w": 59,
+      "h": 53,
+      "cols": 11,
+      "px": 36,
+      "py": 17,
+      "loop": false,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "O_Return",
+      "n": 11,
+      "w": 37,
+      "h": 44,
+      "cols": 11,
+      "px": 21,
+      "py": 18,
+      "loop": false,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "O_Roar",
+      "n": 18,
+      "w": 217,
+      "h": 147,
+      "cols": 9,
+      "px": 108,
+      "py": 73,
+      "loop": false,
+      "ground": true,
+      "important": false
+    },
+    {
+      "key": "O_Shard",
+      "n": 12,
+      "w": 29,
+      "h": 22,
+      "cols": 12,
+      "px": 9,
+      "py": 11,
+      "loop": true,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "O_Shoulder",
+      "n": 16,
+      "w": 138,
+      "h": 29,
+      "cols": 14,
+      "px": 66,
+      "py": 12,
+      "loop": false,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "O_Slash",
+      "n": 11,
+      "w": 49,
+      "h": 47,
+      "cols": 11,
+      "px": 31,
+      "py": 14,
+      "loop": false,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "O_Slow",
+      "n": 14,
+      "w": 25,
+      "h": 23,
+      "cols": 14,
+      "px": 10,
+      "py": 4,
+      "loop": false,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "O_Speed",
+      "n": 10,
+      "w": 49,
+      "h": 22,
+      "cols": 10,
+      "px": 31,
+      "py": 11,
+      "loop": true,
+      "ground": true,
+      "important": false
+    },
+    {
+      "key": "O_Straight",
+      "n": 11,
+      "w": 59,
+      "h": 53,
+      "cols": 11,
+      "px": 36,
+      "py": 17,
+      "loop": false,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "O_Stream",
+      "n": 12,
+      "w": 40,
+      "h": 19,
+      "cols": 12,
+      "px": 30,
+      "py": 9,
+      "loop": true,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "O_Stumble",
+      "n": 14,
+      "w": 25,
+      "h": 23,
+      "cols": 14,
+      "px": 10,
+      "py": 4,
+      "loop": false,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "O_Taunt",
+      "n": 14,
+      "w": 33,
+      "h": 23,
+      "cols": 14,
+      "px": 14,
+      "py": 9,
+      "loop": false,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "O_Tether",
+      "n": 10,
+      "w": 113,
+      "h": 19,
+      "cols": 10,
+      "px": 56,
+      "py": 9,
+      "loop": false,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "O_Volley",
+      "n": 12,
+      "w": 58,
+      "h": 22,
+      "cols": 12,
+      "px": 29,
+      "py": 11,
+      "loop": true,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "O_Wing",
+      "n": 16,
+      "w": 36,
+      "h": 25,
+      "cols": 16,
+      "px": 17,
+      "py": 11,
+      "loop": false,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "O_WingLock",
+      "n": 16,
+      "w": 57,
+      "h": 25,
+      "cols": 16,
+      "px": 27,
+      "py": 12,
+      "loop": false,
+      "ground": false,
+      "important": false
+    },
+    {
+      "key": "O_Wink",
+      "n": 14,
+      "w": 36,
+      "h": 36,
+      "cols": 14,
+      "px": 17,
+      "py": 17,
+      "loop": false,
+      "ground": false,
+      "important": false
+    }
+  ],
+  "skills": [
+    {
+      "id": "H1-A1",
+      "events": [
+        {
+          "key": "H_Line",
+          "at": 30,
+          "from": "C",
+          "x": 16,
+          "y": 0,
+          "n": 12,
+          "to": "",
+          "dy": -25,
+          "span": 0
+        },
+        {
+          "key": "H_Line",
+          "at": 30,
+          "from": "A0",
+          "x": 16,
+          "y": 0,
+          "n": 12,
+          "to": "",
+          "dy": -25,
+          "span": 0
+        },
+        {
+          "key": "H_Line",
+          "at": 30,
+          "from": "A1",
+          "x": 16,
+          "y": 0,
+          "n": 12,
+          "to": "",
+          "dy": -25,
+          "span": 0
+        }
+      ]
+    },
+    {
+      "id": "H1-A2",
+      "events": [
+        {
+          "key": "H_Bastion",
+          "at": 30,
+          "from": "C",
+          "x": 0,
+          "y": -29,
+          "n": 150,
+          "to": "",
+          "dy": -25,
+          "span": 0
+        }
+      ]
+    },
+    {
+      "id": "H1-B1",
+      "events": [
+        {
+          "key": "H_Cut",
+          "at": 28,
+          "from": "C",
+          "x": 4,
+          "y": -26,
+          "n": 9,
+          "to": "",
+          "dy": -25,
+          "span": 0
+        },
+        {
+          "key": "H_Back",
+          "at": 39,
+          "from": "C",
+          "x": 4,
+          "y": -26,
+          "n": 9,
+          "to": "",
+          "dy": -25,
+          "span": 0
+        }
+      ]
+    },
+    {
+      "id": "H1-B2",
+      "events": [
+        {
+          "key": "H_Sweep",
+          "at": 29,
+          "from": "C",
+          "x": 0,
+          "y": -19,
+          "n": 9,
+          "to": "",
+          "dy": -25,
+          "span": 0
+        }
+      ]
+    },
+    {
+      "id": "H1-B3",
+      "events": [
+        {
+          "key": "H_Turn",
+          "at": 28,
+          "from": "C",
+          "x": 0,
+          "y": -22,
+          "n": 9,
+          "to": "",
+          "dy": -25,
+          "span": 0
+        },
+        {
+          "key": "H_Reverse",
+          "at": 39,
+          "from": "C",
+          "x": 0,
+          "y": -20,
+          "n": 9,
+          "to": "",
+          "dy": -25,
+          "span": 0
+        }
+      ]
+    },
+    {
+      "id": "H2-A1",
+      "events": [
+        {
+          "key": "H2_Fanfare",
+          "at": 29,
+          "from": "C",
+          "x": 0,
+          "y": -55,
+          "n": 11,
+          "to": "",
+          "dy": -25,
+          "span": 0
+        },
+        {
+          "key": "H_Wall",
+          "at": 30,
+          "from": "C",
+          "x": 17,
+          "y": 0,
+          "n": 12,
+          "to": "",
+          "dy": -25,
+          "span": 0
+        },
+        {
+          "key": "H_Gilt",
+          "at": 30,
+          "from": "C",
+          "x": 0,
+          "y": -29,
+          "n": 150,
+          "to": "",
+          "dy": -25,
+          "span": 0
+        },
+        {
+          "key": "H_Wall",
+          "at": 30,
+          "from": "A0",
+          "x": 17,
+          "y": 0,
+          "n": 12,
+          "to": "",
+          "dy": -25,
+          "span": 0
+        },
+        {
+          "key": "H_Gilt",
+          "at": 30,
+          "from": "A0",
+          "x": 0,
+          "y": -29,
+          "n": 150,
+          "to": "",
+          "dy": -25,
+          "span": 0
+        },
+        {
+          "key": "H_Wall",
+          "at": 30,
+          "from": "A1",
+          "x": 17,
+          "y": 0,
+          "n": 12,
+          "to": "",
+          "dy": -25,
+          "span": 0
+        },
+        {
+          "key": "H_Gilt",
+          "at": 30,
+          "from": "A1",
+          "x": 0,
+          "y": -29,
+          "n": 150,
+          "to": "",
+          "dy": -25,
+          "span": 0
+        },
+        {
+          "key": "H_Wall",
+          "at": 30,
+          "from": "A2",
+          "x": 17,
+          "y": 0,
+          "n": 12,
+          "to": "",
+          "dy": -25,
+          "span": 0
+        },
+        {
+          "key": "H_Gilt",
+          "at": 30,
+          "from": "A2",
+          "x": 0,
+          "y": -29,
+          "n": 150,
+          "to": "",
+          "dy": -25,
+          "span": 0
+        },
+        {
+          "key": "H_Wall",
+          "at": 30,
+          "from": "A3",
+          "x": 17,
+          "y": 0,
+          "n": 12,
+          "to": "",
+          "dy": -25,
+          "span": 0
+        },
+        {
+          "key": "H_Gilt",
+          "at": 30,
+          "from": "A3",
+          "x": 0,
+          "y": -29,
+          "n": 150,
+          "to": "",
+          "dy": -25,
+          "span": 0
+        },
+        {
+          "key": "H_Wall",
+          "at": 30,
+          "from": "A4",
+          "x": 17,
+          "y": 0,
+          "n": 12,
+          "to": "",
+          "dy": -25,
+          "span": 0
+        },
+        {
+          "key": "H_Gilt",
+          "at": 30,
+          "from": "A4",
+          "x": 0,
+          "y": -29,
+          "n": 150,
+          "to": "",
+          "dy": -25,
+          "span": 0
+        },
+        {
+          "key": "H2_Guard",
+          "at": 32,
+          "from": "A0",
+          "x": 0,
+          "y": -29,
+          "n": 11,
+          "to": "",
+          "dy": -25,
+          "span": 0
+        },
+        {
+          "key": "H2_Guard",
+          "at": 32,
+          "from": "A1",
+          "x": 0,
+          "y": -29,
+          "n": 11,
+          "to": "",
+          "dy": -25,
+          "span": 0
+        },
+        {
+          "key": "H2_Guard",
+          "at": 32,
+          "from": "A2",
+          "x": 0,
+          "y": -29,
+          "n": 11,
+          "to": "",
+          "dy": -25,
+          "span": 0
+        },
+        {
+          "key": "H2_Guard",
+          "at": 32,
+          "from": "A3",
+          "x": 0,
+          "y": -29,
+          "n": 11,
+          "to": "",
+          "dy": -25,
+          "span": 0
+        }
+      ]
+    },
+    {
+      "id": "H2-B1",
+      "events": [
+        {
+          "key": "H_Banner",
+          "at": 24,
+          "from": "C",
+          "x": 24,
+          "y": -1,
+          "n": 14,
+          "to": "",
+          "dy": -25,
+          "span": 0
+        },
+        {
+          "key": "H_Arrival",
+          "at": 29,
+          "from": "G0",
+          "x": 8,
+          "y": 0,
+          "n": 12,
+          "to": "",
+          "dy": -25,
+          "span": 0
+        },
+        {
+          "key": "H_Arrival",
+          "at": 29,
+          "from": "G1",
+          "x": 8,
+          "y": 0,
+          "n": 12,
+          "to": "",
+          "dy": -25,
+          "span": 0
+        }
+      ]
+    },
+    {
+      "id": "H2-B2",
+      "events": [
+        {
+          "key": "H_Banner",
+          "at": 24,
+          "from": "C",
+          "x": 24,
+          "y": -1,
+          "n": 14,
+          "to": "",
+          "dy": -25,
+          "span": 0
+        },
+        {
+          "key": "H_RoyalSeal",
+          "at": 28,
+          "from": "P",
+          "x": 0,
+          "y": 0,
+          "n": 20,
+          "to": "",
+          "dy": -25,
+          "span": 0
+        },
+        {
+          "key": "H_Arrival",
+          "at": 29,
+          "from": "G0",
+          "x": 8,
+          "y": 0,
+          "n": 12,
+          "to": "",
+          "dy": -25,
+          "span": 0
+        },
+        {
+          "key": "H_Arrival",
+          "at": 29,
+          "from": "G1",
+          "x": 8,
+          "y": 0,
+          "n": 12,
+          "to": "",
+          "dy": -25,
+          "span": 0
+        },
+        {
+          "key": "H_Arrival",
+          "at": 29,
+          "from": "G2",
+          "x": 8,
+          "y": 0,
+          "n": 12,
+          "to": "",
+          "dy": -25,
+          "span": 0
+        }
+      ]
+    },
+    {
+      "id": "H3-A1",
+      "events": [
+        {
+          "key": "H_Barding",
+          "at": 30,
+          "from": "C",
+          "x": 0,
+          "y": -29,
+          "n": 120,
+          "to": "",
+          "dy": -25,
+          "span": 0
+        }
+      ]
+    },
+    {
+      "id": "H3-A2",
+      "events": [
+        {
+          "key": "H_Barding",
+          "at": 30,
+          "from": "C",
+          "x": 0,
+          "y": -29,
+          "n": 150,
+          "to": "",
+          "dy": -25,
+          "span": 0
+        },
+        {
+          "key": "H2_Guard",
+          "at": 31,
+          "from": "A0",
+          "x": 0,
+          "y": -13,
+          "n": 11,
+          "to": "",
+          "dy": -25,
+          "span": 0
+        },
+        {
+          "key": "H2_Guard",
+          "at": 31,
+          "from": "A1",
+          "x": 0,
+          "y": -13,
+          "n": 11,
+          "to": "",
+          "dy": -25,
+          "span": 0
+        },
+        {
+          "key": "H2_Guard",
+          "at": 31,
+          "from": "A2",
+          "x": 0,
+          "y": -13,
+          "n": 11,
+          "to": "",
+          "dy": -25,
+          "span": 0
+        }
+      ]
+    },
+    {
+      "id": "H4-A1",
+      "events": [
+        {
+          "key": "H_BowTip",
+          "at": 25,
+          "from": "O",
+          "x": -10,
+          "y": -25,
+          "n": 5,
+          "to": "",
+          "dy": -25,
+          "span": 0
+        }
+      ]
+    },
+    {
+      "id": "H4-A2",
+      "events": [
+        {
+          "key": "H_Pierce",
+          "at": 30,
+          "from": "O",
+          "x": 0,
+          "y": 0,
+          "n": 13,
+          "to": "T0",
+          "dy": -25,
+          "span": 0
+        },
+        {
+          "key": "H_Crack",
+          "at": 43,
+          "from": "T0",
+          "x": 14,
+          "y": -29,
+          "n": 90,
+          "to": "",
+          "dy": -25,
+          "span": 0
+        }
+      ]
+    },
+    {
+      "id": "H4-B1",
+      "events": [
+        {
+          "key": "H_String",
+          "at": 30,
+          "from": "O",
+          "x": 0,
+          "y": 0,
+          "n": 1,
+          "to": "",
+          "dy": -25,
+          "span": 0
+        },
+        {
+          "key": "H_Arrow",
+          "at": 30,
+          "from": "O",
+          "x": 0,
+          "y": 0,
+          "n": 10,
+          "to": "T0",
+          "dy": -25,
+          "span": 0
+        },
+        {
+          "key": "H_Arrow",
+          "at": 33,
+          "from": "O",
+          "x": 0,
+          "y": 0,
+          "n": 10,
+          "to": "T0",
+          "dy": -25,
+          "span": 0
+        }
+      ]
+    },
+    {
+      "id": "H4-B2",
+      "events": [
+        {
+          "key": "H_String",
+          "at": 30,
+          "from": "O",
+          "x": 0,
+          "y": 0,
+          "n": 1,
+          "to": "",
+          "dy": -25,
+          "span": 0
+        }
+      ]
+    },
+    {
+      "id": "H4-B3",
+      "events": [
+        {
+          "key": "H_Fan",
+          "at": 30,
+          "from": "O",
+          "x": 0,
+          "y": 0,
+          "n": 13,
+          "to": "T0",
+          "dy": -25,
+          "span": 0
+        },
+        {
+          "key": "H_Fan",
+          "at": 30,
+          "from": "O",
+          "x": 0,
+          "y": 0,
+          "n": 13,
+          "to": "T1",
+          "dy": -25,
+          "span": 0
+        },
+        {
+          "key": "H_Fan",
+          "at": 30,
+          "from": "O",
+          "x": 0,
+          "y": 0,
+          "n": 13,
+          "to": "T2",
+          "dy": -25,
+          "span": 0
+        },
+        {
+          "key": "H_Fan",
+          "at": 30,
+          "from": "O",
+          "x": 0,
+          "y": 0,
+          "n": 13,
+          "to": "T3",
+          "dy": -25,
+          "span": 0
+        },
+        {
+          "key": "H_Fan",
+          "at": 30,
+          "from": "O",
+          "x": 0,
+          "y": 0,
+          "n": 13,
+          "to": "T4",
+          "dy": -25,
+          "span": 0
+        },
+        {
+          "key": "H_Fan",
+          "at": 30,
+          "from": "O",
+          "x": 0,
+          "y": 0,
+          "n": 13,
+          "to": "T5",
+          "dy": -25,
+          "span": 0
+        },
+        {
+          "key": "H_Fan",
+          "at": 30,
+          "from": "O",
+          "x": 0,
+          "y": 0,
+          "n": 13,
+          "to": "T6",
+          "dy": -25,
+          "span": 0
+        },
+        {
+          "key": "H_Fan",
+          "at": 30,
+          "from": "O",
+          "x": 0,
+          "y": 0,
+          "n": 13,
+          "to": "T7",
+          "dy": -25,
+          "span": 0
+        }
+      ]
+    },
+    {
+      "id": "H5-A1",
+      "events": [
+        {
+          "key": "H5_Ember",
+          "at": 30,
+          "from": "O",
+          "x": 0,
+          "y": 0,
+          "n": 13,
+          "to": "T0",
+          "dy": -25,
+          "span": 0
+        },
+        {
+          "key": "H_Bloom",
+          "at": 43,
+          "from": "T0",
+          "x": 0,
+          "y": -25,
+          "n": 13,
+          "to": "",
+          "dy": -25,
+          "span": 0
+        }
+      ]
+    },
+    {
+      "id": "H5-A2",
+      "events": [
+        {
+          "key": "H5_Ember",
+          "at": 30,
+          "from": "O",
+          "x": 0,
+          "y": 0,
+          "n": 14,
+          "to": "T0",
+          "dy": -25,
+          "span": 0
+        },
+        {
+          "key": "H_Coal",
+          "at": 40,
+          "from": "T0",
+          "x": 9,
+          "y": -23,
+          "n": 120,
+          "to": "",
+          "dy": -25,
+          "span": 0
+        },
+        {
+          "key": "H_Tick",
+          "at": 70,
+          "from": "T0",
+          "x": 9,
+          "y": -23,
+          "n": 8,
+          "to": "",
+          "dy": -25,
+          "span": 0
+        },
+        {
+          "key": "H_Tick",
+          "at": 100,
+          "from": "T0",
+          "x": 9,
+          "y": -23,
+          "n": 8,
+          "to": "",
+          "dy": -25,
+          "span": 0
+        },
+        {
+          "key": "H_Tick",
+          "at": 130,
+          "from": "T0",
+          "x": 9,
+          "y": -23,
+          "n": 8,
+          "to": "",
+          "dy": -25,
+          "span": 0
+        }
+      ]
+    },
+    {
+      "id": "H5-B1",
+      "events": [
+        {
+          "key": "H_Cone",
+          "at": 30,
+          "from": "O",
+          "x": 0,
+          "y": 0,
+          "n": 11,
+          "to": "T0",
+          "dy": -25,
+          "span": 0
+        },
+        {
+          "key": "H_Root",
+          "at": 41,
+          "from": "T0",
+          "x": 0,
+          "y": 0,
+          "n": 36,
+          "to": "",
+          "dy": -25,
+          "span": 0
+        }
+      ]
+    },
+    {
+      "id": "H5-B2",
+      "events": [
+        {
+          "key": "H_Frost",
+          "at": 20,
+          "from": "P",
+          "x": 0,
+          "y": 0,
+          "n": 21,
+          "to": "",
+          "dy": -25,
+          "span": 0
+        },
+        {
+          "key": "H_Pillars",
+          "at": 29,
+          "from": "P",
+          "x": 0,
+          "y": 0,
+          "n": 19,
+          "to": "",
+          "dy": -25,
+          "span": 0
+        },
+        {
+          "key": "H_Root",
+          "at": 30,
+          "from": "T0",
+          "x": 0,
+          "y": 0,
+          "n": 42,
+          "to": "",
+          "dy": -25,
+          "span": 0
+        },
+        {
+          "key": "H_Root",
+          "at": 30,
+          "from": "T1",
+          "x": 0,
+          "y": 0,
+          "n": 42,
+          "to": "",
+          "dy": -25,
+          "span": 0
+        },
+        {
+          "key": "H_Root",
+          "at": 30,
+          "from": "T2",
+          "x": 0,
+          "y": 0,
+          "n": 42,
+          "to": "",
+          "dy": -25,
+          "span": 0
+        },
+        {
+          "key": "H_Root",
+          "at": 30,
+          "from": "T3",
+          "x": 0,
+          "y": 0,
+          "n": 42,
+          "to": "",
+          "dy": -25,
+          "span": 0
+        },
+        {
+          "key": "H_Root",
+          "at": 30,
+          "from": "T4",
+          "x": 0,
+          "y": 0,
+          "n": 42,
+          "to": "",
+          "dy": -25,
+          "span": 0
+        }
+      ]
+    },
+    {
+      "id": "H6-A1",
+      "events": [
+        {
+          "key": "H_Slug",
+          "at": 30,
+          "from": "O",
+          "x": 0,
+          "y": 0,
+          "n": 7,
+          "to": "T0",
+          "dy": -25,
+          "span": 0
+        },
+        {
+          "key": "H_Crack",
+          "at": 37,
+          "from": "T0",
+          "x": 11,
+          "y": -29,
+          "n": 120,
+          "to": "",
+          "dy": -25,
+          "span": 0
+        },
+        {
+          "key": "H_Splinter",
+          "at": 37,
+          "from": "T0",
+          "x": 0,
+          "y": -25,
+          "n": 6,
+          "to": "T1",
+          "dy": -25,
+          "span": 0
+        },
+        {
+          "key": "H6_Chip",
+          "at": 37,
+          "from": "T0",
+          "x": 0,
+          "y": -25,
+          "n": 7,
+          "to": "",
+          "dy": -25,
+          "span": 0
+        }
+      ]
+    },
+    {
+      "id": "H6-B1",
+      "events": [
+        {
+          "key": "H_Ball",
+          "at": 30,
+          "from": "O",
+          "x": 0,
+          "y": 0,
+          "n": 9,
+          "to": "T0",
+          "dy": -25,
+          "span": 0
+        },
+        {
+          "key": "H_Slug",
+          "at": 30,
+          "from": "O",
+          "x": 0,
+          "y": 0,
+          "n": 6,
+          "to": "T1",
+          "dy": -25,
+          "span": 0
+        },
+        {
+          "key": "H_Slug",
+          "at": 30,
+          "from": "O",
+          "x": 0,
+          "y": 0,
+          "n": 6,
+          "to": "T2",
+          "dy": -25,
+          "span": 0
+        },
+        {
+          "key": "H_Slug",
+          "at": 30,
+          "from": "O",
+          "x": 0,
+          "y": 0,
+          "n": 6,
+          "to": "T3",
+          "dy": -25,
+          "span": 0
+        },
+        {
+          "key": "H_Slow",
+          "at": 36,
+          "from": "T1",
+          "x": 0,
+          "y": 0,
+          "n": 60,
+          "to": "",
+          "dy": -25,
+          "span": 0
+        },
+        {
+          "key": "H_Slow",
+          "at": 36,
+          "from": "T2",
+          "x": 0,
+          "y": 0,
+          "n": 60,
+          "to": "",
+          "dy": -25,
+          "span": 0
+        },
+        {
+          "key": "H_Slow",
+          "at": 36,
+          "from": "T3",
+          "x": 0,
+          "y": 0,
+          "n": 60,
+          "to": "",
+          "dy": -25,
+          "span": 0
+        }
+      ]
+    },
+    {
+      "id": "H7-A1",
+      "events": [
+        {
+          "key": "H_Rune",
+          "at": 30,
+          "from": "C",
+          "x": -10,
+          "y": -31,
+          "n": 180,
+          "to": "",
+          "dy": -25,
+          "span": 0
+        },
+        {
+          "key": "H_Aegis",
+          "at": 30,
+          "from": "C",
+          "x": 0,
+          "y": -32,
+          "n": 14,
+          "to": "",
+          "dy": -25,
+          "span": 0
+        }
+      ]
+    },
+    {
+      "id": "H7-B1",
+      "events": [
+        {
+          "key": "H_Gather",
+          "at": 15,
+          "from": "P",
+          "x": 0,
+          "y": -91,
+          "n": 15,
+          "to": "",
+          "dy": -25,
+          "span": 0
+        },
+        {
+          "key": "H_Flash",
+          "at": 30,
+          "from": "P",
+          "x": 0,
+          "y": -91,
+          "n": 9,
+          "to": "",
+          "dy": -25,
+          "span": 0
+        },
+        {
+          "key": "H_Shock",
+          "at": 30,
+          "from": "P",
+          "x": 0,
+          "y": 0,
+          "n": 12,
+          "to": "",
+          "dy": -25,
+          "span": 0
+        },
+        {
+          "key": "H_Fork",
+          "at": 30,
+          "from": "P",
+          "x": 0,
+          "y": -91,
+          "n": 7,
+          "to": "T0",
+          "dy": -25,
+          "span": 64
+        },
+        {
+          "key": "H_Fork",
+          "at": 30,
+          "from": "P",
+          "x": 0,
+          "y": -91,
+          "n": 7,
+          "to": "T1",
+          "dy": -25,
+          "span": 64
+        },
+        {
+          "key": "H_Fork",
+          "at": 30,
+          "from": "P",
+          "x": 0,
+          "y": -91,
+          "n": 7,
+          "to": "T2",
+          "dy": -25,
+          "span": 64
+        },
+        {
+          "key": "H_Pulse",
+          "at": 30,
+          "from": "P",
+          "x": 0,
+          "y": -91,
+          "n": 9,
+          "to": "",
+          "dy": -25,
+          "span": 0
+        }
+      ]
+    },
+    {
+      "id": "E1-A1",
+      "events": [
+        {
+          "key": "E_LeafArrow",
+          "from": "O",
+          "at": 30,
+          "n": 13,
+          "x": 0,
+          "y": 0,
+          "to": "T0",
+          "dy": -20,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "E_LeafArrow",
+          "from": "T0",
+          "at": 43,
+          "n": 6,
+          "x": 0,
+          "y": -20,
+          "to": "T1",
+          "dy": -20,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "E_Leaf",
+          "from": "C",
+          "at": 49,
+          "n": 120,
+          "x": 15,
+          "y": -39,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        }
+      ]
+    },
+    {
+      "id": "E1-A2",
+      "events": [
+        {
+          "key": "E_Spine",
+          "from": "O",
+          "at": 30,
+          "n": 13,
+          "x": 0,
+          "y": 0,
+          "to": "T0",
+          "dy": -20,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "E_Spine",
+          "from": "T0",
+          "at": 43,
+          "n": 6,
+          "x": 0,
+          "y": -20,
+          "to": "T1",
+          "dy": -20,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "E_Spine",
+          "from": "T1",
+          "at": 49,
+          "n": 6,
+          "x": 0,
+          "y": -20,
+          "to": "T2",
+          "dy": -20,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "E_Refresh",
+          "from": "C",
+          "at": 55,
+          "n": 16,
+          "x": 17,
+          "y": -45,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        }
+      ]
+    },
+    {
+      "id": "E1-B1",
+      "events": [
+        {
+          "key": "E_Boot",
+          "from": "C",
+          "at": 30,
+          "n": 60,
+          "x": 0,
+          "y": -3,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        }
+      ]
+    },
+    {
+      "id": "E1-B2",
+      "events": [
+        {
+          "key": "E_Boot",
+          "from": "C",
+          "at": 15,
+          "n": 60,
+          "x": 0,
+          "y": 0,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "E_Rain",
+          "from": "T0",
+          "at": 30,
+          "n": 16,
+          "x": -58,
+          "y": -126,
+          "to": "T0",
+          "dy": -15,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "E_Rain",
+          "from": "T1",
+          "at": 30,
+          "n": 16,
+          "x": -58,
+          "y": -126,
+          "to": "T1",
+          "dy": -15,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "E_Rain",
+          "from": "T2",
+          "at": 30,
+          "n": 16,
+          "x": -58,
+          "y": -126,
+          "to": "T2",
+          "dy": -15,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "E_Feather",
+          "from": "T0",
+          "at": 42,
+          "n": 16,
+          "x": -58,
+          "y": -126,
+          "to": "T0",
+          "dy": -15,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "E_Feather",
+          "from": "T1",
+          "at": 42,
+          "n": 16,
+          "x": -58,
+          "y": -126,
+          "to": "T1",
+          "dy": -15,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "E_Feather",
+          "from": "T2",
+          "at": 42,
+          "n": 16,
+          "x": -58,
+          "y": -126,
+          "to": "T2",
+          "dy": -15,
+          "arc": 0,
+          "span": 0
+        }
+      ]
+    },
+    {
+      "id": "E2-A1",
+      "events": [
+        {
+          "key": "E_Bind",
+          "from": "T0",
+          "at": 30,
+          "n": 45,
+          "x": 0,
+          "y": 0,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        }
+      ]
+    },
+    {
+      "id": "E2-A2",
+      "events": [
+        {
+          "key": "E_Grass",
+          "from": "P",
+          "at": 30,
+          "n": 180,
+          "x": 0,
+          "y": 0,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "E_Mesh",
+          "from": "P",
+          "at": 30,
+          "n": 120,
+          "x": 0,
+          "y": 0,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "E_Bind",
+          "from": "T0",
+          "at": 32,
+          "n": 45,
+          "x": 0,
+          "y": 0,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "E_Bind",
+          "from": "T1",
+          "at": 44,
+          "n": 45,
+          "x": 0,
+          "y": 0,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "E_Bind",
+          "from": "T2",
+          "at": 56,
+          "n": 45,
+          "x": 0,
+          "y": 0,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        }
+      ]
+    },
+    {
+      "id": "E2-B1",
+      "events": [
+        {
+          "key": "E_Silver",
+          "from": "C",
+          "at": 30,
+          "n": 12,
+          "x": 0,
+          "y": -21,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "E_Circle",
+          "from": "C",
+          "at": 31,
+          "n": 119,
+          "x": 0,
+          "y": -23,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        }
+      ]
+    },
+    {
+      "id": "E2-B2",
+      "events": [
+        {
+          "key": "E_Silver",
+          "from": "C",
+          "at": 30,
+          "n": 16,
+          "x": 0,
+          "y": -30,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "E_Silver",
+          "from": "A0",
+          "at": 30,
+          "n": 16,
+          "x": 0,
+          "y": -30,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "E_Silver",
+          "from": "A1",
+          "at": 30,
+          "n": 16,
+          "x": 0,
+          "y": -30,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "E_Slow",
+          "from": "T0",
+          "at": 30,
+          "n": 90,
+          "x": 10,
+          "y": -22,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "E_Slow",
+          "from": "T1",
+          "at": 30,
+          "n": 90,
+          "x": 10,
+          "y": -22,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "E_Circle",
+          "from": "C",
+          "at": 31,
+          "n": 119,
+          "x": 0,
+          "y": -23,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "E_Circle",
+          "from": "A0",
+          "at": 31,
+          "n": 119,
+          "x": 0,
+          "y": -23,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "E_Circle",
+          "from": "A1",
+          "at": 31,
+          "n": 119,
+          "x": 0,
+          "y": -23,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        }
+      ]
+    },
+    {
+      "id": "E3-A1",
+      "events": [
+        {
+          "key": "E_Cage",
+          "from": "T0",
+          "at": 30,
+          "n": 45,
+          "x": 0,
+          "y": 0,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "E_Cage",
+          "from": "T1",
+          "at": 30,
+          "n": 45,
+          "x": 0,
+          "y": 0,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "E_Cage",
+          "from": "T2",
+          "at": 30,
+          "n": 45,
+          "x": 0,
+          "y": 0,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        }
+      ]
+    },
+    {
+      "id": "E3-B1",
+      "events": [
+        {
+          "key": "E_Root",
+          "from": "C",
+          "at": 30,
+          "n": 14,
+          "x": 0,
+          "y": 0,
+          "to": "T0",
+          "dy": 0,
+          "arc": 0,
+          "span": 96
+        },
+        {
+          "key": "E_Lock",
+          "from": "T0",
+          "at": 30,
+          "n": 45,
+          "x": 0,
+          "y": 0,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "E_Root",
+          "from": "C",
+          "at": 30,
+          "n": 14,
+          "x": 0,
+          "y": 0,
+          "to": "T1",
+          "dy": 0,
+          "arc": 0,
+          "span": 96
+        },
+        {
+          "key": "E_Lock",
+          "from": "T1",
+          "at": 30,
+          "n": 45,
+          "x": 0,
+          "y": 0,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "E_Root",
+          "from": "C",
+          "at": 30,
+          "n": 14,
+          "x": 0,
+          "y": 0,
+          "to": "T2",
+          "dy": 0,
+          "arc": 0,
+          "span": 96
+        },
+        {
+          "key": "E_Lock",
+          "from": "T2",
+          "at": 30,
+          "n": 45,
+          "x": 0,
+          "y": 0,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "E_Mane",
+          "from": "C",
+          "at": 30,
+          "n": 90,
+          "x": -18,
+          "y": -51,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        }
+      ]
+    },
+    {
+      "id": "E3-B2",
+      "events": [
+        {
+          "key": "E_Canopy",
+          "from": "C",
+          "at": 26,
+          "n": 24,
+          "x": 0,
+          "y": 0,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "E_Edge",
+          "from": "C",
+          "at": 30,
+          "n": 120,
+          "x": 0,
+          "y": 0,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "E_BigCircle",
+          "from": "C",
+          "at": 30,
+          "n": 120,
+          "x": 0,
+          "y": -39,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "E_Circle",
+          "from": "A0",
+          "at": 30,
+          "n": 120,
+          "x": 0,
+          "y": -23,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "E_Circle",
+          "from": "A1",
+          "at": 30,
+          "n": 120,
+          "x": 0,
+          "y": -23,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "E_Circle",
+          "from": "A2",
+          "at": 30,
+          "n": 120,
+          "x": 0,
+          "y": -23,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "E_Bud",
+          "from": "T0",
+          "at": 62,
+          "n": 13,
+          "x": 0,
+          "y": -20,
+          "to": "P",
+          "dy": -33,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "E_Shards",
+          "from": "P",
+          "at": 75,
+          "n": 11,
+          "x": 0,
+          "y": -33,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        }
+      ]
+    },
+    {
+      "id": "E4-A2",
+      "events": [
+        {
+          "key": "E_Garden",
+          "from": "A0",
+          "at": 30,
+          "n": 150,
+          "x": 0,
+          "y": 0,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "E_Flowers",
+          "from": "A0",
+          "at": 30,
+          "n": 150,
+          "x": 0,
+          "y": 0,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        }
+      ]
+    },
+    {
+      "id": "E4-B2",
+      "events": [
+        {
+          "key": "E_Grand",
+          "from": "C",
+          "at": 23,
+          "n": 18,
+          "x": -38,
+          "y": -39,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "E_Haste",
+          "from": "C",
+          "at": 31,
+          "n": 119,
+          "x": 9,
+          "y": -23,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        }
+      ]
+    },
+    {
+      "id": "E5-A1",
+      "events": [
+        {
+          "key": "E_Column",
+          "from": "A0",
+          "at": 30,
+          "n": 17,
+          "x": 0,
+          "y": 0,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "E_Mark",
+          "from": "A0",
+          "at": 42,
+          "n": 55,
+          "x": 14,
+          "y": -22,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "E_Leaf",
+          "from": "A0",
+          "at": 97,
+          "n": 14,
+          "x": 0,
+          "y": -24,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        }
+      ]
+    },
+    {
+      "id": "E5-A2",
+      "events": [
+        {
+          "key": "E_Moon",
+          "from": "C",
+          "at": 27,
+          "n": 23,
+          "x": 0,
+          "y": 0,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "E_Circle",
+          "from": "A0",
+          "at": 30,
+          "n": 90,
+          "x": 0,
+          "y": -23,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "E_Leaf",
+          "from": "A0",
+          "at": 30,
+          "n": 14,
+          "x": 0,
+          "y": -24,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "E_Circle",
+          "from": "A1",
+          "at": 30,
+          "n": 90,
+          "x": 0,
+          "y": -23,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "E_Leaf",
+          "from": "A1",
+          "at": 30,
+          "n": 14,
+          "x": 0,
+          "y": -24,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "E_Circle",
+          "from": "A2",
+          "at": 30,
+          "n": 90,
+          "x": 0,
+          "y": -23,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "E_Leaf",
+          "from": "A2",
+          "at": 30,
+          "n": 14,
+          "x": 0,
+          "y": -24,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "E_Column",
+          "from": "A0",
+          "at": 37,
+          "n": 17,
+          "x": 0,
+          "y": 0,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "E_Mark",
+          "from": "A0",
+          "at": 39,
+          "n": 16,
+          "x": 0,
+          "y": -8,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "E_Mark",
+          "from": "A1",
+          "at": 39,
+          "n": 16,
+          "x": 0,
+          "y": -8,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "E_Mark",
+          "from": "A2",
+          "at": 39,
+          "n": 16,
+          "x": 0,
+          "y": -8,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        }
+      ]
+    },
+    {
+      "id": "E5-B1",
+      "events": [
+        {
+          "key": "E_Break",
+          "from": "A0",
+          "at": 30,
+          "n": 16,
+          "x": 0,
+          "y": 0,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "E_Dawn",
+          "from": "A0",
+          "at": 30,
+          "n": 90,
+          "x": 10,
+          "y": -21,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "E_Dawn",
+          "from": "A1",
+          "at": 30,
+          "n": 90,
+          "x": 10,
+          "y": -21,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        }
+      ]
+    },
+    {
+      "id": "E5-B2",
+      "events": [
+        {
+          "key": "E_Morning",
+          "from": "O",
+          "at": 30,
+          "n": 22,
+          "x": 0,
+          "y": 0,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "E_Comet",
+          "from": "O",
+          "at": 43,
+          "n": 13,
+          "x": 0,
+          "y": -48,
+          "to": "A0",
+          "dy": -28,
+          "arc": 21,
+          "span": 0
+        },
+        {
+          "key": "E_Comet",
+          "from": "O",
+          "at": 43,
+          "n": 13,
+          "x": 0,
+          "y": -48,
+          "to": "A1",
+          "dy": -28,
+          "arc": 13,
+          "span": 0
+        },
+        {
+          "key": "E_Comet",
+          "from": "O",
+          "at": 43,
+          "n": 13,
+          "x": 0,
+          "y": -48,
+          "to": "A2",
+          "dy": -28,
+          "arc": 31,
+          "span": 0
+        },
+        {
+          "key": "E_Arrival",
+          "from": "A0",
+          "at": 56,
+          "n": 12,
+          "x": 0,
+          "y": -28,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "E_Thread",
+          "from": "A0",
+          "at": 56,
+          "n": 8,
+          "x": 0,
+          "y": -28,
+          "to": "A1",
+          "dy": -28,
+          "arc": 0,
+          "span": 96
+        },
+        {
+          "key": "E_Arrival",
+          "from": "A1",
+          "at": 56,
+          "n": 12,
+          "x": 0,
+          "y": -28,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "E_Thread",
+          "from": "A1",
+          "at": 56,
+          "n": 8,
+          "x": 0,
+          "y": -28,
+          "to": "A2",
+          "dy": -28,
+          "arc": 0,
+          "span": 96
+        },
+        {
+          "key": "E_Arrival",
+          "from": "A2",
+          "at": 56,
+          "n": 12,
+          "x": 0,
+          "y": -28,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "E_Thread",
+          "from": "A2",
+          "at": 56,
+          "n": 8,
+          "x": 0,
+          "y": -28,
+          "to": "A0",
+          "dy": -28,
+          "arc": 0,
+          "span": 96
+        },
+        {
+          "key": "E_Spark",
+          "from": "A0",
+          "at": 74,
+          "n": 13,
+          "x": 12,
+          "y": -28,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "E_Spark",
+          "from": "A1",
+          "at": 74,
+          "n": 13,
+          "x": 12,
+          "y": -28,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "E_Spark",
+          "from": "A2",
+          "at": 74,
+          "n": 13,
+          "x": 12,
+          "y": -28,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "E_Spark",
+          "from": "A0",
+          "at": 110,
+          "n": 13,
+          "x": 12,
+          "y": -28,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "E_Spark",
+          "from": "A1",
+          "at": 110,
+          "n": 13,
+          "x": 12,
+          "y": -28,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "E_Spark",
+          "from": "A2",
+          "at": 110,
+          "n": 13,
+          "x": 12,
+          "y": -28,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "E_Spark",
+          "from": "A0",
+          "at": 146,
+          "n": 13,
+          "x": 12,
+          "y": -28,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "E_Spark",
+          "from": "A1",
+          "at": 146,
+          "n": 13,
+          "x": 12,
+          "y": -28,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "E_Spark",
+          "from": "A2",
+          "at": 146,
+          "n": 13,
+          "x": 12,
+          "y": -28,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        }
+      ]
+    },
+    {
+      "id": "E6-A1",
+      "events": [
+        {
+          "key": "E_Paw",
+          "from": "T0",
+          "at": 30,
+          "n": 13,
+          "x": -14,
+          "y": 8,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "E_Lock",
+          "from": "T0",
+          "at": 30,
+          "n": 30,
+          "x": 0,
+          "y": 0,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "E_Paw",
+          "from": "T1",
+          "at": 30,
+          "n": 13,
+          "x": -14,
+          "y": 8,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        }
+      ]
+    },
+    {
+      "id": "E6-A2",
+      "events": [
+        {
+          "key": "E_Roar",
+          "from": "C",
+          "at": 30,
+          "n": 20,
+          "x": 27,
+          "y": -19,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "E_Mane",
+          "from": "C",
+          "at": 30,
+          "n": 16,
+          "x": 4,
+          "y": -31,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "E_Slow",
+          "from": "T0",
+          "at": 30,
+          "n": 90,
+          "x": 10,
+          "y": -22,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "E_Slow",
+          "from": "T1",
+          "at": 30,
+          "n": 90,
+          "x": 10,
+          "y": -22,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "E_Slow",
+          "from": "T2",
+          "at": 30,
+          "n": 90,
+          "x": 10,
+          "y": -22,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        }
+      ]
+    },
+    {
+      "id": "E6-B1",
+      "events": [
+        {
+          "key": "E_Armor",
+          "from": "C",
+          "at": 30,
+          "n": 16,
+          "x": 0,
+          "y": -29,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "E_Armor",
+          "from": "A0",
+          "at": 30,
+          "n": 16,
+          "x": 0,
+          "y": -29,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "E_Armor",
+          "from": "A1",
+          "at": 30,
+          "n": 16,
+          "x": 0,
+          "y": -29,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "E_Circle",
+          "from": "A0",
+          "at": 30,
+          "n": 120,
+          "x": 0,
+          "y": -23,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        }
+      ]
+    },
+    {
+      "id": "E7-A1",
+      "events": [
+        {
+          "key": "E_WindField",
+          "from": "P",
+          "at": 30,
+          "n": 60,
+          "x": 0,
+          "y": 0,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "E_Vortex",
+          "from": "P",
+          "at": 30,
+          "n": 60,
+          "x": 0,
+          "y": -4,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        }
+      ]
+    },
+    {
+      "id": "E7-B1",
+      "events": [
+        {
+          "key": "E_Blade",
+          "from": "O",
+          "at": 30,
+          "n": 14,
+          "x": 0,
+          "y": 0,
+          "to": "T0",
+          "dy": -20,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "E_Blade",
+          "from": "T0",
+          "at": 44,
+          "n": 9,
+          "x": 0,
+          "y": -20,
+          "to": "T1",
+          "dy": -20,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "E_Crack",
+          "from": "T0",
+          "at": 44,
+          "n": 120,
+          "x": -12,
+          "y": -26,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        }
+      ]
+    },
+    {
+      "id": "E7-B2",
+      "events": [
+        {
+          "key": "E_Sweep",
+          "from": "P",
+          "at": 26,
+          "n": 20,
+          "x": 0,
+          "y": -20,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "E_Refresh",
+          "from": "T0",
+          "at": 35,
+          "n": 16,
+          "x": -12,
+          "y": -26,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "E_Silk",
+          "from": "T0",
+          "at": 35,
+          "n": 9,
+          "x": -48,
+          "y": -22,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "E_Silk",
+          "from": "T1",
+          "at": 35,
+          "n": 9,
+          "x": -48,
+          "y": -22,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "E_Refresh",
+          "from": "T2",
+          "at": 35,
+          "n": 16,
+          "x": -12,
+          "y": -26,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "E_Silk",
+          "from": "T2",
+          "at": 35,
+          "n": 9,
+          "x": -48,
+          "y": -22,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "E_Silk",
+          "from": "T3",
+          "at": 35,
+          "n": 9,
+          "x": -48,
+          "y": -22,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        }
+      ]
+    },
+    {
+      "id": "O1-A1",
+      "events": [
+        {
+          "key": "O_Red",
+          "from": "T0",
+          "at": 30,
+          "n": 11,
+          "x": -12,
+          "y": -25,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "O_Slow",
+          "from": "T0",
+          "at": 30,
+          "n": 60,
+          "x": -15,
+          "y": -24,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        }
+      ]
+    },
+    {
+      "id": "O1-A2",
+      "events": [
+        {
+          "key": "O_Circle",
+          "from": "C",
+          "at": 30,
+          "n": 90,
+          "x": 0,
+          "y": -23,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "O_Fury",
+          "from": "C",
+          "at": 30,
+          "n": 90,
+          "x": 0,
+          "y": 0,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        }
+      ]
+    },
+    {
+      "id": "O1-B1",
+      "events": [
+        {
+          "key": "O_Speed",
+          "from": "C",
+          "at": 30,
+          "n": 60,
+          "x": -15,
+          "y": -5,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        }
+      ]
+    },
+    {
+      "id": "O1-B2",
+      "events": [
+        {
+          "key": "O_Speed",
+          "from": "C",
+          "at": 26,
+          "n": 12,
+          "x": -15,
+          "y": -9,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "O_Quake",
+          "from": "C",
+          "at": 38,
+          "n": 12,
+          "x": 0,
+          "y": 0,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "O_Stumble",
+          "from": "T0",
+          "at": 38,
+          "n": 60,
+          "x": 10,
+          "y": -6,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        }
+      ]
+    },
+    {
+      "id": "O1-B3",
+      "events": [
+        {
+          "key": "O_Speed",
+          "from": "C",
+          "at": 20,
+          "n": 12,
+          "x": -13,
+          "y": -5,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "O_Fan",
+          "from": "C",
+          "at": 40,
+          "n": 11,
+          "x": 38,
+          "y": -27,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "O_Circle",
+          "from": "C",
+          "at": 40,
+          "n": 90,
+          "x": 0,
+          "y": -23,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "O_Lock",
+          "from": "T0",
+          "at": 40,
+          "n": 30,
+          "x": 0,
+          "y": -3,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "O_Lock",
+          "from": "T1",
+          "at": 40,
+          "n": 30,
+          "x": 0,
+          "y": -3,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "O_Lock",
+          "from": "T2",
+          "at": 40,
+          "n": 30,
+          "x": 0,
+          "y": -3,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        }
+      ]
+    },
+    {
+      "id": "O2-A1",
+      "events": [
+        {
+          "key": "O_Drop",
+          "from": "P",
+          "at": 22,
+          "n": 8,
+          "x": 0,
+          "y": 0,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "O_Flag",
+          "from": "P",
+          "at": 30,
+          "n": 60,
+          "x": 0,
+          "y": 0,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "O_Quake",
+          "from": "P",
+          "at": 30,
+          "n": 12,
+          "x": 0,
+          "y": 0,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "O_Challenge",
+          "from": "P",
+          "at": 30,
+          "n": 18,
+          "x": 24,
+          "y": -58,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "O_Taunt",
+          "from": "T0",
+          "at": 30,
+          "n": 60,
+          "x": 0,
+          "y": -64,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "O_Taunt",
+          "from": "T1",
+          "at": 30,
+          "n": 60,
+          "x": 0,
+          "y": -64,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "O_Taunt",
+          "from": "T2",
+          "at": 30,
+          "n": 60,
+          "x": 0,
+          "y": -64,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "O_Shoulder",
+          "from": "C",
+          "at": 30,
+          "n": 90,
+          "x": 0,
+          "y": -52,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "O_Tether",
+          "from": "P",
+          "at": 35,
+          "n": 10,
+          "x": 23,
+          "y": -58,
+          "to": "T0",
+          "dy": -33,
+          "arc": 0,
+          "span": 96
+        },
+        {
+          "key": "O_Tether",
+          "from": "P",
+          "at": 35,
+          "n": 10,
+          "x": 23,
+          "y": -58,
+          "to": "T1",
+          "dy": -33,
+          "arc": 0,
+          "span": 96
+        },
+        {
+          "key": "O_Tether",
+          "from": "P",
+          "at": 35,
+          "n": 10,
+          "x": 23,
+          "y": -58,
+          "to": "T2",
+          "dy": -33,
+          "arc": 0,
+          "span": 96
+        }
+      ]
+    },
+    {
+      "id": "O2-B1",
+      "events": [
+        {
+          "key": "O_Horn",
+          "from": "C",
+          "at": 30,
+          "n": 120,
+          "x": 0,
+          "y": -61,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "O_Taunt",
+          "from": "T0",
+          "at": 34,
+          "n": 46,
+          "x": 0,
+          "y": -64,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "O_Taunt",
+          "from": "T1",
+          "at": 44,
+          "n": 46,
+          "x": 0,
+          "y": -64,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "O_Taunt",
+          "from": "T2",
+          "at": 54,
+          "n": 46,
+          "x": 0,
+          "y": -64,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        }
+      ]
+    },
+    {
+      "id": "O2-B2",
+      "events": [
+        {
+          "key": "O_Roar",
+          "from": "C",
+          "at": 30,
+          "n": 18,
+          "x": 0,
+          "y": 0,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "O_Haste",
+          "from": "A0",
+          "at": 30,
+          "n": 120,
+          "x": 14,
+          "y": -26,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "O_Haste",
+          "from": "A1",
+          "at": 30,
+          "n": 120,
+          "x": 14,
+          "y": -26,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "O_Haste",
+          "from": "A2",
+          "at": 30,
+          "n": 120,
+          "x": 14,
+          "y": -26,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "O_BigCircle",
+          "from": "C",
+          "at": 30,
+          "n": 120,
+          "x": 0,
+          "y": -39,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "O_Circle",
+          "from": "A0",
+          "at": 30,
+          "n": 120,
+          "x": 0,
+          "y": -23,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        }
+      ]
+    },
+    {
+      "id": "O3-A1",
+      "events": [
+        {
+          "key": "O_Red",
+          "from": "T0",
+          "at": 30,
+          "n": 11,
+          "x": -12,
+          "y": -25,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "O_Bead",
+          "from": "T0",
+          "at": 31,
+          "n": 7,
+          "x": 0,
+          "y": -25,
+          "to": "C",
+          "dy": -32,
+          "arc": 13,
+          "span": 0
+        },
+        {
+          "key": "O_Wink",
+          "from": "C",
+          "at": 38,
+          "n": 14,
+          "x": 18,
+          "y": -34,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        }
+      ]
+    },
+    {
+      "id": "O3-A2",
+      "events": [
+        {
+          "key": "O_Fangs",
+          "from": "C",
+          "at": 29,
+          "n": 19,
+          "x": 0,
+          "y": 0,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "O_Fog",
+          "from": "C",
+          "at": 30,
+          "n": 120,
+          "x": 0,
+          "y": 0,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "O_Stream",
+          "from": "T0",
+          "at": 34,
+          "n": 12,
+          "x": 0,
+          "y": -25,
+          "to": "C",
+          "dy": -34,
+          "arc": 15,
+          "span": 0
+        },
+        {
+          "key": "O_Stream",
+          "from": "T1",
+          "at": 34,
+          "n": 12,
+          "x": 0,
+          "y": -25,
+          "to": "C",
+          "dy": -34,
+          "arc": 15,
+          "span": 0
+        },
+        {
+          "key": "O_Stream",
+          "from": "T2",
+          "at": 34,
+          "n": 12,
+          "x": 0,
+          "y": -25,
+          "to": "C",
+          "dy": -34,
+          "arc": 15,
+          "span": 0
+        },
+        {
+          "key": "O_Wink",
+          "from": "C",
+          "at": 46,
+          "n": 14,
+          "x": 19,
+          "y": -34,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        }
+      ]
+    },
+    {
+      "id": "O3-B1",
+      "events": [
+        {
+          "key": "O_Crack",
+          "from": "T0",
+          "at": 30,
+          "n": 120,
+          "x": -12,
+          "y": -31,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "O_Red",
+          "from": "T0",
+          "at": 30,
+          "n": 11,
+          "x": -12,
+          "y": -25,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        }
+      ]
+    },
+    {
+      "id": "O3-B2",
+      "events": [
+        {
+          "key": "O_Bone",
+          "from": "C",
+          "at": 30,
+          "n": 7,
+          "x": 0,
+          "y": -14,
+          "to": "T0",
+          "dy": -14,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "O_Slow",
+          "from": "T0",
+          "at": 37,
+          "n": 90,
+          "x": -15,
+          "y": -24,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "O_Shard",
+          "from": "T0",
+          "at": 37,
+          "n": 8,
+          "x": 0,
+          "y": -14,
+          "to": "T1",
+          "dy": -19,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "O_Shard",
+          "from": "T0",
+          "at": 37,
+          "n": 8,
+          "x": 0,
+          "y": -14,
+          "to": "T2",
+          "dy": -19,
+          "arc": 0,
+          "span": 0
+        }
+      ]
+    },
+    {
+      "id": "O4-A1",
+      "events": [
+        {
+          "key": "O_Volley",
+          "from": "O",
+          "at": 30,
+          "n": 18,
+          "x": 0,
+          "y": 0,
+          "to": "T0",
+          "dy": -47,
+          "arc": 26,
+          "span": 0
+        },
+        {
+          "key": "O_Volley",
+          "from": "O",
+          "at": 30,
+          "n": 18,
+          "x": 0,
+          "y": 0,
+          "to": "T1",
+          "dy": -47,
+          "arc": 45,
+          "span": 0
+        },
+        {
+          "key": "O_Volley",
+          "from": "O",
+          "at": 30,
+          "n": 18,
+          "x": 0,
+          "y": 0,
+          "to": "T2",
+          "dy": -47,
+          "arc": 64,
+          "span": 0
+        },
+        {
+          "key": "O_WingLock",
+          "from": "T0",
+          "at": 48,
+          "n": 30,
+          "x": 0,
+          "y": -49,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "O_WingLock",
+          "from": "T1",
+          "at": 48,
+          "n": 30,
+          "x": 0,
+          "y": -49,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "O_WingLock",
+          "from": "T2",
+          "at": 48,
+          "n": 30,
+          "x": 0,
+          "y": -49,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        }
+      ]
+    },
+    {
+      "id": "O4-B1",
+      "events": [
+        {
+          "key": "O_Plate",
+          "from": "C",
+          "at": 30,
+          "n": 16,
+          "x": 0,
+          "y": -26,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "O_Circle",
+          "from": "C",
+          "at": 30,
+          "n": 120,
+          "x": 0,
+          "y": -23,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        }
+      ]
+    },
+    {
+      "id": "O4-B2",
+      "events": [
+        {
+          "key": "O_HotFence",
+          "from": "C",
+          "at": 26,
+          "n": 49,
+          "x": 0,
+          "y": 0,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "O_Pin",
+          "from": "T0",
+          "at": 30,
+          "n": 45,
+          "x": 0,
+          "y": -3,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "O_Pin",
+          "from": "T1",
+          "at": 30,
+          "n": 45,
+          "x": 0,
+          "y": -3,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "O_Pin",
+          "from": "T2",
+          "at": 30,
+          "n": 45,
+          "x": 0,
+          "y": -3,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        }
+      ]
+    },
+    {
+      "id": "O5-A1",
+      "events": [
+        {
+          "key": "O_Bleed",
+          "from": "O",
+          "at": 30,
+          "n": 13,
+          "x": 0,
+          "y": 0,
+          "to": "T0",
+          "dy": -25,
+          "arc": 8,
+          "span": 0
+        },
+        {
+          "key": "O_Deny",
+          "from": "T0",
+          "at": 43,
+          "n": 120,
+          "x": -12,
+          "y": -30,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        }
+      ]
+    },
+    {
+      "id": "O5-A2",
+      "events": [
+        {
+          "key": "O_Funeral",
+          "from": "O",
+          "at": 30,
+          "n": 13,
+          "x": 0,
+          "y": 0,
+          "to": "T0",
+          "dy": -25,
+          "arc": 13,
+          "span": 0
+        },
+        {
+          "key": "O_Red",
+          "from": "T0",
+          "at": 43,
+          "n": 11,
+          "x": -12,
+          "y": -25,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "O_Grave",
+          "from": "T0",
+          "at": 45,
+          "n": 22,
+          "x": 0,
+          "y": -10,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "O_Wink",
+          "from": "C",
+          "at": 48,
+          "n": 14,
+          "x": 15,
+          "y": -28,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        }
+      ]
+    },
+    {
+      "id": "O5-B1",
+      "events": [
+        {
+          "key": "O_Hook",
+          "from": "O",
+          "at": 30,
+          "n": 13,
+          "x": 0,
+          "y": 0,
+          "to": "T0",
+          "dy": -25,
+          "arc": 8,
+          "span": 0
+        },
+        {
+          "key": "O_Barb",
+          "from": "T0",
+          "at": 43,
+          "n": 60,
+          "x": -12,
+          "y": -6,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        }
+      ]
+    },
+    {
+      "id": "O5-B2",
+      "events": [
+        {
+          "key": "O_Lance",
+          "from": "O",
+          "at": 30,
+          "n": 13,
+          "x": 0,
+          "y": 0,
+          "to": "T0",
+          "dy": -25,
+          "arc": 2,
+          "span": 0
+        },
+        {
+          "key": "O_Shard",
+          "from": "T0",
+          "at": 43,
+          "n": 9,
+          "x": 0,
+          "y": -25,
+          "to": "T1",
+          "dy": -20,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "O_Shard",
+          "from": "T0",
+          "at": 43,
+          "n": 9,
+          "x": 0,
+          "y": -25,
+          "to": "T2",
+          "dy": -20,
+          "arc": 0,
+          "span": 0
+        }
+      ]
+    },
+    {
+      "id": "O6-A1",
+      "events": [
+        {
+          "key": "O_Pillar",
+          "from": "P",
+          "at": 30,
+          "n": 90,
+          "x": 0,
+          "y": 0,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "O_Quake",
+          "from": "P",
+          "at": 30,
+          "n": 12,
+          "x": 0,
+          "y": 0,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "O_Ancestor",
+          "from": "P",
+          "at": 30,
+          "n": 18,
+          "x": 0,
+          "y": -66,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "O_Circle",
+          "from": "A0",
+          "at": 30,
+          "n": 120,
+          "x": 0,
+          "y": -23,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "O_Mane",
+          "from": "A0",
+          "at": 30,
+          "n": 90,
+          "x": 0,
+          "y": -32,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "O_Circle",
+          "from": "A1",
+          "at": 30,
+          "n": 120,
+          "x": 0,
+          "y": -23,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "O_Mane",
+          "from": "A1",
+          "at": 30,
+          "n": 90,
+          "x": 0,
+          "y": -32,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "O_Circle",
+          "from": "A2",
+          "at": 30,
+          "n": 120,
+          "x": 0,
+          "y": -23,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "O_Mane",
+          "from": "A2",
+          "at": 30,
+          "n": 90,
+          "x": 0,
+          "y": -32,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "O_Wink",
+          "from": "P",
+          "at": 46,
+          "n": 14,
+          "x": 0,
+          "y": -60,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "O_Haste",
+          "from": "A0",
+          "at": 46,
+          "n": 20,
+          "x": 14,
+          "y": -26,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "O_Haste",
+          "from": "A1",
+          "at": 46,
+          "n": 20,
+          "x": 14,
+          "y": -26,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "O_Haste",
+          "from": "A2",
+          "at": 46,
+          "n": 20,
+          "x": 14,
+          "y": -26,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        }
+      ]
+    },
+    {
+      "id": "O6-B1",
+      "events": [
+        {
+          "key": "O_Drum",
+          "from": "C",
+          "at": 30,
+          "n": 18,
+          "x": 0,
+          "y": 0,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "O_Haste",
+          "from": "A0",
+          "at": 30,
+          "n": 90,
+          "x": 14,
+          "y": -26,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "O_Haste",
+          "from": "A1",
+          "at": 30,
+          "n": 90,
+          "x": 14,
+          "y": -26,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "O_Haste",
+          "from": "A2",
+          "at": 30,
+          "n": 90,
+          "x": 14,
+          "y": -26,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "O_Wink",
+          "from": "A0",
+          "at": 36,
+          "n": 14,
+          "x": 14,
+          "y": -26,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "O_Wink",
+          "from": "A1",
+          "at": 36,
+          "n": 14,
+          "x": 14,
+          "y": -26,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "O_Wink",
+          "from": "A2",
+          "at": 36,
+          "n": 14,
+          "x": 14,
+          "y": -26,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "O_Wink",
+          "from": "A0",
+          "at": 66,
+          "n": 14,
+          "x": 14,
+          "y": -26,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "O_Wink",
+          "from": "A1",
+          "at": 66,
+          "n": 14,
+          "x": 14,
+          "y": -26,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "O_Wink",
+          "from": "A2",
+          "at": 66,
+          "n": 14,
+          "x": 14,
+          "y": -26,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "O_Wink",
+          "from": "A0",
+          "at": 96,
+          "n": 14,
+          "x": 14,
+          "y": -26,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "O_Wink",
+          "from": "A1",
+          "at": 96,
+          "n": 14,
+          "x": 14,
+          "y": -26,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "O_Wink",
+          "from": "A2",
+          "at": 96,
+          "n": 14,
+          "x": 14,
+          "y": -26,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        }
+      ]
+    },
+    {
+      "id": "O6-B2",
+      "events": [
+        {
+          "key": "O_Heal",
+          "from": "O",
+          "at": 30,
+          "n": 10,
+          "x": 0,
+          "y": 0,
+          "to": "A0",
+          "dy": -22,
+          "arc": 12,
+          "span": 0
+        },
+        {
+          "key": "O_Heal",
+          "from": "O",
+          "at": 30,
+          "n": 10,
+          "x": 0,
+          "y": 0,
+          "to": "A1",
+          "dy": -22,
+          "arc": 12,
+          "span": 0
+        },
+        {
+          "key": "O_Mend",
+          "from": "A0",
+          "at": 40,
+          "n": 14,
+          "x": 0,
+          "y": -35,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "O_Wink",
+          "from": "A0",
+          "at": 40,
+          "n": 90,
+          "x": 16,
+          "y": -24,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "O_Haste",
+          "from": "A0",
+          "at": 40,
+          "n": 90,
+          "x": 14,
+          "y": -26,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "O_Mend",
+          "from": "A1",
+          "at": 40,
+          "n": 14,
+          "x": 0,
+          "y": -35,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "O_Wink",
+          "from": "A1",
+          "at": 40,
+          "n": 90,
+          "x": 16,
+          "y": -24,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "O_Haste",
+          "from": "A1",
+          "at": 40,
+          "n": 90,
+          "x": 14,
+          "y": -26,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        }
+      ]
+    },
+    {
+      "id": "O7-A1",
+      "events": [
+        {
+          "key": "O_Bite",
+          "from": "T0",
+          "at": 30,
+          "n": 11,
+          "x": -12,
+          "y": -25,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "O_Wing",
+          "from": "T0",
+          "at": 30,
+          "n": 13,
+          "x": 0,
+          "y": -32,
+          "to": "T1",
+          "dy": -32,
+          "arc": 12,
+          "span": 0
+        },
+        {
+          "key": "O_Wing",
+          "from": "T0",
+          "at": 30,
+          "n": 13,
+          "x": 0,
+          "y": -32,
+          "to": "T2",
+          "dy": -32,
+          "arc": 12,
+          "span": 0
+        },
+        {
+          "key": "O_Bead",
+          "from": "T0",
+          "at": 32,
+          "n": 7,
+          "x": 0,
+          "y": -25,
+          "to": "C",
+          "dy": -44,
+          "arc": 13,
+          "span": 0
+        },
+        {
+          "key": "O_Wing",
+          "from": "T1",
+          "at": 43,
+          "n": 44,
+          "x": -12,
+          "y": -32,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "O_Wing",
+          "from": "T2",
+          "at": 43,
+          "n": 44,
+          "x": -12,
+          "y": -32,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        }
+      ]
+    },
+    {
+      "id": "O7-A2",
+      "events": [
+        {
+          "key": "O_BiteMark",
+          "from": "T0",
+          "at": 30,
+          "n": 16,
+          "x": -12,
+          "y": -32,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "O_BiteMark",
+          "from": "T1",
+          "at": 34,
+          "n": 16,
+          "x": -12,
+          "y": -32,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "O_BiteMark",
+          "from": "T2",
+          "at": 38,
+          "n": 16,
+          "x": -12,
+          "y": -32,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "O_Bead",
+          "from": "T0",
+          "at": 45,
+          "n": 7,
+          "x": 0,
+          "y": -25,
+          "to": "C",
+          "dy": -44,
+          "arc": 13,
+          "span": 0
+        },
+        {
+          "key": "O_Wink",
+          "from": "C",
+          "at": 52,
+          "n": 14,
+          "x": 5,
+          "y": -44,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        }
+      ]
+    },
+    {
+      "id": "O7-B1",
+      "events": [
+        {
+          "key": "O_Slash",
+          "from": "T0",
+          "at": 30,
+          "n": 11,
+          "x": -12,
+          "y": -25,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "O_Bead",
+          "from": "T0",
+          "at": 33,
+          "n": 7,
+          "x": 0,
+          "y": -25,
+          "to": "C",
+          "dy": -44,
+          "arc": 13,
+          "span": 0
+        },
+        {
+          "key": "O_Return",
+          "from": "T0",
+          "at": 40,
+          "n": 10,
+          "x": 0,
+          "y": -26,
+          "to": "C",
+          "dy": -44,
+          "arc": 20,
+          "span": 0
+        },
+        {
+          "key": "O_Wink",
+          "from": "C",
+          "at": 50,
+          "n": 14,
+          "x": 0,
+          "y": -47,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        }
+      ]
+    },
+    {
+      "id": "O1-A1_plain",
+      "events": [
+        {
+          "key": "O_Straight",
+          "from": "T0",
+          "at": 30,
+          "n": 11,
+          "x": -12,
+          "y": -25,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "O_Slow",
+          "from": "T0",
+          "at": 30,
+          "n": 60,
+          "x": -15,
+          "y": -24,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        }
+      ]
+    },
+    {
+      "id": "O4-A1_single",
+      "events": [
+        {
+          "key": "O_Volley",
+          "from": "O",
+          "at": 30,
+          "n": 12,
+          "x": 0,
+          "y": 0,
+          "to": "T0",
+          "dy": -47,
+          "arc": 26,
+          "span": 0
+        },
+        {
+          "key": "O_Volley",
+          "from": "O",
+          "at": 30,
+          "n": 12,
+          "x": 0,
+          "y": 0,
+          "to": "T0",
+          "dy": -47,
+          "arc": 45,
+          "span": 0
+        },
+        {
+          "key": "O_Volley",
+          "from": "O",
+          "at": 30,
+          "n": 12,
+          "x": 0,
+          "y": 0,
+          "to": "T0",
+          "dy": -47,
+          "arc": 64,
+          "span": 0
+        },
+        {
+          "key": "O_Merge",
+          "from": "T0",
+          "at": 36,
+          "n": 8,
+          "x": -65,
+          "y": -57,
+          "to": "T0",
+          "dy": -47,
+          "arc": 4,
+          "span": 0
+        },
+        {
+          "key": "O_Stumble",
+          "from": "T0",
+          "at": 50,
+          "n": 60,
+          "x": 10,
+          "y": -40,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        }
+      ]
+    },
+    {
+      "id": "O4-B2_high",
+      "events": [
+        {
+          "key": "O_Fence",
+          "from": "C",
+          "at": 26,
+          "n": 49,
+          "x": 0,
+          "y": 0,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "O_Pin",
+          "from": "T0",
+          "at": 30,
+          "n": 45,
+          "x": 0,
+          "y": -3,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "O_Pin",
+          "from": "T1",
+          "at": 30,
+          "n": 45,
+          "x": 0,
+          "y": -3,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        },
+        {
+          "key": "O_Pin",
+          "from": "T2",
+          "at": 30,
+          "n": 45,
+          "x": 0,
+          "y": -3,
+          "to": "",
+          "dy": 0,
+          "arc": 0,
+          "span": 0
+        }
+      ]
+    }
+  ]
+}

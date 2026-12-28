@@ -75,6 +75,7 @@ internal sealed partial class Battlefield
             var guard=new SoldierState(NextSoldierId(),king.Side,0,unit,point,unit.MaxHp,unit.Attack)
                 { King=king,Expires=now+10000 };
             Army(king.Side).Add(guard.Id,guard);
+            Affect(guard);
         }
         return true;
     }
@@ -140,6 +141,7 @@ internal sealed partial class Battlefield
         double power=a.CurrentAttack;
         foreach (var x in Nearby(Enemy(a.Side),a.ThunderCenter,1,3).ToArray())
         {
+            Affect(x);
             Damage(a,x,power,.6);
             if (!x.Alive) continue;
             double dx=x.Position.X-a.Position.X,dy=x.Position.Y-a.Position.Y;
@@ -161,7 +163,9 @@ internal sealed partial class Battlefield
         foreach (var x in enemies) x.Grant("缠绕",Stun,1,now,1500,a);
         if (a.Learned("E3-B"))
         {
-            foreach (var x in Nearby(Enemy(a.Side),a.Position,4d/3,3)) x.Grant("盘根",Root,1,now,1500,a);
+            var rooted=Nearby(Enemy(a.Side),a.Position,4d/3,3).ToArray();
+            foreach (var x in rooted) x.Grant("盘根",Root,1,now,1500,a);
+            SkillCast?.Invoke(now,"E3-B1",a,rooted,a.Position);
             a.Grant("盘根",Taken,-20,now,3000,a);
         }
         a.ThornHits=0;

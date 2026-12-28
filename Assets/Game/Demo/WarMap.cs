@@ -200,7 +200,7 @@ public sealed partial class KingdomsDemo
         else if (hovering && (moving!=null || selected!=""))
         {
             GUI.color=Fade(Color.white,.8f);
-            skillObstacles.Add(unitArt.DrawStatue(moving?.UnitId ?? selected,Side.Player,center));
+            skillObstacles.Add(unitArt.DrawStatue(moving?.EvolutionRouteId ?? moving?.UnitId ?? selected,Side.Player,center));
             GUI.color=Color.white;
         }
         if (benefit)
@@ -215,7 +215,7 @@ public sealed partial class KingdomsDemo
     private void DrawStatue(StatueState s,Vector2 center)
     {
         if (center.x < -56 || center.x > Width+56) return;
-        skillObstacles.Add(unitArt.DrawStatue(s.UnitId,s.Side,center));
+        skillObstacles.Add(unitArt.DrawStatue(s.EvolutionRouteId ?? s.UnitId,s.Side,center));
     }
 
     private void Circle(Vec2 p,double radius,Color tint) => DrawRange(circle,p,radius,Scroll,tint);

@@ -24,6 +24,7 @@ internal sealed class ForgeUnits
     internal struct Projectile
     {
         public int top, width, height, frames;
+        public bool evolved;
         public Vector2 pivot;
         public Vector2[] offsets;
     }
@@ -51,6 +52,8 @@ internal sealed class ForgeUnits
     private readonly Texture2D portraits=Load("Portraits"), statues=Load("Statues"), shadows=Load("Shadows");
     private readonly Texture2D frame=Load("Frame"), ally=Load("AllyFill"), enemy=Load("EnemyFill");
     private readonly Texture2D projectiles=Load("Projectiles");
+    private readonly Texture2D evolvedStatues=Load("EvolvedStatues"), evolvedShots=Load("EvolvedShots");
+    private readonly Texture2D evolvedShadows=Load("EvolvedShadows");
     internal readonly Projectile Link;
 
     private static Texture2D Load(string name) => Resources.Load<Texture2D>("Art/Units/"+name);
@@ -59,14 +62,19 @@ internal sealed class ForgeUnits
         var catalog=JsonUtility.FromJson<Catalog>(Resources.Load<TextAsset>("Art/Units/Clips").text);
         foreach (var form in catalog.units) forms.Add(form.id,form);
         Link=catalog.link;
+        var evolved=JsonUtility.FromJson<Catalog>(Resources.Load<TextAsset>("Art/Units/Evolutions").text);
+        foreach (var form in evolved.units) forms.Add(form.id,form);
     }
 
     internal Form this[string id] => forms[id];
-    internal Form For(SoldierState soldier) => forms[soldier.King!=null?"H1":soldier.BearForm?"E6_Bear":soldier.Definition.Id];
+    private Form Body(SoldierState s) => forms[s.King!=null?"Guard":s.Route?.Id ?? s.Definition.Id];
 
-    internal Form DisplayForm(SoldierState soldier,long time) =>
-        soldier.BearForm && (time-soldier.TransformedAt)*30<forms["E6"].transform.frames*1000
-            ? forms["E6"] : For(soldier);
+    internal Form For(SoldierState s) => s.BearForm
+        ? forms[s.Route?.Id switch { "E6-A"=>"E6-A_Bear", "E6-B"=>"E6-B_Bear", _=>"E6_Bear" }]
+        : Body(s);
+
+    internal Form DisplayForm(SoldierState s,long time) =>
+        s.BearForm && (time-s.TransformedAt)*30<Body(s).transform.frames*1000 ? Body(s) : For(s);
 
     internal void ReleaseSheets()
     {
@@ -91,6 +99,13 @@ internal sealed class ForgeUnits
 
     internal Rect DrawStatue(string id,Side side,Vector2 center)
     {
+        if (id.Length>2)
+        {
+            int tile=forms[id].index+(side==Side.Computer?42:0);
+            var rect=new Rect(center.x-56,center.y-88,112,128);
+            GUI.DrawTextureWithTexCoords(rect,evolvedStatues,Region(evolvedStatues,tile%7*112,tile/7*128,112,128));
+            return rect;
+        }
         int index=forms[id].index+(side==Side.Computer?21:0);
         var bounds=new Rect(center.x-48,center.y-80,96,108);
         GUI.DrawTextureWithTexCoords(bounds,statues,
@@ -98,9 +113,12 @@ internal sealed class ForgeUnits
         return bounds;
     }
 
-    internal void DrawShadow(int index,Vector2 foot) =>
-        GUI.DrawTextureWithTexCoords(new Rect(foot.x-40,foot.y-14,80,28),shadows,
-            Region(shadows,index%7*80,index/7*28,80,28));
+    internal void DrawShadow(Form form,Vector2 foot)
+    {
+        var sheet=form.id.Length==2 || form.id=="E6_Bear"?shadows:evolvedShadows;
+        GUI.DrawTextureWithTexCoords(new Rect(foot.x-40,foot.y-14,80,28),sheet,
+            Region(sheet,form.index%7*80,form.index/7*28,80,28));
+    }
 
     internal void DrawHealth(SoldierState s,Rect bar)
     {
@@ -111,12 +129,13 @@ internal sealed class ForgeUnits
 
     internal void DrawProjectile(Projectile shot,int tick,Vector2 point,Vector2 direction,bool beam)
     {
+        var sheet=shot.evolved?evolvedShots:projectiles;
         float scale=beam?direction.magnitude/(shot.width-16):1;
         var before=GUI.matrix;
         float angle=Mathf.Atan2(direction.y,direction.x)*Mathf.Rad2Deg;
         GUI.matrix=before*Matrix4x4.TRS(point,Quaternion.Euler(0,0,angle),Vector3.one);
         GUI.DrawTextureWithTexCoords(new Rect(-shot.pivot.x*scale,-shot.pivot.y,shot.width*scale,shot.height),
-            projectiles,Region(projectiles,tick%shot.frames*shot.width,shot.top,shot.width,shot.height));
+            sheet,Region(sheet,tick%shot.frames*shot.width,shot.top,shot.width,shot.height));
         GUI.matrix=before;
     }
 }

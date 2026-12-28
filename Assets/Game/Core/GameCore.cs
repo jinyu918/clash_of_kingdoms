@@ -324,6 +324,11 @@ public sealed partial class GameController
         add => _field.ShotFired += value;
         remove => _field.ShotFired -= value;
     }
+    internal event Action<long,string,SoldierState,IReadOnlyList<SoldierState>,Vec2> SkillCast
+    {
+        add => _field.SkillCast += value;
+        remove => _field.SkillCast -= value;
+    }
     internal event Action<long,PassiveEvent,SoldierState,SoldierState>? PassiveTriggered
     {
         add => _field.PassiveTriggered += value;

@@ -37,11 +37,15 @@ internal sealed partial class Battlefield
             foreach (var other in Nearby(enemy.Side,enemy.Position,1,2,x=>x!=enemy).ToArray())
             {
                 Damage(fairy,other,power,.6);
-                if (other.Alive && detonated==0) Seed(fairy,other,power,true);
+                if (other.Alive && detonated==0)
+                {
+                    Trigger(PassiveEvent.Sow,enemy,other);
+                    Seed(fairy,other,power,true);
+                }
             }
         foreach (var ally in Nearby(fairy.Side,enemy.Position,4d/3,dew?2:1,x=>x.Hp<x.MaxHp,x=>x.Health))
         {
-            Trigger(PassiveEvent.Petal,enemy,ally);
+            Trigger(dew?PassiveEvent.Dew:PassiveEvent.Petal,enemy,ally);
             Restore(ally,power*(dew ? .8 : .6),fairy);
             if (dew && ally.Health<.4) ally.Grant("E4-A1",Modifier.Shield,15,now,3000,fairy);
         }

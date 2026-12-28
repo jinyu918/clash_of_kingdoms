@@ -19,8 +19,8 @@ internal sealed class VinePatch
 
 internal enum PassiveEvent
 {
-    Shield, Parry, Charge, Burst, Ember, ArmorPierce, Pierce, Vines, Petal, Bloom, Moon,
-    Ricochet, Leech, Roar, Wound, Bleed, Totem, Mark, Volley, BurstStrike
+    Shield, Parry, Charge, Burst, Ember, ArmorPierce, Pierce, Vines, Petal, Dew, Bloom, Moon,
+    Ricochet, Leech, Roar, Wound, Bleed, Totem, Mark, BurstStrike, Slash, BloodClaw, Execute, Sow, SprintHit, Splash, LongArrow
 }
 
 internal sealed partial class Battlefield
@@ -384,6 +384,7 @@ internal sealed partial class Battlefield
         if (a.ChargeSplashPercent > 0)
             foreach (var other in Nearby(Enemy(a.Side), nearest.Position, 2d/3, 2, x => x != nearest))
             {
+                Trigger(PassiveEvent.Splash,a,other);
                 Damage(a, other, a.CurrentAttack, a.ChargeSplashPercent / 100d);
                 killed|=!other.Alive;
             }
@@ -540,17 +541,27 @@ internal sealed partial class Battlefield
         bool bleeding=b.Has(Modifier.Bleed) && a.Learned("O3-A");
         double multiplier=cover;
         if (id=="O4" && a.Hits%4==0) multiplier*=1.5;
-        if (a.SprintAttack) { multiplier*=1.3; a.SprintAttack=false; }
+        if (a.SprintAttack) { Trigger(PassiveEvent.SprintHit,a,b); multiplier*=1.3; a.SprintAttack=false; }
         if (a.Charged && now<a.ThunderEnd) { multiplier*=1.6; a.Charged=false; }
         if (a.Learned("H4-A") && (LongShot(a,b) || b.Active("H4-A2")))
+        {
+            Trigger(PassiveEvent.LongArrow,a,b);
             multiplier*=b.Active("H4-A2")?1.4:1.2;
+        }
         if (id=="O7")
         {
             BatHit(a,b,power,multiplier,marked);
             MarkBat(a,b);
             if (marked && a.Learned("O7-A"))
             {
-                foreach (var x in Nearby(b.Side,b.Position,1,2,x=>x!=b && x.BloodMarkUntil<=now)) MarkBat(a,x);
+                affected.Clear();
+                Affect(b);
+                foreach (var x in Nearby(b.Side,b.Position,1,2,x=>x!=b && x.BloodMarkUntil<=now))
+                {
+                    Affect(x);
+                    MarkBat(a,x);
+                }
+                SkillCast?.Invoke(now,"O7-A1",a,affected,b.Position);
                 BatHit(a,b,power,.8,true);
             }
             return;
@@ -571,6 +582,7 @@ internal sealed partial class Battlefield
                 foreach (var x in Nearby(b.Side,b.Position,2d/3,1,x=>x!=b))
                 {
                     Damage(a,x,power,1);
+                    Trigger(PassiveEvent.Slash,a,x);
                     x.Grant("横挑",Modifier.Rate,-20,now,2000,a);
                 }
         }
@@ -578,13 +590,19 @@ internal sealed partial class Battlefield
         {
             if (bleeding)
             {
+                Trigger(PassiveEvent.BloodClaw,a,b);
                 actual+=Damage(a,b,power,.4);
                 Restore(a,actual*.6,a);
             }
             Trigger(PassiveEvent.Wound,a,b);
             b.Grant("流血",Modifier.Bleed,2,now,a.WoundDurationMs,a);
         }
-        if (now<a.ThunderEnd && a.Alive && ++a.ThunderHits==3) Thunder(a);
+        if (now<a.ThunderEnd && a.Alive && ++a.ThunderHits==3)
+        {
+            affected.Clear();
+            Thunder(a);
+            SkillCast?.Invoke(now,a.Learned("H7-A")?"H7-A1":"H7-B1",a,affected,a.ThunderCenter);
+        }
         switch (a.Definition.Id)
         {
             case "H5":

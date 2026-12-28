@@ -85,7 +85,7 @@ public sealed partial class KingdomsDemo
             var foot=new Vector2(Mathf.Round(x),Mathf.Round(MapY(s.Position.Y)));
             var form=unitArt.DisplayForm(s,time);
             visible.Add((s,foot,form));
-            unitArt.DrawShadow(form.index,foot);
+            unitArt.DrawShadow(form,foot);
         }
         for (int i=fallen.Count-1;i>=0;i--)
         {
@@ -98,7 +98,7 @@ public sealed partial class KingdomsDemo
             if (x < -96 || x>Width+96) continue;
             var foot=new Vector2(Mathf.Round(x),Mathf.Round(MapY(s.Position.Y)));
             GUI.color=Fade(Color.white,alpha);
-            unitArt.DrawShadow(form.index,foot);
+            unitArt.DrawShadow(form,foot);
             skillObstacles.Add(DrawPose(form,form.death,Math.Min(Tick(age),form.death.frames-1),facing,foot));
             GUI.color=Color.white;
         }
@@ -192,7 +192,7 @@ public sealed partial class KingdomsDemo
     private void DrawShot(Shot shot,long time,bool twin=false)
     {
         string id=shot.Source.Definition.Id;
-        var art=unitArt[id].shot;
+        var art=unitArt.For(shot.Source).shot;
         int facing=Facing(shot.Start,shot.FlowerVolley?shot.Target.Position:shot.Source.AttackTarget,shot.Source.Side);
         var start=new Vector2(MapX(shot.Start.X),MapY(shot.Start.Y))+art.offsets[facing];
         var end=AimPoint(shot.Target)-new Vector2(Scroll,0);
@@ -202,7 +202,8 @@ public sealed partial class KingdomsDemo
         float arc=shot.FlowerVolley?32:id=="O5"?Mathf.Min(38,Mathf.Abs(end.x-start.x)*.069f):id=="H4"?4:0;
         var point=Vector2.Lerp(start,end,t)-Vector2.up*(4*arc*t*(1-t));
         var direction=id is "E4" or "E7"?Vector2.right:end-start-Vector2.up*(4*arc*(1-2*t));
-        unitArt.DrawProjectile(art,tick,point,direction,false);
+        if (id=="E4") fx.Draw(shot.FlowerVolley?"E_Bomb":"E_Bud",point,time-shot.Fired);
+        else unitArt.DrawProjectile(art,tick,point,direction,false);
         float angle=Mathf.Atan2(direction.y,direction.x)*Mathf.Rad2Deg;
         long age=time-shot.Fired;
         if (twin) fx.Draw("H4_Twin",point,age%fx.Duration("H4_Twin"),angle);

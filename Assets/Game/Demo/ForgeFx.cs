@@ -22,10 +22,25 @@ internal sealed class ForgeFx
     }
 
     [Serializable]
+    internal sealed class Cue
+    {
+        public string key="",from="",to="";
+        public int at,n,x,y,dy,arc,span;
+    }
+
+    [Serializable]
+    private sealed class Skill
+    {
+        public string id="";
+        public Cue[] events=null!;
+    }
+
+    [Serializable]
     private sealed class Catalog
     {
         public int fps;
         public Clip[] clips=null!;
+        public Skill[] skills=null!;
     }
 
     [Serializable]
@@ -40,6 +55,8 @@ internal sealed class ForgeFx
 
     private readonly Dictionary<string,Clip> clips=new();
     private readonly Dictionary<(string,int,int),Socket> sockets=new();
+    private readonly Dictionary<string,Cue[]> routes=new();
+    internal IReadOnlyList<Cue> Route(string id)=>routes[id];
     private readonly int fps;
     internal IEnumerable<Clip> Clips=>clips.Values;
     internal Clip this[string key]=>clips[key];
@@ -50,6 +67,9 @@ internal sealed class ForgeFx
         var catalog=JsonUtility.FromJson<Catalog>(Resources.Load<TextAsset>("ForgeFX/catalog").text);
         fps=catalog.fps;
         foreach (var clip in catalog.clips) clips.Add(clip.key,clip);
+        var evolution=JsonUtility.FromJson<Catalog>(Resources.Load<TextAsset>("ForgeFX/Evolutions").text);
+        foreach (var clip in evolution.clips) clips.Add(clip.key,clip);
+        foreach (var skill in evolution.skills) routes.Add(skill.id,skill.events);
         foreach (var socket in JsonUtility.FromJson<Wolf>(Resources.Load<TextAsset>("ForgeFX/wolf").text).entries)
         {
             var parts=socket.key.Split('_');

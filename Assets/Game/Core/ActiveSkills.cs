@@ -1,12 +1,22 @@
 #nullable enable
 using System;
 using System.Linq;
+using System.Collections.Generic;
 using static ClashOfKingdoms.Modifier;
 
 namespace ClashOfKingdoms
 {
 internal sealed partial class Battlefield
 {
+    internal event Action<long,string,SoldierState,IReadOnlyList<SoldierState>,Vec2>? SkillCast;
+    private readonly List<SoldierState> affected=new();
+    private Vec2 castCenter;
+
+    private void Affect(SoldierState target)
+    {
+        if (SkillCast!=null && !affected.Contains(target)) affected.Add(target);
+    }
+
     internal void AutoCast(SoldierState a,SoldierState? target,SoldierState? nearest)
     {
         if (a.Route==null || now<a.NextCast || a.Has(Stun)) return;
@@ -14,9 +24,10 @@ internal sealed partial class Battlefield
         {
             var skill=a.Route.Tiers[i];
             if (skill.CooldownMs==0 || now<a.Ready[i]) continue;
+            affected.Clear();
+            castCenter=a.Position;
             if (!Cast(a,target,nearest,skill)) continue;
-            if (skill.Effect.EndsWith("〔爆发〕",StringComparison.Ordinal))
-                Trigger(PassiveEvent.BurstStrike,a,target);
+            SkillCast?.Invoke(now,skill.Id,a,affected,castCenter);
             a.Ready[i]=skill.Id=="O7-B1" && target?.Alive==false ? 0 : now+skill.CooldownMs;
             a.NextCast=now+1000;
             a.LastSkill=skill.Name;
@@ -31,12 +42,14 @@ internal sealed partial class Battlefield
         double range=a.Definition.Reach, power=a.CurrentAttack;
         bool Close(double radius) => nearest!=null && a.Position.Within(nearest.Position,radius);
         void Buff(SoldierState x,Modifier kind,int value,double seconds)
-            => x.Grant(skill.Id,kind,value,now,(int)(seconds*1000),a);
+        {
+            Affect(x);
+            x.Grant(skill.Id,kind,value,now,(int)(seconds*1000),a);
+        }
         int Hit(SoldierState x,int pct)
         {
             if (!x.Alive) return 0;
-            if (skill.Effect.EndsWith("〔投射物〕",StringComparison.Ordinal) || skill.Id is "H4-A2" or "E1-B2")
-                Trigger(PassiveEvent.Volley,a,x);
+            Affect(x);
             return Damage(a,x,power,pct/100d);
         }
         SoldierState[] Enemies(double radius,int count,SoldierState? center=null,Func<SoldierState,bool>? filter=null)
@@ -45,7 +58,11 @@ internal sealed partial class Battlefield
             => Friends(a,radius,count,filter).ToArray();
         SoldierState[] Rally(double radius,int count,Func<SoldierState,bool>? filter=null)
             => Nearby(a.Side,a.Position,radius,count,x=>x!=a && (filter==null || filter(x))).ToArray();
-        void Zone(Vec2 center,double radius,int duration) => Place(skill.Id,center,radius,duration,a);
+        void Zone(Vec2 center,double radius,int duration)
+        {
+            castCenter=center;
+            Place(skill.Id,center,radius,duration,a);
+        }
         void DoubleHit(SoldierState x,int pct) { Hit(x,pct); Hit(x,pct); }
         bool Melee(SoldierState x) => x.Definition.Range==RangeClass.Melee;
         bool Marked(SoldierState x) => x.BloodMarkUntil>now;
@@ -118,6 +135,8 @@ internal sealed partial class Battlefield
                 return true;
             case "H5-A2":
                 if (t==null) return false;
+                castCenter=t.Position;
+                Affect(t);
                 int index=fires.FindIndex(f=>f.Center.Equals(t.Position));
                 if (index<0) fires.Add(new FireZone(a,t.Position,power,now+1000,now+3000));
                 else
@@ -153,6 +172,7 @@ internal sealed partial class Battlefield
                 if (skill.Id=="H7-A1" ? t==null : !Close(2)) return false;
                 a.ThunderCenter=skill.Id=="H7-B1"?Enemies(2,1)[0].Position:a.Position;
                 a.ThunderEnd=now+6000;
+                castCenter=a.ThunderCenter;
                 Thunder(a);
                 return true;
             case "E1-A1":
@@ -199,6 +219,7 @@ internal sealed partial class Battlefield
                 if (t==null || (group=Enemies(4d/3,3,null,x=>!x.Active("缠绕",Stun))).Length<2) return false;
                 foreach (var x in group)
                 {
+                    Affect(x);
                     x.Grant("缠绕",Stun,1,now,1500,a);
                     Zone(x.Position,7d/30,1500);
                 }
@@ -223,6 +244,7 @@ internal sealed partial class Battlefield
             case "E5-A1":
                 var wounded=Allies(8d/3,1,x=>x.Health<=.65).FirstOrDefault();
                 if (wounded==null) return false;
+                Affect(wounded);
                 Restore(wounded,60,a);
                 wounded.Grant(skill.Id,Mark,5,now,int.MaxValue,a);
                 Zone(wounded.Position,4d/15,700);
@@ -307,7 +329,7 @@ internal sealed partial class Battlefield
                 group=Enemies(2,3,null,x=>x.TauntTargetId!=a.Id || x.TauntUntil<=now);
                 if (group.Length==0) return false;
                 if (Army(enemy).Values.Count(x=>x.Alive && x.LockedId==a.Id)>=2) Buff(a,Taken,-25,3);
-                foreach (var x in group) { x.TauntTargetId=a.Id; x.TauntUntil=now+2000; }
+                foreach (var x in group) { Affect(x); x.TauntTargetId=a.Id; x.TauntUntil=now+2000; }
                 Zone(a.Position,2,2000);
                 return true;
             case "O2-B1":
@@ -398,12 +420,16 @@ internal sealed partial class Battlefield
                 return true;
             case "O7-A2":
                 if (t==null || !Marked(t) || t.Health>.5) return false;
+                Affect(t);
                 BatHit(a,t,power,1.6,true);
-                foreach (var x in Enemies(4d/3,2,t,x=>x!=t && Marked(x))) BatHit(a,x,power,.85,true);
+                foreach (var x in Enemies(4d/3,2,t,x=>x!=t && Marked(x))) { Affect(x); BatHit(a,x,power,.85,true); }
                 return true;
             case "O7-B1":
                 if (t==null || !Marked(t)) return false;
-                BatHit(a,t,power,t.Health<=.3?2.6:1.6,true);
+                Affect(t);
+                bool execution=t.Health<=.3;
+                if (execution) Trigger(PassiveEvent.Execute,a,t);
+                BatHit(a,t,power,execution?2.6:1.6,true);
                 return true;
             default: throw new InvalidOperationException(skill.Id);
         }

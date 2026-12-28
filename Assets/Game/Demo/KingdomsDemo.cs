@@ -154,6 +154,7 @@ public sealed partial class KingdomsDemo : MonoBehaviour
         };
         ClearEffects();
         game.PassiveTriggered+=OnPassive;
+        game.SkillCast+=OnSkillCast;
         game.LightningJump+=(at,from,to)=>Chain("H7_Link",at,from,to,67);
         game.ShotFired+=OnShot;
         page=Page.Match;

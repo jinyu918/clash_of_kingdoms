@@ -1,0 +1,3170 @@
+{
+  "units": [
+    {
+      "id": "H1-A",
+      "index": 0,
+      "height": 47,
+      "bar": 60,
+      "aim": 23,
+      "impact": 6,
+      "idle": {
+        "width": 48,
+        "height": 53,
+        "x": 24,
+        "y": 49,
+        "frames": 24,
+        "top": 0
+      },
+      "move": {
+        "width": 58,
+        "height": 54,
+        "x": 29,
+        "y": 50,
+        "frames": 18,
+        "top": 318
+      },
+      "attack": {
+        "width": 78,
+        "height": 63,
+        "x": 39,
+        "y": 51,
+        "frames": 14,
+        "top": 588
+      },
+      "death": {
+        "width": 78,
+        "height": 64,
+        "x": 39,
+        "y": 48,
+        "frames": 24,
+        "top": 966
+      },
+      "ready": {
+        "width": 48,
+        "height": 53,
+        "x": 24,
+        "y": 50,
+        "frames": 8,
+        "top": 1606
+      }
+    },
+    {
+      "id": "H1-B",
+      "index": 1,
+      "height": 54,
+      "bar": 78,
+      "aim": 27,
+      "impact": 4,
+      "idle": {
+        "width": 53,
+        "height": 59,
+        "x": 28,
+        "y": 55,
+        "frames": 24,
+        "top": 0
+      },
+      "move": {
+        "width": 80,
+        "height": 61,
+        "x": 40,
+        "y": 57,
+        "frames": 14,
+        "top": 354
+      },
+      "attack": {
+        "width": 108,
+        "height": 88,
+        "x": 54,
+        "y": 69,
+        "frames": 11,
+        "top": 659
+      },
+      "death": {
+        "width": 92,
+        "height": 75,
+        "x": 46,
+        "y": 54,
+        "frames": 24,
+        "top": 1099
+      },
+      "ready": {
+        "width": 50,
+        "height": 68,
+        "x": 27,
+        "y": 64,
+        "frames": 8,
+        "top": 1849
+      }
+    },
+    {
+      "id": "H2-A",
+      "index": 2,
+      "height": 66,
+      "bar": 77,
+      "aim": 33,
+      "impact": 7,
+      "idle": {
+        "width": 90,
+        "height": 72,
+        "x": 45,
+        "y": 68,
+        "frames": 24,
+        "top": 0
+      },
+      "move": {
+        "width": 94,
+        "height": 74,
+        "x": 47,
+        "y": 68,
+        "frames": 28,
+        "top": 504
+      },
+      "attack": {
+        "width": 126,
+        "height": 80,
+        "x": 63,
+        "y": 67,
+        "frames": 16,
+        "top": 1096
+      },
+      "death": {
+        "width": 114,
+        "height": 93,
+        "x": 57,
+        "y": 67,
+        "frames": 24,
+        "top": 1656
+      },
+      "ready": {
+        "width": 108,
+        "height": 73,
+        "x": 54,
+        "y": 68,
+        "frames": 8,
+        "top": 2493
+      }
+    },
+    {
+      "id": "H2-B",
+      "index": 3,
+      "height": 74,
+      "bar": 85,
+      "aim": 37,
+      "impact": 6,
+      "idle": {
+        "width": 90,
+        "height": 79,
+        "x": 45,
+        "y": 75,
+        "frames": 24,
+        "top": 0
+      },
+      "move": {
+        "width": 96,
+        "height": 81,
+        "x": 48,
+        "y": 76,
+        "frames": 24,
+        "top": 474
+      },
+      "attack": {
+        "width": 126,
+        "height": 89,
+        "x": 63,
+        "y": 76,
+        "frames": 15,
+        "top": 1041
+      },
+      "death": {
+        "width": 134,
+        "height": 112,
+        "x": 67,
+        "y": 74,
+        "frames": 24,
+        "top": 1575
+      },
+      "ready": {
+        "width": 106,
+        "height": 80,
+        "x": 53,
+        "y": 76,
+        "frames": 8,
+        "top": 2695
+      }
+    },
+    {
+      "id": "H3-A",
+      "index": 4,
+      "height": 61,
+      "bar": 75,
+      "aim": 30,
+      "impact": 6,
+      "idle": {
+        "width": 104,
+        "height": 74,
+        "x": 52,
+        "y": 63,
+        "frames": 24,
+        "top": 0
+      },
+      "move": {
+        "width": 76,
+        "height": 77,
+        "x": 38,
+        "y": 66,
+        "frames": 22,
+        "top": 592
+      },
+      "attack": {
+        "width": 136,
+        "height": 76,
+        "x": 68,
+        "y": 65,
+        "frames": 15,
+        "top": 1054
+      },
+      "death": {
+        "width": 104,
+        "height": 88,
+        "x": 52,
+        "y": 62,
+        "frames": 24,
+        "top": 1586
+      },
+      "ready": {
+        "width": 98,
+        "height": 76,
+        "x": 49,
+        "y": 65,
+        "frames": 8,
+        "top": 2290
+      }
+    },
+    {
+      "id": "H3-B",
+      "index": 5,
+      "height": 60,
+      "bar": 77,
+      "aim": 30,
+      "impact": 4,
+      "idle": {
+        "width": 114,
+        "height": 71,
+        "x": 57,
+        "y": 60,
+        "frames": 24,
+        "top": 0
+      },
+      "move": {
+        "width": 96,
+        "height": 76,
+        "x": 48,
+        "y": 65,
+        "frames": 16,
+        "top": 639
+      },
+      "attack": {
+        "width": 146,
+        "height": 79,
+        "x": 73,
+        "y": 68,
+        "frames": 11,
+        "top": 1019
+      },
+      "death": {
+        "width": 114,
+        "height": 92,
+        "x": 57,
+        "y": 65,
+        "frames": 24,
+        "top": 1493
+      },
+      "ready": {
+        "width": 108,
+        "height": 78,
+        "x": 54,
+        "y": 67,
+        "frames": 8,
+        "top": 2321
+      }
+    },
+    {
+      "id": "H4-A",
+      "index": 6,
+      "height": 57,
+      "bar": 70,
+      "aim": 28,
+      "impact": 11,
+      "idle": {
+        "width": 70,
+        "height": 62,
+        "x": 35,
+        "y": 58,
+        "frames": 24,
+        "top": 0
+      },
+      "move": {
+        "width": 76,
+        "height": 64,
+        "x": 38,
+        "y": 59,
+        "frames": 20,
+        "top": 434
+      },
+      "attack": {
+        "width": 72,
+        "height": 68,
+        "x": 36,
+        "y": 61,
+        "frames": 18,
+        "top": 818
+      },
+      "death": {
+        "width": 104,
+        "height": 82,
+        "x": 52,
+        "y": 58,
+        "frames": 24,
+        "top": 1158
+      },
+      "ready": {
+        "width": 74,
+        "height": 66,
+        "x": 37,
+        "y": 61,
+        "frames": 8,
+        "top": 1978
+      },
+      "shot": {
+        "width": 32,
+        "height": 12,
+        "frames": 1,
+        "pivot": {
+          "x": 29,
+          "y": 6
+        },
+        "offsets": [
+          {
+            "x": 22,
+            "y": -32
+          },
+          {
+            "x": 22,
+            "y": -27
+          },
+          {
+            "x": 0,
+            "y": -8
+          },
+          {
+            "x": -23,
+            "y": -27
+          },
+          {
+            "x": -23,
+            "y": -32
+          },
+          {
+            "x": -22,
+            "y": -37
+          },
+          {
+            "x": 0,
+            "y": -35
+          },
+          {
+            "x": 21,
+            "y": -37
+          }
+        ],
+        "top": 0,
+        "evolved": true
+      }
+    },
+    {
+      "id": "H4-B",
+      "index": 7,
+      "height": 55,
+      "bar": 69,
+      "aim": 27,
+      "impact": 5,
+      "idle": {
+        "width": 70,
+        "height": 60,
+        "x": 35,
+        "y": 56,
+        "frames": 24,
+        "top": 0
+      },
+      "move": {
+        "width": 66,
+        "height": 65,
+        "x": 33,
+        "y": 60,
+        "frames": 14,
+        "top": 420
+      },
+      "attack": {
+        "width": 74,
+        "height": 65,
+        "x": 37,
+        "y": 58,
+        "frames": 11,
+        "top": 680
+      },
+      "death": {
+        "width": 102,
+        "height": 75,
+        "x": 51,
+        "y": 56,
+        "frames": 24,
+        "top": 940
+      },
+      "ready": {
+        "width": 74,
+        "height": 65,
+        "x": 37,
+        "y": 59,
+        "frames": 8,
+        "top": 1765
+      },
+      "shot": {
+        "width": 32,
+        "height": 12,
+        "frames": 1,
+        "pivot": {
+          "x": 29,
+          "y": 6
+        },
+        "offsets": [
+          {
+            "x": 22,
+            "y": -32
+          },
+          {
+            "x": 22,
+            "y": -27
+          },
+          {
+            "x": 0,
+            "y": -8
+          },
+          {
+            "x": -23,
+            "y": -27
+          },
+          {
+            "x": -23,
+            "y": -32
+          },
+          {
+            "x": -22,
+            "y": -37
+          },
+          {
+            "x": 0,
+            "y": -35
+          },
+          {
+            "x": 21,
+            "y": -37
+          }
+        ],
+        "top": 12,
+        "evolved": true
+      }
+    },
+    {
+      "id": "H5-A",
+      "index": 8,
+      "height": 56,
+      "bar": 77,
+      "aim": 28,
+      "impact": 6,
+      "idle": {
+        "width": 64,
+        "height": 60,
+        "x": 32,
+        "y": 56,
+        "frames": 24,
+        "top": 0
+      },
+      "move": {
+        "width": 80,
+        "height": 63,
+        "x": 40,
+        "y": 58,
+        "frames": 22,
+        "top": 360
+      },
+      "attack": {
+        "width": 114,
+        "height": 74,
+        "x": 57,
+        "y": 68,
+        "frames": 14,
+        "top": 801
+      },
+      "death": {
+        "width": 96,
+        "height": 73,
+        "x": 48,
+        "y": 56,
+        "frames": 24,
+        "top": 1319
+      },
+      "ready": {
+        "width": 64,
+        "height": 65,
+        "x": 32,
+        "y": 61,
+        "frames": 8,
+        "top": 1976
+      },
+      "shot": {
+        "width": 40,
+        "height": 28,
+        "frames": 12,
+        "pivot": {
+          "x": 26,
+          "y": 14
+        },
+        "offsets": [
+          {
+            "x": 47,
+            "y": -30
+          },
+          {
+            "x": 48,
+            "y": -24
+          },
+          {
+            "x": 2,
+            "y": -33
+          },
+          {
+            "x": -49,
+            "y": -24
+          },
+          {
+            "x": -48,
+            "y": -30
+          },
+          {
+            "x": -46,
+            "y": -35
+          },
+          {
+            "x": -2,
+            "y": -52
+          },
+          {
+            "x": 45,
+            "y": -35
+          }
+        ],
+        "top": 24,
+        "evolved": true
+      }
+    },
+    {
+      "id": "H5-B",
+      "index": 9,
+      "height": 57,
+      "bar": 77,
+      "aim": 28,
+      "impact": 8,
+      "idle": {
+        "width": 60,
+        "height": 61,
+        "x": 30,
+        "y": 57,
+        "frames": 24,
+        "top": 0
+      },
+      "move": {
+        "width": 74,
+        "height": 64,
+        "x": 37,
+        "y": 59,
+        "frames": 26,
+        "top": 366
+      },
+      "attack": {
+        "width": 116,
+        "height": 74,
+        "x": 58,
+        "y": 68,
+        "frames": 16,
+        "top": 878
+      },
+      "death": {
+        "width": 98,
+        "height": 74,
+        "x": 49,
+        "y": 57,
+        "frames": 24,
+        "top": 1396
+      },
+      "ready": {
+        "width": 60,
+        "height": 67,
+        "x": 30,
+        "y": 62,
+        "frames": 8,
+        "top": 2062
+      },
+      "shot": {
+        "width": 40,
+        "height": 28,
+        "frames": 12,
+        "pivot": {
+          "x": 26,
+          "y": 14
+        },
+        "offsets": [
+          {
+            "x": 47,
+            "y": -30
+          },
+          {
+            "x": 48,
+            "y": -24
+          },
+          {
+            "x": 2,
+            "y": -33
+          },
+          {
+            "x": -49,
+            "y": -24
+          },
+          {
+            "x": -48,
+            "y": -30
+          },
+          {
+            "x": -46,
+            "y": -35
+          },
+          {
+            "x": -2,
+            "y": -52
+          },
+          {
+            "x": 45,
+            "y": -35
+          }
+        ],
+        "top": 52,
+        "evolved": true
+      }
+    },
+    {
+      "id": "H6-A",
+      "index": 10,
+      "height": 51,
+      "bar": 77,
+      "aim": 25,
+      "impact": 6,
+      "idle": {
+        "width": 92,
+        "height": 66,
+        "x": 46,
+        "y": 55,
+        "frames": 24,
+        "top": 0
+      },
+      "move": {
+        "width": 88,
+        "height": 80,
+        "x": 44,
+        "y": 68,
+        "frames": 20,
+        "top": 528
+      },
+      "attack": {
+        "width": 100,
+        "height": 79,
+        "x": 50,
+        "y": 60,
+        "frames": 14,
+        "top": 1088
+      },
+      "death": {
+        "width": 92,
+        "height": 68,
+        "x": 46,
+        "y": 54,
+        "frames": 24,
+        "top": 1483
+      },
+      "ready": {
+        "width": 96,
+        "height": 79,
+        "x": 48,
+        "y": 67,
+        "frames": 8,
+        "top": 2027
+      },
+      "shot": {
+        "width": 28,
+        "height": 10,
+        "frames": 1,
+        "pivot": {
+          "x": 25,
+          "y": 5
+        },
+        "offsets": [
+          {
+            "x": 49,
+            "y": -34
+          },
+          {
+            "x": 47,
+            "y": -20
+          },
+          {
+            "x": -1,
+            "y": 18
+          },
+          {
+            "x": -48,
+            "y": -20
+          },
+          {
+            "x": -50,
+            "y": -34
+          },
+          {
+            "x": -46,
+            "y": -48
+          },
+          {
+            "x": 8,
+            "y": -49
+          },
+          {
+            "x": 45,
+            "y": -48
+          }
+        ],
+        "top": 80,
+        "evolved": true
+      }
+    },
+    {
+      "id": "H6-B",
+      "index": 11,
+      "height": 51,
+      "bar": 70,
+      "aim": 25,
+      "impact": 6,
+      "idle": {
+        "width": 74,
+        "height": 60,
+        "x": 37,
+        "y": 55,
+        "frames": 24,
+        "top": 0
+      },
+      "move": {
+        "width": 70,
+        "height": 67,
+        "x": 35,
+        "y": 60,
+        "frames": 26,
+        "top": 420
+      },
+      "attack": {
+        "width": 82,
+        "height": 74,
+        "x": 41,
+        "y": 61,
+        "frames": 17,
+        "top": 889
+      },
+      "death": {
+        "width": 90,
+        "height": 72,
+        "x": 45,
+        "y": 54,
+        "frames": 24,
+        "top": 1333
+      },
+      "ready": {
+        "width": 78,
+        "height": 68,
+        "x": 39,
+        "y": 61,
+        "frames": 8,
+        "top": 1909
+      },
+      "shot": {
+        "width": 28,
+        "height": 10,
+        "frames": 1,
+        "pivot": {
+          "x": 25,
+          "y": 5
+        },
+        "offsets": [
+          {
+            "x": 37,
+            "y": -34
+          },
+          {
+            "x": 36,
+            "y": -24
+          },
+          {
+            "x": -2,
+            "y": 10
+          },
+          {
+            "x": -37,
+            "y": -24
+          },
+          {
+            "x": -38,
+            "y": -34
+          },
+          {
+            "x": -35,
+            "y": -44
+          },
+          {
+            "x": 7,
+            "y": -41
+          },
+          {
+            "x": 34,
+            "y": -44
+          }
+        ],
+        "top": 90,
+        "evolved": true
+      }
+    },
+    {
+      "id": "H7-A",
+      "index": 12,
+      "height": 68,
+      "bar": 88,
+      "aim": 34,
+      "impact": 8,
+      "idle": {
+        "width": 100,
+        "height": 74,
+        "x": 50,
+        "y": 68,
+        "frames": 24,
+        "top": 0
+      },
+      "move": {
+        "width": 96,
+        "height": 82,
+        "x": 48,
+        "y": 76,
+        "frames": 38,
+        "top": 592
+      },
+      "attack": {
+        "width": 96,
+        "height": 82,
+        "x": 48,
+        "y": 79,
+        "frames": 16,
+        "top": 1576
+      },
+      "death": {
+        "width": 82,
+        "height": 89,
+        "x": 41,
+        "y": 73,
+        "frames": 24,
+        "top": 1986
+      },
+      "ready": {
+        "width": 80,
+        "height": 74,
+        "x": 40,
+        "y": 74,
+        "frames": 8,
+        "top": 2520
+      },
+      "shot": {
+        "width": 272,
+        "height": 48,
+        "frames": 8,
+        "pivot": {
+          "x": 8,
+          "y": 24
+        },
+        "offsets": [
+          {
+            "x": 34,
+            "y": -48
+          },
+          {
+            "x": 33,
+            "y": -43
+          },
+          {
+            "x": -10,
+            "y": -22
+          },
+          {
+            "x": -34,
+            "y": -43
+          },
+          {
+            "x": -35,
+            "y": -48
+          },
+          {
+            "x": -36,
+            "y": -52
+          },
+          {
+            "x": 10,
+            "y": -51
+          },
+          {
+            "x": 35,
+            "y": -52
+          }
+        ],
+        "top": 100,
+        "evolved": true
+      }
+    },
+    {
+      "id": "H7-B",
+      "index": 13,
+      "height": 68,
+      "bar": 88,
+      "aim": 34,
+      "impact": 6,
+      "idle": {
+        "width": 100,
+        "height": 74,
+        "x": 50,
+        "y": 68,
+        "frames": 24,
+        "top": 0
+      },
+      "move": {
+        "width": 96,
+        "height": 80,
+        "x": 48,
+        "y": 74,
+        "frames": 26,
+        "top": 592
+      },
+      "attack": {
+        "width": 96,
+        "height": 82,
+        "x": 48,
+        "y": 79,
+        "frames": 13,
+        "top": 1232
+      },
+      "death": {
+        "width": 82,
+        "height": 89,
+        "x": 41,
+        "y": 73,
+        "frames": 24,
+        "top": 1560
+      },
+      "ready": {
+        "width": 90,
+        "height": 74,
+        "x": 45,
+        "y": 74,
+        "frames": 8,
+        "top": 2183
+      },
+      "shot": {
+        "width": 272,
+        "height": 48,
+        "frames": 8,
+        "pivot": {
+          "x": 8,
+          "y": 24
+        },
+        "offsets": [
+          {
+            "x": 34,
+            "y": -48
+          },
+          {
+            "x": 33,
+            "y": -43
+          },
+          {
+            "x": -10,
+            "y": -22
+          },
+          {
+            "x": -34,
+            "y": -43
+          },
+          {
+            "x": -35,
+            "y": -48
+          },
+          {
+            "x": -36,
+            "y": -52
+          },
+          {
+            "x": 10,
+            "y": -51
+          },
+          {
+            "x": 35,
+            "y": -52
+          }
+        ],
+        "top": 148,
+        "evolved": true
+      }
+    },
+    {
+      "id": "E1-A",
+      "index": 14,
+      "height": 50,
+      "bar": 65,
+      "aim": 25,
+      "impact": 11,
+      "idle": {
+        "width": 76,
+        "height": 61,
+        "x": 37,
+        "y": 53,
+        "frames": 24,
+        "top": 0
+      },
+      "move": {
+        "width": 78,
+        "height": 60,
+        "x": 39,
+        "y": 55,
+        "frames": 21,
+        "top": 427
+      },
+      "attack": {
+        "width": 82,
+        "height": 62,
+        "x": 41,
+        "y": 54,
+        "frames": 19,
+        "top": 847
+      },
+      "death": {
+        "width": 92,
+        "height": 84,
+        "x": 46,
+        "y": 50,
+        "frames": 24,
+        "top": 1219
+      },
+      "ready": {
+        "width": 76,
+        "height": 62,
+        "x": 37,
+        "y": 56,
+        "frames": 8,
+        "top": 1975
+      },
+      "shot": {
+        "width": 36,
+        "height": 36,
+        "frames": 1,
+        "pivot": {
+          "x": 33,
+          "y": 18
+        },
+        "offsets": [
+          {
+            "x": 25,
+            "y": -26
+          },
+          {
+            "x": 25,
+            "y": -20
+          },
+          {
+            "x": -9,
+            "y": -8
+          },
+          {
+            "x": -26,
+            "y": -20
+          },
+          {
+            "x": -26,
+            "y": -26
+          },
+          {
+            "x": -27,
+            "y": -32
+          },
+          {
+            "x": 11,
+            "y": -33
+          },
+          {
+            "x": 26,
+            "y": -32
+          }
+        ],
+        "top": 196,
+        "evolved": true
+      }
+    },
+    {
+      "id": "E1-B",
+      "index": 15,
+      "height": 51,
+      "bar": 66,
+      "aim": 25,
+      "impact": 5,
+      "idle": {
+        "width": 72,
+        "height": 58,
+        "x": 36,
+        "y": 54,
+        "frames": 24,
+        "top": 0
+      },
+      "move": {
+        "width": 64,
+        "height": 62,
+        "x": 32,
+        "y": 57,
+        "frames": 14,
+        "top": 406
+      },
+      "attack": {
+        "width": 78,
+        "height": 61,
+        "x": 39,
+        "y": 54,
+        "frames": 11,
+        "top": 654
+      },
+      "death": {
+        "width": 100,
+        "height": 82,
+        "x": 50,
+        "y": 52,
+        "frames": 24,
+        "top": 898
+      },
+      "ready": {
+        "width": 70,
+        "height": 60,
+        "x": 35,
+        "y": 55,
+        "frames": 8,
+        "top": 1718
+      },
+      "shot": {
+        "width": 36,
+        "height": 36,
+        "frames": 1,
+        "pivot": {
+          "x": 33,
+          "y": 18
+        },
+        "offsets": [
+          {
+            "x": 25,
+            "y": -26
+          },
+          {
+            "x": 25,
+            "y": -20
+          },
+          {
+            "x": -9,
+            "y": -8
+          },
+          {
+            "x": -26,
+            "y": -20
+          },
+          {
+            "x": -26,
+            "y": -26
+          },
+          {
+            "x": -27,
+            "y": -32
+          },
+          {
+            "x": 11,
+            "y": -33
+          },
+          {
+            "x": 26,
+            "y": -32
+          }
+        ],
+        "top": 232,
+        "evolved": true
+      }
+    },
+    {
+      "id": "E2-A",
+      "index": 16,
+      "height": 43,
+      "bar": 63,
+      "aim": 21,
+      "impact": 5,
+      "idle": {
+        "width": 70,
+        "height": 58,
+        "x": 35,
+        "y": 46,
+        "frames": 24,
+        "top": 0
+      },
+      "move": {
+        "width": 78,
+        "height": 65,
+        "x": 39,
+        "y": 52,
+        "frames": 14,
+        "top": 406
+      },
+      "attack": {
+        "width": 100,
+        "height": 76,
+        "x": 50,
+        "y": 54,
+        "frames": 13,
+        "top": 731
+      },
+      "death": {
+        "width": 83,
+        "height": 71,
+        "x": 42,
+        "y": 47,
+        "frames": 24,
+        "top": 1187
+      },
+      "ready": {
+        "width": 74,
+        "height": 68,
+        "x": 37,
+        "y": 52,
+        "frames": 8,
+        "top": 1755
+      }
+    },
+    {
+      "id": "E2-B",
+      "index": 17,
+      "height": 43,
+      "bar": 63,
+      "aim": 21,
+      "impact": 7,
+      "idle": {
+        "width": 70,
+        "height": 58,
+        "x": 35,
+        "y": 46,
+        "frames": 24,
+        "top": 0
+      },
+      "move": {
+        "width": 78,
+        "height": 62,
+        "x": 39,
+        "y": 49,
+        "frames": 18,
+        "top": 406
+      },
+      "attack": {
+        "width": 100,
+        "height": 76,
+        "x": 50,
+        "y": 54,
+        "frames": 16,
+        "top": 778
+      },
+      "death": {
+        "width": 83,
+        "height": 61,
+        "x": 42,
+        "y": 47,
+        "frames": 24,
+        "top": 1310
+      },
+      "ready": {
+        "width": 70,
+        "height": 65,
+        "x": 35,
+        "y": 49,
+        "frames": 8,
+        "top": 1798
+      }
+    },
+    {
+      "id": "E3-A",
+      "index": 18,
+      "height": 82,
+      "bar": 100,
+      "aim": 41,
+      "impact": 8,
+      "idle": {
+        "width": 101,
+        "height": 95,
+        "x": 50,
+        "y": 87,
+        "frames": 24,
+        "top": 0
+      },
+      "move": {
+        "width": 115,
+        "height": 102,
+        "x": 57,
+        "y": 91,
+        "frames": 28,
+        "top": 570
+      },
+      "attack": {
+        "width": 142,
+        "height": 110,
+        "x": 71,
+        "y": 89,
+        "frames": 18,
+        "top": 1386
+      },
+      "death": {
+        "width": 146,
+        "height": 131,
+        "x": 73,
+        "y": 89,
+        "frames": 24,
+        "top": 2046
+      },
+      "ready": {
+        "width": 105,
+        "height": 101,
+        "x": 53,
+        "y": 91,
+        "frames": 8,
+        "top": 3225
+      }
+    },
+    {
+      "id": "E3-B",
+      "index": 19,
+      "height": 81,
+      "bar": 94,
+      "aim": 40,
+      "impact": 10,
+      "idle": {
+        "width": 99,
+        "height": 92,
+        "x": 49,
+        "y": 84,
+        "frames": 24,
+        "top": 0
+      },
+      "move": {
+        "width": 111,
+        "height": 95,
+        "x": 55,
+        "y": 85,
+        "frames": 34,
+        "top": 552
+      },
+      "attack": {
+        "width": 124,
+        "height": 96,
+        "x": 62,
+        "y": 84,
+        "frames": 22,
+        "top": 1502
+      },
+      "death": {
+        "width": 142,
+        "height": 126,
+        "x": 71,
+        "y": 84,
+        "frames": 24,
+        "top": 2174
+      },
+      "ready": {
+        "width": 102,
+        "height": 94,
+        "x": 52,
+        "y": 85,
+        "frames": 8,
+        "top": 3182
+      }
+    },
+    {
+      "id": "E4-A",
+      "index": 20,
+      "height": 47,
+      "bar": 61,
+      "aim": 23,
+      "impact": 8,
+      "idle": {
+        "width": 53,
+        "height": 52,
+        "x": 26,
+        "y": 48,
+        "frames": 24,
+        "top": 0
+      },
+      "move": {
+        "width": 54,
+        "height": 56,
+        "x": 26,
+        "y": 51,
+        "frames": 19,
+        "top": 312
+      },
+      "attack": {
+        "width": 59,
+        "height": 56,
+        "x": 29,
+        "y": 52,
+        "frames": 16,
+        "top": 592
+      },
+      "death": {
+        "width": 82,
+        "height": 69,
+        "x": 41,
+        "y": 47,
+        "frames": 24,
+        "top": 872
+      },
+      "ready": {
+        "width": 53,
+        "height": 56,
+        "x": 26,
+        "y": 51,
+        "frames": 8,
+        "top": 1562
+      },
+      "shot": {
+        "width": 36,
+        "height": 36,
+        "frames": 12,
+        "pivot": {
+          "x": 18,
+          "y": 18
+        },
+        "offsets": [
+          {
+            "x": 23,
+            "y": -23
+          },
+          {
+            "x": 22,
+            "y": -18
+          },
+          {
+            "x": -9,
+            "y": -15
+          },
+          {
+            "x": -23,
+            "y": -18
+          },
+          {
+            "x": -24,
+            "y": -23
+          },
+          {
+            "x": -25,
+            "y": -28
+          },
+          {
+            "x": 12,
+            "y": -31
+          },
+          {
+            "x": 24,
+            "y": -28
+          }
+        ],
+        "top": 268,
+        "evolved": true
+      }
+    },
+    {
+      "id": "E4-B",
+      "index": 21,
+      "height": 51,
+      "bar": 64,
+      "aim": 25,
+      "impact": 5,
+      "idle": {
+        "width": 58,
+        "height": 56,
+        "x": 28,
+        "y": 52,
+        "frames": 24,
+        "top": 0
+      },
+      "move": {
+        "width": 59,
+        "height": 60,
+        "x": 28,
+        "y": 55,
+        "frames": 15,
+        "top": 336
+      },
+      "attack": {
+        "width": 64,
+        "height": 59,
+        "x": 32,
+        "y": 55,
+        "frames": 12,
+        "top": 576
+      },
+      "death": {
+        "width": 92,
+        "height": 77,
+        "x": 46,
+        "y": 52,
+        "frames": 24,
+        "top": 812
+      },
+      "ready": {
+        "width": 58,
+        "height": 60,
+        "x": 29,
+        "y": 55,
+        "frames": 8,
+        "top": 1582
+      },
+      "shot": {
+        "width": 36,
+        "height": 36,
+        "frames": 12,
+        "pivot": {
+          "x": 18,
+          "y": 18
+        },
+        "offsets": [
+          {
+            "x": 23,
+            "y": -23
+          },
+          {
+            "x": 22,
+            "y": -18
+          },
+          {
+            "x": -9,
+            "y": -15
+          },
+          {
+            "x": -23,
+            "y": -18
+          },
+          {
+            "x": -24,
+            "y": -23
+          },
+          {
+            "x": -25,
+            "y": -28
+          },
+          {
+            "x": 12,
+            "y": -31
+          },
+          {
+            "x": 24,
+            "y": -28
+          }
+        ],
+        "top": 304,
+        "evolved": true
+      }
+    },
+    {
+      "id": "E5-A",
+      "index": 22,
+      "height": 59,
+      "bar": 85,
+      "aim": 29,
+      "impact": 9,
+      "idle": {
+        "width": 71,
+        "height": 68,
+        "x": 36,
+        "y": 64,
+        "frames": 24,
+        "top": 0
+      },
+      "move": {
+        "width": 74,
+        "height": 72,
+        "x": 38,
+        "y": 65,
+        "frames": 29,
+        "top": 408
+      },
+      "attack": {
+        "width": 72,
+        "height": 80,
+        "x": 36,
+        "y": 76,
+        "frames": 18,
+        "top": 984
+      },
+      "death": {
+        "width": 108,
+        "height": 96,
+        "x": 55,
+        "y": 65,
+        "frames": 24,
+        "top": 1384
+      },
+      "ready": {
+        "width": 74,
+        "height": 75,
+        "x": 38,
+        "y": 69,
+        "frames": 8,
+        "top": 2248
+      },
+      "shot": {
+        "width": 36,
+        "height": 36,
+        "frames": 12,
+        "pivot": {
+          "x": 18,
+          "y": 18
+        },
+        "offsets": [
+          {
+            "x": 19,
+            "y": -55
+          },
+          {
+            "x": 21,
+            "y": -51
+          },
+          {
+            "x": -21,
+            "y": -37
+          },
+          {
+            "x": -22,
+            "y": -51
+          },
+          {
+            "x": -20,
+            "y": -55
+          },
+          {
+            "x": -17,
+            "y": -59
+          },
+          {
+            "x": 22,
+            "y": -51
+          },
+          {
+            "x": 16,
+            "y": -59
+          }
+        ],
+        "top": 340,
+        "evolved": true
+      }
+    },
+    {
+      "id": "E5-B",
+      "index": 23,
+      "height": 56,
+      "bar": 83,
+      "aim": 28,
+      "impact": 6,
+      "idle": {
+        "width": 65,
+        "height": 65,
+        "x": 33,
+        "y": 61,
+        "frames": 24,
+        "top": 0
+      },
+      "move": {
+        "width": 68,
+        "height": 67,
+        "x": 35,
+        "y": 62,
+        "frames": 21,
+        "top": 390
+      },
+      "attack": {
+        "width": 78,
+        "height": 78,
+        "x": 39,
+        "y": 74,
+        "frames": 13,
+        "top": 792
+      },
+      "death": {
+        "width": 104,
+        "height": 91,
+        "x": 52,
+        "y": 63,
+        "frames": 24,
+        "top": 1104
+      },
+      "ready": {
+        "width": 66,
+        "height": 73,
+        "x": 35,
+        "y": 68,
+        "frames": 8,
+        "top": 2014
+      },
+      "shot": {
+        "width": 36,
+        "height": 36,
+        "frames": 12,
+        "pivot": {
+          "x": 18,
+          "y": 18
+        },
+        "offsets": [
+          {
+            "x": 26,
+            "y": -53
+          },
+          {
+            "x": 28,
+            "y": -48
+          },
+          {
+            "x": -14,
+            "y": -38
+          },
+          {
+            "x": -29,
+            "y": -48
+          },
+          {
+            "x": -27,
+            "y": -53
+          },
+          {
+            "x": -25,
+            "y": -58
+          },
+          {
+            "x": 28,
+            "y": -47
+          },
+          {
+            "x": 24,
+            "y": -58
+          }
+        ],
+        "top": 376,
+        "evolved": true
+      }
+    },
+    {
+      "id": "E6-A",
+      "index": 24,
+      "height": 56,
+      "bar": 68,
+      "aim": 28,
+      "impact": 8,
+      "idle": {
+        "width": 61,
+        "height": 62,
+        "x": 29,
+        "y": 58,
+        "frames": 24,
+        "top": 0
+      },
+      "move": {
+        "width": 77,
+        "height": 65,
+        "x": 38,
+        "y": 59,
+        "frames": 26,
+        "top": 372
+      },
+      "attack": {
+        "width": 104,
+        "height": 63,
+        "x": 52,
+        "y": 59,
+        "frames": 17,
+        "top": 827
+      },
+      "death": {
+        "width": 102,
+        "height": 81,
+        "x": 51,
+        "y": 59,
+        "frames": 24,
+        "top": 1268
+      },
+      "transform": {
+        "width": 82,
+        "height": 69,
+        "x": 41,
+        "y": 58,
+        "frames": 10,
+        "top": 1997
+      },
+      "ready": {
+        "width": 64,
+        "height": 64,
+        "x": 32,
+        "y": 58,
+        "frames": 8,
+        "top": 2204
+      }
+    },
+    {
+      "id": "E6-B",
+      "index": 25,
+      "height": 61,
+      "bar": 76,
+      "aim": 30,
+      "impact": 6,
+      "idle": {
+        "width": 80,
+        "height": 68,
+        "x": 38,
+        "y": 64,
+        "frames": 24,
+        "top": 0
+      },
+      "move": {
+        "width": 96,
+        "height": 70,
+        "x": 47,
+        "y": 65,
+        "frames": 21,
+        "top": 408
+      },
+      "attack": {
+        "width": 112,
+        "height": 80,
+        "x": 56,
+        "y": 67,
+        "frames": 14,
+        "top": 898
+      },
+      "death": {
+        "width": 116,
+        "height": 94,
+        "x": 58,
+        "y": 64,
+        "frames": 24,
+        "top": 1298
+      },
+      "transform": {
+        "width": 83,
+        "height": 73,
+        "x": 41,
+        "y": 63,
+        "frames": 10,
+        "top": 2144
+      },
+      "ready": {
+        "width": 85,
+        "height": 68,
+        "x": 42,
+        "y": 63,
+        "frames": 8,
+        "top": 2363
+      }
+    },
+    {
+      "id": "E7-A",
+      "index": 26,
+      "height": 73,
+      "bar": 99,
+      "aim": 36,
+      "impact": 8,
+      "idle": {
+        "width": 98,
+        "height": 69,
+        "x": 48,
+        "y": 77,
+        "frames": 24,
+        "top": 0
+      },
+      "move": {
+        "width": 98,
+        "height": 69,
+        "x": 45,
+        "y": 75,
+        "frames": 32,
+        "top": 483
+      },
+      "attack": {
+        "width": 104,
+        "height": 83,
+        "x": 52,
+        "y": 90,
+        "frames": 17,
+        "top": 1173
+      },
+      "death": {
+        "width": 100,
+        "height": 103,
+        "x": 50,
+        "y": 77,
+        "frames": 24,
+        "top": 1671
+      },
+      "ready": {
+        "width": 97,
+        "height": 66,
+        "x": 46,
+        "y": 72,
+        "frames": 8,
+        "top": 2495
+      },
+      "shot": {
+        "width": 36,
+        "height": 36,
+        "frames": 12,
+        "pivot": {
+          "x": 18,
+          "y": 18
+        },
+        "offsets": [
+          {
+            "x": 32,
+            "y": -31
+          },
+          {
+            "x": 30,
+            "y": -25
+          },
+          {
+            "x": -7,
+            "y": -25
+          },
+          {
+            "x": -31,
+            "y": -25
+          },
+          {
+            "x": -33,
+            "y": -31
+          },
+          {
+            "x": -35,
+            "y": -38
+          },
+          {
+            "x": 16,
+            "y": -40
+          },
+          {
+            "x": 34,
+            "y": -38
+          }
+        ],
+        "top": 412,
+        "evolved": true
+      }
+    },
+    {
+      "id": "E7-B",
+      "index": 27,
+      "height": 67,
+      "bar": 93,
+      "aim": 33,
+      "impact": 5,
+      "idle": {
+        "width": 86,
+        "height": 62,
+        "x": 42,
+        "y": 70,
+        "frames": 24,
+        "top": 0
+      },
+      "move": {
+        "width": 86,
+        "height": 64,
+        "x": 39,
+        "y": 70,
+        "frames": 20,
+        "top": 496
+      },
+      "attack": {
+        "width": 94,
+        "height": 77,
+        "x": 47,
+        "y": 84,
+        "frames": 12,
+        "top": 944
+      },
+      "death": {
+        "width": 90,
+        "height": 92,
+        "x": 45,
+        "y": 71,
+        "frames": 24,
+        "top": 1329
+      },
+      "ready": {
+        "width": 87,
+        "height": 59,
+        "x": 41,
+        "y": 65,
+        "frames": 8,
+        "top": 2065
+      },
+      "shot": {
+        "width": 36,
+        "height": 36,
+        "frames": 12,
+        "pivot": {
+          "x": 18,
+          "y": 18
+        },
+        "offsets": [
+          {
+            "x": 31,
+            "y": -28
+          },
+          {
+            "x": 29,
+            "y": -22
+          },
+          {
+            "x": -7,
+            "y": -25
+          },
+          {
+            "x": -30,
+            "y": -22
+          },
+          {
+            "x": -32,
+            "y": -28
+          },
+          {
+            "x": -34,
+            "y": -34
+          },
+          {
+            "x": 16,
+            "y": -40
+          },
+          {
+            "x": 33,
+            "y": -34
+          }
+        ],
+        "top": 448,
+        "evolved": true
+      }
+    },
+    {
+      "id": "E6-A_Bear",
+      "index": 42,
+      "height": 42,
+      "bar": 73,
+      "aim": 21,
+      "impact": 9,
+      "idle": {
+        "width": 78,
+        "height": 69,
+        "x": 39,
+        "y": 58,
+        "frames": 24,
+        "top": 0
+      },
+      "move": {
+        "width": 78,
+        "height": 77,
+        "x": 39,
+        "y": 60,
+        "frames": 26,
+        "top": 483
+      },
+      "attack": {
+        "width": 102,
+        "height": 87,
+        "x": 51,
+        "y": 68,
+        "frames": 19,
+        "top": 1022
+      },
+      "death": {
+        "width": 84,
+        "height": 84,
+        "x": 42,
+        "y": 58,
+        "frames": 24,
+        "top": 1631
+      },
+      "ready": {
+        "width": 78,
+        "height": 76,
+        "x": 39,
+        "y": 60,
+        "frames": 8,
+        "top": 2219
+      }
+    },
+    {
+      "id": "E6-B_Bear",
+      "index": 43,
+      "height": 38,
+      "bar": 67,
+      "aim": 19,
+      "impact": 6,
+      "idle": {
+        "width": 70,
+        "height": 63,
+        "x": 35,
+        "y": 53,
+        "frames": 24,
+        "top": 0
+      },
+      "move": {
+        "width": 70,
+        "height": 69,
+        "x": 35,
+        "y": 55,
+        "frames": 18,
+        "top": 441
+      },
+      "attack": {
+        "width": 100,
+        "height": 68,
+        "x": 50,
+        "y": 58,
+        "frames": 14,
+        "top": 786
+      },
+      "death": {
+        "width": 76,
+        "height": 76,
+        "x": 38,
+        "y": 52,
+        "frames": 24,
+        "top": 1194
+      },
+      "ready": {
+        "width": 70,
+        "height": 69,
+        "x": 35,
+        "y": 55,
+        "frames": 8,
+        "top": 1802
+      }
+    },
+    {
+      "id": "O1-A",
+      "index": 28,
+      "height": 59,
+      "bar": 88,
+      "aim": 29,
+      "impact": 5,
+      "idle": {
+        "width": 60,
+        "height": 68,
+        "x": 30,
+        "y": 62,
+        "frames": 24,
+        "top": 0
+      },
+      "move": {
+        "width": 76,
+        "height": 68,
+        "x": 38,
+        "y": 61,
+        "frames": 17,
+        "top": 408
+      },
+      "attack": {
+        "width": 116,
+        "height": 87,
+        "x": 58,
+        "y": 79,
+        "frames": 14,
+        "top": 748
+      },
+      "death": {
+        "width": 107,
+        "height": 80,
+        "x": 55,
+        "y": 61,
+        "frames": 24,
+        "top": 1270
+      },
+      "ready": {
+        "width": 64,
+        "height": 69,
+        "x": 32,
+        "y": 59,
+        "frames": 8,
+        "top": 2070
+      }
+    },
+    {
+      "id": "O1-B",
+      "index": 29,
+      "height": 59,
+      "bar": 85,
+      "aim": 29,
+      "impact": 4,
+      "idle": {
+        "width": 67,
+        "height": 67,
+        "x": 37,
+        "y": 62,
+        "frames": 24,
+        "top": 0
+      },
+      "move": {
+        "width": 84,
+        "height": 68,
+        "x": 42,
+        "y": 61,
+        "frames": 14,
+        "top": 402
+      },
+      "attack": {
+        "width": 112,
+        "height": 83,
+        "x": 56,
+        "y": 76,
+        "frames": 11,
+        "top": 742
+      },
+      "death": {
+        "width": 111,
+        "height": 90,
+        "x": 57,
+        "y": 61,
+        "frames": 24,
+        "top": 1157
+      },
+      "ready": {
+        "width": 69,
+        "height": 67,
+        "x": 37,
+        "y": 59,
+        "frames": 8,
+        "top": 2057
+      }
+    },
+    {
+      "id": "O2-A",
+      "index": 30,
+      "height": 104,
+      "bar": 114,
+      "aim": 52,
+      "impact": 7,
+      "idle": {
+        "width": 118,
+        "height": 113,
+        "x": 61,
+        "y": 105,
+        "frames": 24,
+        "top": 0
+      },
+      "move": {
+        "width": 123,
+        "height": 117,
+        "x": 64,
+        "y": 107,
+        "frames": 28,
+        "top": 678
+      },
+      "attack": {
+        "width": 184,
+        "height": 167,
+        "x": 92,
+        "y": 138,
+        "frames": 18,
+        "top": 1497
+      },
+      "death": {
+        "width": 183,
+        "height": 118,
+        "x": 92,
+        "y": 104,
+        "frames": 24,
+        "top": 2666
+      },
+      "ready": {
+        "width": 114,
+        "height": 112,
+        "x": 59,
+        "y": 104,
+        "frames": 8,
+        "top": 3728
+      }
+    },
+    {
+      "id": "O2-B",
+      "index": 31,
+      "height": 86,
+      "bar": 98,
+      "aim": 43,
+      "impact": 10,
+      "idle": {
+        "width": 98,
+        "height": 100,
+        "x": 49,
+        "y": 92,
+        "frames": 24,
+        "top": 0
+      },
+      "move": {
+        "width": 106,
+        "height": 105,
+        "x": 53,
+        "y": 95,
+        "frames": 34,
+        "top": 500
+      },
+      "attack": {
+        "width": 184,
+        "height": 168,
+        "x": 92,
+        "y": 139,
+        "frames": 22,
+        "top": 1340
+      },
+      "death": {
+        "width": 138,
+        "height": 105,
+        "x": 71,
+        "y": 91,
+        "frames": 24,
+        "top": 2852
+      },
+      "ready": {
+        "width": 96,
+        "height": 98,
+        "x": 48,
+        "y": 90,
+        "frames": 8,
+        "top": 3587
+      }
+    },
+    {
+      "id": "O3-A",
+      "index": 32,
+      "height": 45,
+      "bar": 86,
+      "aim": 22,
+      "impact": 5,
+      "idle": {
+        "width": 94,
+        "height": 81,
+        "x": 47,
+        "y": 63,
+        "frames": 24,
+        "top": 0
+      },
+      "move": {
+        "width": 100,
+        "height": 88,
+        "x": 50,
+        "y": 67,
+        "frames": 19,
+        "top": 567
+      },
+      "attack": {
+        "width": 126,
+        "height": 105,
+        "x": 63,
+        "y": 77,
+        "frames": 14,
+        "top": 1095
+      },
+      "death": {
+        "width": 94,
+        "height": 92,
+        "x": 47,
+        "y": 62,
+        "frames": 24,
+        "top": 1725
+      },
+      "ready": {
+        "width": 94,
+        "height": 82,
+        "x": 47,
+        "y": 61,
+        "frames": 8,
+        "top": 2369
+      }
+    },
+    {
+      "id": "O3-B",
+      "index": 33,
+      "height": 45,
+      "bar": 88,
+      "aim": 22,
+      "impact": 8,
+      "idle": {
+        "width": 94,
+        "height": 81,
+        "x": 47,
+        "y": 63,
+        "frames": 24,
+        "top": 0
+      },
+      "move": {
+        "width": 100,
+        "height": 88,
+        "x": 50,
+        "y": 69,
+        "frames": 24,
+        "top": 567
+      },
+      "attack": {
+        "width": 132,
+        "height": 109,
+        "x": 66,
+        "y": 79,
+        "frames": 19,
+        "top": 1183
+      },
+      "death": {
+        "width": 94,
+        "height": 92,
+        "x": 47,
+        "y": 62,
+        "frames": 24,
+        "top": 1946
+      },
+      "ready": {
+        "width": 94,
+        "height": 82,
+        "x": 47,
+        "y": 61,
+        "frames": 8,
+        "top": 2590
+      }
+    },
+    {
+      "id": "O4-A",
+      "index": 34,
+      "height": 56,
+      "bar": 68,
+      "aim": 28,
+      "impact": 3,
+      "idle": {
+        "width": 54,
+        "height": 64,
+        "x": 27,
+        "y": 59,
+        "frames": 24,
+        "top": 0
+      },
+      "move": {
+        "width": 70,
+        "height": 71,
+        "x": 35,
+        "y": 59,
+        "frames": 13,
+        "top": 384
+      },
+      "attack": {
+        "width": 58,
+        "height": 63,
+        "x": 29,
+        "y": 58,
+        "frames": 11,
+        "top": 668
+      },
+      "death": {
+        "width": 100,
+        "height": 75,
+        "x": 50,
+        "y": 58,
+        "frames": 24,
+        "top": 857
+      },
+      "ready": {
+        "width": 56,
+        "height": 62,
+        "x": 28,
+        "y": 57,
+        "frames": 8,
+        "top": 1682
+      },
+      "shot": {
+        "width": 32,
+        "height": 16,
+        "frames": 1,
+        "pivot": {
+          "x": 28,
+          "y": 8
+        },
+        "offsets": [
+          {
+            "x": 39,
+            "y": -27
+          },
+          {
+            "x": 38,
+            "y": -13
+          },
+          {
+            "x": -5,
+            "y": 4
+          },
+          {
+            "x": -39,
+            "y": -13
+          },
+          {
+            "x": -40,
+            "y": -27
+          },
+          {
+            "x": -39,
+            "y": -41
+          },
+          {
+            "x": 6,
+            "y": -61
+          },
+          {
+            "x": 38,
+            "y": -41
+          }
+        ],
+        "top": 484,
+        "evolved": true
+      }
+    },
+    {
+      "id": "O4-B",
+      "index": 35,
+      "height": 56,
+      "bar": 67,
+      "aim": 28,
+      "impact": 5,
+      "idle": {
+        "width": 54,
+        "height": 63,
+        "x": 27,
+        "y": 58,
+        "frames": 24,
+        "top": 0
+      },
+      "move": {
+        "width": 78,
+        "height": 67,
+        "x": 39,
+        "y": 55,
+        "frames": 17,
+        "top": 378
+      },
+      "attack": {
+        "width": 58,
+        "height": 63,
+        "x": 29,
+        "y": 58,
+        "frames": 14,
+        "top": 780
+      },
+      "death": {
+        "width": 100,
+        "height": 73,
+        "x": 50,
+        "y": 58,
+        "frames": 24,
+        "top": 1032
+      },
+      "ready": {
+        "width": 56,
+        "height": 62,
+        "x": 28,
+        "y": 57,
+        "frames": 8,
+        "top": 1835
+      },
+      "shot": {
+        "width": 32,
+        "height": 16,
+        "frames": 1,
+        "pivot": {
+          "x": 28,
+          "y": 8
+        },
+        "offsets": [
+          {
+            "x": 39,
+            "y": -25
+          },
+          {
+            "x": 38,
+            "y": -11
+          },
+          {
+            "x": -5,
+            "y": 6
+          },
+          {
+            "x": -39,
+            "y": -11
+          },
+          {
+            "x": -40,
+            "y": -25
+          },
+          {
+            "x": -39,
+            "y": -39
+          },
+          {
+            "x": 6,
+            "y": -59
+          },
+          {
+            "x": 38,
+            "y": -39
+          }
+        ],
+        "top": 500,
+        "evolved": true
+      }
+    },
+    {
+      "id": "O5-A",
+      "index": 36,
+      "height": 56,
+      "bar": 78,
+      "aim": 28,
+      "impact": 8,
+      "idle": {
+        "width": 70,
+        "height": 63,
+        "x": 35,
+        "y": 58,
+        "frames": 24,
+        "top": 0
+      },
+      "move": {
+        "width": 78,
+        "height": 68,
+        "x": 39,
+        "y": 61,
+        "frames": 27,
+        "top": 378
+      },
+      "attack": {
+        "width": 102,
+        "height": 76,
+        "x": 51,
+        "y": 69,
+        "frames": 18,
+        "top": 922
+      },
+      "death": {
+        "width": 100,
+        "height": 74,
+        "x": 50,
+        "y": 57,
+        "frames": 24,
+        "top": 1454
+      },
+      "ready": {
+        "width": 72,
+        "height": 61,
+        "x": 36,
+        "y": 56,
+        "frames": 8,
+        "top": 2120
+      },
+      "shot": {
+        "width": 48,
+        "height": 16,
+        "frames": 1,
+        "pivot": {
+          "x": 45,
+          "y": 8
+        },
+        "offsets": [
+          {
+            "x": 56,
+            "y": -30
+          },
+          {
+            "x": 52,
+            "y": -15
+          },
+          {
+            "x": -5,
+            "y": -4
+          },
+          {
+            "x": -53,
+            "y": -15
+          },
+          {
+            "x": -57,
+            "y": -30
+          },
+          {
+            "x": -57,
+            "y": -45
+          },
+          {
+            "x": 16,
+            "y": -78
+          },
+          {
+            "x": 56,
+            "y": -45
+          }
+        ],
+        "top": 516,
+        "evolved": true
+      }
+    },
+    {
+      "id": "O5-B",
+      "index": 37,
+      "height": 65,
+      "bar": 78,
+      "aim": 32,
+      "impact": 6,
+      "idle": {
+        "width": 74,
+        "height": 71,
+        "x": 37,
+        "y": 66,
+        "frames": 24,
+        "top": 0
+      },
+      "move": {
+        "width": 82,
+        "height": 74,
+        "x": 41,
+        "y": 67,
+        "frames": 22,
+        "top": 426
+      },
+      "attack": {
+        "width": 106,
+        "height": 76,
+        "x": 53,
+        "y": 69,
+        "frames": 14,
+        "top": 944
+      },
+      "death": {
+        "width": 118,
+        "height": 82,
+        "x": 59,
+        "y": 65,
+        "frames": 24,
+        "top": 1400
+      },
+      "ready": {
+        "width": 74,
+        "height": 70,
+        "x": 37,
+        "y": 65,
+        "frames": 8,
+        "top": 2220
+      },
+      "shot": {
+        "width": 48,
+        "height": 16,
+        "frames": 1,
+        "pivot": {
+          "x": 45,
+          "y": 8
+        },
+        "offsets": [
+          {
+            "x": 56,
+            "y": -30
+          },
+          {
+            "x": 52,
+            "y": -15
+          },
+          {
+            "x": -5,
+            "y": -4
+          },
+          {
+            "x": -53,
+            "y": -15
+          },
+          {
+            "x": -57,
+            "y": -30
+          },
+          {
+            "x": -57,
+            "y": -45
+          },
+          {
+            "x": 13,
+            "y": -78
+          },
+          {
+            "x": 56,
+            "y": -45
+          }
+        ],
+        "top": 532,
+        "evolved": true
+      }
+    },
+    {
+      "id": "O6-A",
+      "index": 38,
+      "height": 62,
+      "bar": 79,
+      "aim": 31,
+      "impact": 8,
+      "idle": {
+        "width": 66,
+        "height": 69,
+        "x": 33,
+        "y": 63,
+        "frames": 24,
+        "top": 0
+      },
+      "move": {
+        "width": 86,
+        "height": 77,
+        "x": 43,
+        "y": 66,
+        "frames": 33,
+        "top": 414
+      },
+      "attack": {
+        "width": 72,
+        "height": 80,
+        "x": 36,
+        "y": 70,
+        "frames": 18,
+        "top": 1184
+      },
+      "death": {
+        "width": 118,
+        "height": 80,
+        "x": 59,
+        "y": 62,
+        "frames": 24,
+        "top": 1584
+      },
+      "ready": {
+        "width": 70,
+        "height": 69,
+        "x": 35,
+        "y": 62,
+        "frames": 8,
+        "top": 2384
+      },
+      "shot": {
+        "width": 36,
+        "height": 24,
+        "frames": 12,
+        "pivot": {
+          "x": 24,
+          "y": 12
+        },
+        "offsets": [
+          {
+            "x": 23,
+            "y": -36
+          },
+          {
+            "x": 21,
+            "y": -32
+          },
+          {
+            "x": -15,
+            "y": -30
+          },
+          {
+            "x": -22,
+            "y": -32
+          },
+          {
+            "x": -24,
+            "y": -36
+          },
+          {
+            "x": -22,
+            "y": -40
+          },
+          {
+            "x": 15,
+            "y": -42
+          },
+          {
+            "x": 21,
+            "y": -40
+          }
+        ],
+        "top": 548,
+        "evolved": true
+      }
+    },
+    {
+      "id": "O6-B",
+      "index": 39,
+      "height": 55,
+      "bar": 70,
+      "aim": 27,
+      "impact": 6,
+      "idle": {
+        "width": 50,
+        "height": 62,
+        "x": 26,
+        "y": 57,
+        "frames": 24,
+        "top": 0
+      },
+      "move": {
+        "width": 52,
+        "height": 66,
+        "x": 26,
+        "y": 57,
+        "frames": 24,
+        "top": 310
+      },
+      "attack": {
+        "width": 62,
+        "height": 69,
+        "x": 31,
+        "y": 61,
+        "frames": 14,
+        "top": 706
+      },
+      "death": {
+        "width": 102,
+        "height": 73,
+        "x": 51,
+        "y": 56,
+        "frames": 24,
+        "top": 982
+      },
+      "ready": {
+        "width": 51,
+        "height": 60,
+        "x": 26,
+        "y": 55,
+        "frames": 8,
+        "top": 1785
+      },
+      "shot": {
+        "width": 36,
+        "height": 24,
+        "frames": 12,
+        "pivot": {
+          "x": 24,
+          "y": 12
+        },
+        "offsets": [
+          {
+            "x": 14,
+            "y": -16
+          },
+          {
+            "x": 14,
+            "y": -16
+          },
+          {
+            "x": -1,
+            "y": -17
+          },
+          {
+            "x": -15,
+            "y": -16
+          },
+          {
+            "x": -15,
+            "y": -16
+          },
+          {
+            "x": -15,
+            "y": -16
+          },
+          {
+            "x": -1,
+            "y": -21
+          },
+          {
+            "x": 14,
+            "y": -16
+          }
+        ],
+        "top": 572,
+        "evolved": true
+      }
+    },
+    {
+      "id": "O7-A",
+      "index": 40,
+      "height": 71,
+      "bar": 90,
+      "aim": 35,
+      "impact": 6,
+      "idle": {
+        "width": 102,
+        "height": 56,
+        "x": 50,
+        "y": 72,
+        "frames": 24,
+        "top": 0
+      },
+      "move": {
+        "width": 98,
+        "height": 56,
+        "x": 48,
+        "y": 75,
+        "frames": 34,
+        "top": 448
+      },
+      "attack": {
+        "width": 110,
+        "height": 91,
+        "x": 55,
+        "y": 81,
+        "frames": 16,
+        "top": 1064
+      },
+      "death": {
+        "width": 98,
+        "height": 83,
+        "x": 48,
+        "y": 67,
+        "frames": 24,
+        "top": 1610
+      },
+      "ready": {
+        "width": 98,
+        "height": 58,
+        "x": 48,
+        "y": 76,
+        "frames": 8,
+        "top": 2274
+      }
+    },
+    {
+      "id": "O7-B",
+      "index": 41,
+      "height": 77,
+      "bar": 102,
+      "aim": 38,
+      "impact": 5,
+      "idle": {
+        "width": 108,
+        "height": 64,
+        "x": 53,
+        "y": 79,
+        "frames": 24,
+        "top": 0
+      },
+      "move": {
+        "width": 104,
+        "height": 67,
+        "x": 51,
+        "y": 84,
+        "frames": 21,
+        "top": 576
+      },
+      "attack": {
+        "width": 110,
+        "height": 103,
+        "x": 55,
+        "y": 93,
+        "frames": 12,
+        "top": 1045
+      },
+      "death": {
+        "width": 104,
+        "height": 79,
+        "x": 51,
+        "y": 63,
+        "frames": 24,
+        "top": 1560
+      },
+      "ready": {
+        "width": 104,
+        "height": 67,
+        "x": 51,
+        "y": 83,
+        "frames": 8,
+        "top": 2192
+      }
+    },
+    {
+      "id": "Guard",
+      "index": 44,
+      "height": 48,
+      "bar": 64,
+      "aim": 24,
+      "impact": 6,
+      "idle": {
+        "width": 48,
+        "height": 53,
+        "x": 24,
+        "y": 49,
+        "frames": 24,
+        "top": 0
+      },
+      "attack": {
+        "width": 78,
+        "height": 63,
+        "x": 39,
+        "y": 51,
+        "frames": 14,
+        "top": 318
+      },
+      "move": {
+        "width": 58,
+        "height": 54,
+        "x": 29,
+        "y": 50,
+        "frames": 18,
+        "top": 696
+      },
+      "ready": {
+        "width": 48,
+        "height": 53,
+        "x": 24,
+        "y": 50,
+        "frames": 8,
+        "top": 966
+      },
+      "death": {
+        "width": 78,
+        "height": 71,
+        "x": 39,
+        "y": 48,
+        "frames": 24,
+        "top": 1072
+      }
+    }
+  ]
+}

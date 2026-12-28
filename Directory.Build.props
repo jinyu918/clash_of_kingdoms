@@ -1,0 +1,5 @@
+<Project>
+  <PropertyGroup Condition="'$(UnityProjectGenerator)' == 'Package'">
+    <BaseIntermediateOutputPath>obj\$(MSBuildProjectName)\</BaseIntermediateOutputPath>
+  </PropertyGroup>
+</Project>
