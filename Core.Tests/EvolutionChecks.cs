@@ -218,10 +218,20 @@ internal static class EvolutionChecks
         Equal(4,enemy.HitsTaken,"rapid third attack fires twice");
 
         var (combat,knight)=Spawn(rules,"H3-B",2);
-        var primary=Add(combat,rules,"H4",11);
-        var secondary=Add(combat,rules,"H4",11.2);
+        var primary=Add(combat,rules,"H4",13);
+        var secondary=Add(combat,rules,"H4",13.2);
         secondary.Hp=1;
         combat.Advance(25);
+        Equal(10d,knight.Position.X,"charge starts at the rider");
+        for (int i=0;i<9;i++)
+        {
+            double previous=knight.Position.X;
+            combat.Advance(25);
+            True(knight.Moving && knight.Position.X>previous && knight.Position.X-previous<.4,"charge advances progressively");
+            True(primary.Hp==primary.MaxHp && !primary.Has(Stun) && secondary.Alive,"no early impact");
+        }
+        combat.Advance(25);
+        True(primary.Hp<primary.MaxHp && primary.Has(Stun),"charge hits on contact");
         True(!secondary.Alive && primary.Alive && knight.ChargeReadyAt==combat.NowMs,"splash kill refreshes charge");
     }
 

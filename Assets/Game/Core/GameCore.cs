@@ -260,7 +260,9 @@ public sealed partial class SoldierState
     internal long TauntReadyAt { get; set; }
     internal long ChargeReadyAt { get; set; }
     internal int ChargeCooldownMs { get; set; } = 8000;
+    internal const int DashDurationMs=250;
     internal long LastChargeMs { get; set; } = -1;
+    internal SoldierState? DashTarget { get; set; }
     internal double ChargeRange { get; set; } = 10d/3;
     internal double ChargeMultiplier { get; set; } = 1.8;
     internal int ChargeSplashPercent { get; set; }

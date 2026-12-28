@@ -90,8 +90,6 @@ public sealed partial class KingdomsDemo
             case PassiveEvent.Parry: Play("H1_Parry",at,foot,source,new Vector2(10*dir,-12),facing:dir); break;
             case PassiveEvent.Charge:
                 Play("H3_Dust",at,foot+new Vector2(-5*dir,-1),facing:dir);
-                Play("H3_Lance",at,foot,source,new Vector2(24*dir,-15),270,dir);
-                Play("H3_Break",at,Foot(target)+chest,facing:dir);
                 break;
             case PassiveEvent.Burst: Play("H5_Burst",at,AimPoint(source)); break;
             case PassiveEvent.Ember: Play("H5_Ember",at,AimPoint(source),target,chest,150); break;

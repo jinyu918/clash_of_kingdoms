@@ -120,6 +120,34 @@ public class MatchPlayMode
     }
 
     [Test]
+    public void KnightRunsBeforeTheLanceImpact()
+    {
+        var game=StartGame(1280);
+        game.SetDeckForTest(Side.Computer,new[]{"H2"});
+        Assert.IsTrue(game.Build(Side.Player,"H3",new Cell(3,8),out _));
+        Assert.IsTrue(game.Build(Side.Computer,"H2",new Cell(3,8),out _));
+        game.Advance(RuleConfig.PreparationMs);
+        var knight=game.GetSide(Side.Player).Soldiers.Values.Single();
+        var target=game.GetSide(Side.Computer).Soldiers.Values.Single();
+        knight.Position=new Vec2(4,3);
+        target.Position=new Vec2(7,3);
+        var events=new System.Collections.Generic.List<PassiveEvent>();
+        game.PassiveTriggered+=(_,kind,source,_)=>{ if (source==knight) events.Add(kind); };
+        game.Advance(125);
+        Assert.That(knight.Position.X,Is.InRange(4.5,6.5));
+        Assert.AreEqual(target.MaxHp,target.Hp);
+        CollectionAssert.AreEqual(new[]{PassiveEvent.Charge},events);
+        var art=new ForgeUnits();
+        var form=art["H3"];
+        Assert.AreEqual(form.move,KingdomsDemo.Pose(form,knight,target,game.NowMs).clip);
+        art.ReleaseSheets();
+        game.Advance(150);
+        Assert.IsNull(knight.DashTarget);
+        Assert.Less(target.Hp,target.MaxHp);
+        CollectionAssert.AreEqual(new[]{PassiveEvent.Charge,PassiveEvent.BurstStrike},events);
+    }
+
+    [Test]
     public void ChargeAcrossTheCourtyardExitEndsAtNormalMarchSpeed()
     {
         var game=StartGame(1280);

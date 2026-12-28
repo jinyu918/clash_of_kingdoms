@@ -188,6 +188,18 @@ internal sealed partial class Battlefield
         foreach (var a in actors)
         {
             if (!a.Alive) continue;
+            if (a.DashTarget is { Alive:true } victim && !a.Has(Modifier.Root) && !a.Has(Modifier.Stun))
+            {
+                double gap=Math.Sqrt(SeparationSquared(a,victim));
+                double remaining=Math.Max(elapsed,a.LastChargeMs+SoldierState.DashDurationMs-start);
+                double step=Math.Min(Math.Max(0,gap-MeleeReach(a))*elapsed/remaining,
+                    a.ChargeRange*BattlefieldLayout.PixelsPerUnit*elapsed/SoldierState.DashDurationMs);
+                double fraction=gap>0 ? step/gap : 0;
+                a.Destination=new Vec2(a.Position.X+(victim.Position.X-a.Position.X)*fraction,
+                    a.Position.Y+(victim.Position.Y-a.Position.Y)*fraction);
+                continue;
+            }
+            a.DashTarget=null;
             var distance=a.MoveRate(start)*elapsed/1000;
             var nearest=FindTarget(a);
             if (a.LockedId==0)
@@ -248,7 +260,7 @@ internal sealed partial class Battlefield
         foreach (var a in actors)
         {
             if (!a.Alive) continue;
-            var closest = FindTarget(a);
+            var closest = a.DashTarget ?? FindTarget(a);
             TryCharge(a, closest);
             var target = closest!=null && closest.Alive && InRange(a,closest) ? closest : null;
             if (a.Tier>0 && now>=a.NextCast && !a.Has(Modifier.Stun))
@@ -257,6 +269,7 @@ internal sealed partial class Battlefield
                 AutoCast(a,target,nearest);
             }
             if (!a.Alive) continue;
+            if (a.DashTarget!=null) continue;
             if (target != null && target.Alive && !a.Has(Modifier.Stun))
             {
                 a.FirstContact = true;
@@ -346,19 +359,28 @@ internal sealed partial class Battlefield
 
     private void TryCharge(SoldierState a, SoldierState? nearest)
     {
-        if (a.Has(Modifier.Stun) || a.Has(Modifier.Root) || a.Definition.Id != "H3" || nearest == null || now < a.ChargeReadyAt || !nearest.Alive) return;
-        var distance = Math.Sqrt(SeparationSquared(a, nearest)) / BattlefieldLayout.PixelsPerUnit;
-        if (distance > a.ChargeRange) return;
-        a.FirstContact = true;
-        Trigger(PassiveEvent.Charge,a,nearest);
-        a.LastChargeMs = now;
-        a.ChargeReadyAt = now + a.ChargeCooldownMs;
-        if (!InRange(a, nearest))
+        if (a.Definition.Id!="H3") return;
+        if (nearest==null || !nearest.Alive || a.Has(Modifier.Stun) || a.Has(Modifier.Root))
         {
-            var reach = MeleeReach(a) / BattlefieldLayout.PixelsPerUnit;
-            var direction = a.Side == Side.Player ? -1 : 1;
-            a.Position = new Vec2(nearest.Position.X + direction * reach, nearest.Position.Y);
+            a.DashTarget=null;
+            return;
         }
+        if (a.DashTarget==null)
+        {
+            if (now<a.ChargeReadyAt || Math.Sqrt(SeparationSquared(a,nearest))>a.ChargeRange*BattlefieldLayout.PixelsPerUnit) return;
+            a.FirstContact=true;
+            a.LastChargeMs=now;
+            a.ChargeReadyAt=now+a.ChargeCooldownMs;
+            if (!InRange(a,nearest))
+            {
+                a.DashTarget=nearest;
+                Trigger(PassiveEvent.Charge,a,nearest);
+                return;
+            }
+        }
+        if (!InRange(a,nearest)) return;
+        a.DashTarget=null;
+        Trigger(PassiveEvent.BurstStrike,a,nearest);
         bool killed=false;
         Damage(a, nearest, a.CurrentAttack, a.ChargeMultiplier);
         if (a.ChargeSplashPercent > 0)

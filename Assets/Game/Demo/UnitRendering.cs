@@ -31,6 +31,8 @@ public sealed partial class KingdomsDemo
     {
         int facing=s.Moving ? Facing(s.PreviousPosition,s.Position,s.Side) :
             Facing(s.Position,target?.Position ?? s.Position,s.Side);
+        if (s.DashTarget!=null)
+            return (form.move,Tick((time-s.LastChargeMs)*2)%form.move.frames,Facing(s.Position,s.DashTarget.Position,s.Side));
         if (s.BearForm && Tick(time-s.TransformedAt)<form.transform.frames)
             return (form.transform,Tick(time-s.TransformedAt),facing);
         int attack=form.impact+Tick(time-s.LastAttackMs);
@@ -121,6 +123,11 @@ public sealed partial class KingdomsDemo
             }
             occupied.Add(DrawPose(form,clip,frame,facing,foot));
             DrawUnitSkills(s,foot,form,clip,frame,facing,time);
+            if (s.DashTarget!=null)
+            {
+                int direction=s.DashTarget.Position.X>=s.Position.X?1:-1;
+                fx.Draw("H3_Lance",foot+new Vector2(24*direction,-15),time-s.LastChargeMs,scaleX:direction);
+            }
             if (s.Definition.Id=="O4" && s.Hits%4==3 && target!=null && clip.top==form.attack.top && frame<form.impact)
                 fx.Draw("O4_Aim",AimPoint(target)-new Vector2(Scroll,0),frame*1000/30);
         }
