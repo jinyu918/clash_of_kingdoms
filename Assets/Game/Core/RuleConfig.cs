@@ -7,7 +7,7 @@ using System.Linq;
 
 namespace ClashOfKingdoms
 {
-public enum Growth { Health, Attack, Rate, Speed, Armor, Reach, Passive }
+public enum Growth { Health, Attack, Rate, Speed, Armor, Reach, Passive, Duration, Critical, Marked }
 public enum SpellKind { Lightning, Frost, Heal, Barrier, Anthem }
 public sealed record Spell(SpellKind Kind, string Name, int Price, double Radius, int Power, int DurationMs, int CooldownMs)
 {
@@ -22,40 +22,23 @@ public sealed record Spell(SpellKind Kind, string Name, int Price, double Radius
     };
 }
 public sealed record EvolutionRoute(string Id, string Name, IReadOnlyList<EvolutionTier> Tiers);
-public sealed record EvolutionTier(string Id, int Price, Growth Stat, double Value, string Bonus,
+public sealed record EvolutionTier(string Id, int Price, bool BearOnly,
+    IReadOnlyList<(Growth Stat, double Value)> Changes, string Bonus,
     string Name, int CooldownMs, string Condition, string Effect)
 {
-    public IReadOnlyDictionary<Growth,double> Changes { get; init; } = new Dictionary<Growth,double>();
-    public IReadOnlyDictionary<Growth,double> BearChanges { get; init; } = new Dictionary<Growth,double>();
+    public Growth Stat => Changes[0].Stat;
+    public double Value => Changes[0].Value;
+    public int? PassiveExtra => Stat == Growth.Passive && Changes.Count == 2 ? (int)Changes[1].Value : null;
 
-    public UnitDefinition Apply(UnitDefinition unit)
+    public UnitDefinition Apply(UnitDefinition unit) => BearOnly ? unit : ApplyChanges(unit);
+    public UnitDefinition ApplyBear(UnitDefinition unit) => ApplyChanges(unit);
+
+    private UnitDefinition ApplyChanges(UnitDefinition unit)
     {
-        if (Changes.Count == 0) return unit;
-        var changes = Changes;
-        foreach (var change in changes)
+        foreach (var change in Changes)
         {
             int Increased(int value) => (int)Math.Floor(value * (100 + change.Value) / 100 + .5);
-            unit = change.Key switch
-            {
-                Growth.Health => unit with { MaxHp = Increased(unit.MaxHp) },
-                Growth.Attack => unit with { Attack = Increased(unit.Attack) },
-                Growth.Rate => unit with { AttacksPerSecond = unit.AttacksPerSecond * (1 + change.Value / 100) },
-                Growth.Speed => unit with { Speed = unit.Speed * (1 + change.Value / 100) },
-                Growth.Reach => unit with { Reach = unit.Reach + change.Value },
-                Growth.Armor => unit with { Armor = unit.Armor + (int)change.Value },
-                _ => unit
-            };
-        }
-        return unit;
-    }
-
-    public UnitDefinition ApplyBear(UnitDefinition unit)
-    {
-        var changes = BearChanges.Count == 0 ? new Dictionary<Growth,double>() : BearChanges;
-        foreach (var change in changes)
-        {
-            int Increased(int value) => (int)Math.Floor(value * (100 + change.Value) / 100 + .5);
-            unit = change.Key switch
+            unit = change.Stat switch
             {
                 Growth.Health => unit with { MaxHp = Increased(unit.MaxHp) },
                 Growth.Attack => unit with { Attack = Increased(unit.Attack) },
@@ -72,6 +55,7 @@ public sealed record EvolutionTier(string Id, int Price, Growth Stat, double Val
 public sealed class RuleConfig
 {
     public const int GridRows = 6, GridColumns = 8, MaxRounds = 50, InitialHp = 100, GoldCap = 9999;
+    public const int GridCapacity = GridRows * GridColumns;
     public const long PreparationMs = 35000, RoundMs = 27000;
     public int BaseGold { get; private init; }
     public double Wall { get; private init; }
@@ -91,52 +75,90 @@ public sealed class RuleConfig
             [AttackType.Magic] = new() { [ArmorType.Light]=.80, [ArmorType.Medium]=1.00, [ArmorType.Heavy]=1.20 }
         };
 
-    public static RuleConfig Read(string troops, string upgrades, string spells, int gold=100, double wall=.15,
-        double volley=.9, double cover=1.25, int cooldown=45900, int charge=2500, int hold=2000)
+    public static RuleConfig Read(string troops, string upgrades, string spells, string matchRules)
     {
+        var settings = Rows(matchRules, 2).ToDictionary(r => r[0], r => r[1]);
+        int Integer(string key) => int.Parse(settings[key], CultureInfo.InvariantCulture);
         var units = Rows(troops, 15).Select(ParseUnit).ToDictionary(x => x.Id);
         var routes = Rows(upgrades, 11).GroupBy(r => r[0]).Select(g =>
         {
             var tiers = g.Select((r,i) =>
             {
                 if (int.Parse(r[2]) != i+1 || r[1] != g.First()[1]) throw new InvalidDataException(g.Key);
-                var tier = new EvolutionTier(r[0]+r[2], int.Parse(r[3]), Enum.Parse<Growth>(r[4]), Number(r[5]),
-                    r[6], r[7], int.Parse(r[8])*1000, r[9], r[10]);
-                var changes = ParseChanges(r[6], tier.Stat, tier.Value, false);
-                var bearChanges = ParseChanges(r[6], tier.Stat, tier.Value, true);
-                return tier with { Changes = changes, BearChanges = bearChanges };
+                bool bearOnly = r[4] switch
+                {
+                    "Bear" when g.Key.StartsWith("E6-", StringComparison.Ordinal) => true,
+                    "All" => false,
+                    _ => throw new InvalidDataException(g.Key + ": " + r[4])
+                };
+                var changes = ParseChanges(r[5]);
+                var bonus = Describe(r[0]+r[2], changes, bearOnly, r[6]);
+                return new EvolutionTier(r[0]+r[2], int.Parse(r[3]), bearOnly, changes, bonus,
+                    r[7], int.Parse(r[8])*1000, r[9], r[10]);
             }).ToArray();
             return new EvolutionRoute(g.Key, g.First()[1], tiers);
         }).GroupBy(x => x.Id.Split('-')[0]).ToDictionary(g => g.Key,
             g => (IReadOnlyList<EvolutionRoute>)g.OrderBy(x => x.Id, StringComparer.Ordinal).ToArray());
         var cards = Rows(spells,7).Select(r => new Spell(Enum.Parse<SpellKind>(r[0]),r[1],int.Parse(r[2]),
             Number(r[3]),int.Parse(r[4]),int.Parse(r[5])*1000,int.Parse(r[6])*1000)).ToDictionary(x => x.Kind);
-        var rules = new RuleConfig { Units=units, Evolutions=routes, Spells=cards, BaseGold=gold, Wall=wall,
-            Cover=cover, Volley=volley, StrategyCooldownMs=cooldown, ChargeMs=charge, HoldMs=hold };
+        var rules = new RuleConfig
+        {
+            Units=units, Evolutions=routes, Spells=cards, BaseGold=Integer("baseGold"),
+            Wall=Number(settings["ironWall"]), Volley=Number(settings["volley"]), Cover=Number(settings["cover"]),
+            StrategyCooldownMs=Integer("strategyCooldownMs"), ChargeMs=Integer("chargeMs"), HoldMs=Integer("holdMs")
+        };
         if (!rules.Validate(out var errors)) throw new InvalidDataException(string.Join(", ", errors));
         return rules;
     }
-    private static IReadOnlyDictionary<Growth,double> ParseChanges(string bonus, Growth stat, double value, bool bearOnly)
+    private static IReadOnlyList<(Growth Stat, double Value)> ParseChanges(string data)
     {
-        var result = new Dictionary<Growth,double>();
-        foreach (var (growth, pattern) in new (Growth growth, string pattern)[]
+        var changes = new List<(Growth Stat, double Value)>();
+        foreach (var entry in data.Split(','))
         {
-            (Growth.Health, bearOnly ? @"熊形生命\+([0-9]+)%" : @"(?<!熊形)生命\+([0-9]+)%"),
-            (Growth.Attack, bearOnly ? @"熊形攻击\+([0-9]+)%" : @"(?<!熊形)攻击\+([0-9]+)%"),
-            (Growth.Rate, bearOnly ? @"熊形攻速\+([0-9]+)%" : @"(?<!熊形)攻速\+([0-9]+)%"),
-            (Growth.Speed, @"移速\+([0-9]+)%"),
-            (Growth.Armor, @"护甲\+([0-9]+)"), (Growth.Reach, @"射程\+([0-9.]+)")
-        })
-        {
-            var match = System.Text.RegularExpressions.Regex.Match(bonus, pattern);
-            if (match.Success && double.TryParse(match.Groups[1].Value, NumberStyles.Float, CultureInfo.InvariantCulture, out var amount))
-                result[growth] = growth == Growth.Reach && stat == Growth.Reach ? value : amount;
+            var pair = entry.Split('=');
+            if (pair.Length != 2 || !Enum.TryParse<Growth>(pair[0], out var stat) ||
+                Enum.GetName(typeof(Growth), stat) != pair[0] || changes.Any(c => c.Stat == stat))
+                throw new InvalidDataException(data);
+            var value = Number(pair[1]);
+            if ((stat is Growth.Armor or Growth.Passive or Growth.Duration or Growth.Critical or Growth.Marked) && (value != Math.Truncate(value) || value > int.MaxValue))
+                throw new InvalidDataException(data);
+            changes.Add((stat, value));
         }
-        foreach (System.Text.RegularExpressions.Match match in System.Text.RegularExpressions.Regex.Matches(bonus, @"每秒(\d+(?:\.\d+)?)%"))
-            result[Growth.Passive] = double.Parse(match.Groups[1].Value, CultureInfo.InvariantCulture);
-        if (result.Count == 0 && !(bonus.Contains("熊形") && !bearOnly))
-            result[stat] = value;
-        return result;
+        return changes;
+    }
+
+    private static string Describe(string id, IReadOnlyList<(Growth Stat, double Value)> changes, bool bearOnly, string template)
+    {
+        if (changes[0].Stat == Growth.Passive)
+        {
+            Growth? extra = id switch
+            {
+                "E2-A2" or "O1-A2" => Growth.Duration,
+                "O5-A1" or "O5-A2" => Growth.Critical,
+                "O7-A1" or "O7-A2" => Growth.Marked,
+                _ => null
+            };
+            if (bearOnly || !template.Contains("{value}") || template.Contains("{extra}") != extra.HasValue ||
+                changes.Count != (extra.HasValue ? 2 : 1) || (extra.HasValue && changes[1].Stat != extra))
+                throw new InvalidDataException(id + ": " + template);
+            var text = template.Replace("{value}", changes[0].Value.ToString(CultureInfo.InvariantCulture));
+            return extra.HasValue ? text.Replace("{extra}", changes[1].Value.ToString(CultureInfo.InvariantCulture)) : text;
+        }
+        if (template != "-") throw new InvalidDataException(template);
+        return string.Join("、", changes.Select(change =>
+        {
+            string value = change.Value.ToString("0.##", CultureInfo.InvariantCulture);
+            return (bearOnly ? "熊形" : "") + (change.Stat switch
+            {
+                Growth.Health => $"生命+{value}%",
+                Growth.Attack => $"攻击+{value}%",
+                Growth.Rate => $"攻速+{value}%",
+                Growth.Speed => $"移速+{value}%",
+                Growth.Armor => $"护甲+{value}",
+                Growth.Reach => $"射程+{value}",
+                _ => throw new InvalidDataException(change.Stat.ToString())
+            });
+        }));
     }
     private static double Number(string s)
     {

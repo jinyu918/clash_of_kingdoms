@@ -34,7 +34,7 @@ public sealed partial class KingdomsDemo
         var comebackBonus=Economy.ComebackRoundBonus(nextReward,Player.Hp,Enemy.Hp);
         Write(141,580,115,36,comebackBonus>0?$"下轮 +{nextReward + comebackBonus} (+{comebackBonus})":$"下轮 +{nextReward}",15,Ivory);
         Glyph(Emblem.Castle,263,588,20);
-        Write(291,580,83,36,$"{Player.Statues.Count} / 48",16,Ivory);
+        Write(291,580,83,36,$"{Player.Statues.Count} / {RuleConfig.GridCapacity}",16,Ivory);
         string hint=spell!=null ? spell.Name+"    "+spell.Detail+"    点击战场施放" :
             previewText!="" ? previewText : moving!=null ? "点击空格移动，右键取消" :
             selected!="" ? $"已选{rules.Units[selected].Name}    点击空格建造，右键取消" :

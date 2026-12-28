@@ -74,7 +74,7 @@ public sealed partial class KingdomsDemo
 
     private void DrawForces()
     {
-        long time=game.NowMs+(long)clock;
+        long time=game.NowMs+(long)matchClock.RemainderMs;
         visible.Clear();
         occupied.Clear();
         foreach (var army in game.Sides.Values)

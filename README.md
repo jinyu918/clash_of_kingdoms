@@ -37,7 +37,7 @@
 
 工程使用 Unity 2022.3.62f3c1 和 Windows x64 Mono。打开项目后选择 `Clash of Kingdoms > Open Game`，在 `Assets/Scenes/Main.unity` 按 Play。选择 `Clash of Kingdoms > Build Windows` 构建至 `Builds/Windows-x64`。构建时先检查规则表。构建产物与本机日志由 Git 忽略。
 
-- 规则在 `Assets/Game/Core`。界面和 Unity 资源入口在 `Assets/Game/Demo`。修改数值时从 `Assets/Resources/GameRules.asset` 及其引用的制表符数据表入手。兵种、进化和法术表分别为 `Troops.txt`、`Upgrades.txt`、`Spells.txt`。士兵主动技能按路线和阶数在 `ActiveSkills.cs` 中结算，改效果时须同步文案与测试。
+- 规则在 `Assets/Game/Core`。界面和 Unity 资源入口在 `Assets/Game/Demo`。修改数值时从 `Assets/Resources/GameRules.asset` 及其引用的制表符数据表入手。对局基础参数在 `MatchRules.txt`。兵种、进化和法术表分别为 `Troops.txt`、`Upgrades.txt`、`Spells.txt`。进化表第 5 列指定适用形态（`All` 或 `Bear`），第 6 列填写属性（如 `Health=30,Armor=5`），首项供电脑评估路线。第 7 列普通加成填 `-`，被动填含 `{value}` 的显示模板。被动的第二个数值用 {extra} 显示，Duration 表示持续秒数，Critical 表示补刀第二档增伤，Marked 表示标记后吸血比例。士兵主动技能按路线和阶数在 `ActiveSkills.cs` 中结算，改效果时须同步文案与测试。
 - 在仓库根目录使用 .NET 8 运行 `dotnet run --project Core.Tests`。编辑器中打开 `Window > General > Test Runner` 的 PlayMode 页签，执行全部测试。
 - 构建后在 PowerShell 运行 `.\Tools\Benchmark.ps1`。专用测试局预置双方满盘，测量 60 秒交战，再执行重开测试。结果保存在 `Builds/Benchmark.log`。正常启动不进入测试局。
 - [验证记录](TEST_REPORT.md) 列出本机结果和仍需复核的项目。[执行方案](PLAN.md) 保留最初评审时的范围与取舍。
@@ -56,4 +56,4 @@
 | `Art/Legion.png`、`Art/Circle.png` | 本项目原创法术与策略图标、施法范围及护盾轮廓 |
 | 中文字体 | 运行时优先调用本机 Microsoft YaHei UI、Microsoft YaHei，再尝试 SimHei 和 Arial。安装包未附字体文件，需系统具备可用中文字体 |
 | 兵种与数值 | 本仓库 Issue #1～#5。兵种基础与升级表取自 #5，五项玩家法术采用已确认的试玩方案 |
-| 运行时 | Unity 2022.3.62f3c1 Windows 构建产物，包含 Mono 支持文件。当前版本未附音乐或音效，音量设置只保存偏好 |
+| 运行时 | Unity 2022.3.62f3c1 Windows 构建产物，包含 Mono 支持文件。当前版本未附音乐或音效，隐藏音量选项并保留原有存档偏好 |

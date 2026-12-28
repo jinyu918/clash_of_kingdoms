@@ -227,6 +227,7 @@ public sealed partial class SoldierState
     public EvolutionRoute? Route { get; internal set; }
     public int Tier { get; internal set; }
     public int PassiveValue { get; internal set; }
+    internal int? PassiveExtra => Route?.Tiers[Tier-1].PassiveExtra;
     public int PassiveOr(int defaultValue) => PassiveValue > 0 ? PassiveValue : defaultValue;
     public bool FirstHitPending { get; set; }
     public double AttackIntervalMultiplier { get; set; } = 1;
@@ -501,7 +502,7 @@ public sealed partial class GameController
                     case "O4": soldier.AirAttackPercent=soldier.PassiveOr(50); break;
                     case "O5":
                         soldier.ExecuteLowPercent=soldier.PassiveOr(30);
-                        soldier.ExecuteCriticalPercent=soldier.PassiveValue switch { 55=>100,40=>75,_=>60 };
+                        soldier.ExecuteCriticalPercent=soldier.PassiveExtra ?? 60;
                         break;
                     case "O6": soldier.TotemDurationMs=soldier.PassiveOr(5)*1000; break;
                 }

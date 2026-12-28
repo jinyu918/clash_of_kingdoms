@@ -18,13 +18,13 @@ public sealed partial class KingdomsDemo
         NewDeck();
         hand.AddRange(new[] { "E3","H2","H3","H4","E5","O6","H5" });
         Begin();
-        nextAI=long.MaxValue;
+        matchClock.DisableComputer();
         game.SetDeckForTest(Side.Computer,hand);
         string[] layout={ "E5","O6","H4","H5","H2","H3","E3","E3" };
         foreach (var side in game.Sides.Values)
         {
-            for (int row=1;row<=6;row++)
-            for (int col=1;col<=8;col++)
+            for (int row=1;row<=RuleConfig.GridRows;row++)
+            for (int col=1;col<=RuleConfig.GridColumns;col++)
             {
                 var cell=new Cell(row,col);
                 var id=layout[col-1];
@@ -39,7 +39,7 @@ public sealed partial class KingdomsDemo
         }
         preview=game.Preview(Side.Player);
         offset=8;
-        game.Advance(35000);
+        game.Advance(RuleConfig.PreparationMs);
         Debug.Log($"Benchmark {Screen.width}x{Screen.height} {SystemInfo.processorType} / {SystemInfo.graphicsDeviceName} / {SystemInfo.systemMemorySize} MB");
         int wave=0,peak=0;
         bool started=false;
@@ -51,7 +51,7 @@ public sealed partial class KingdomsDemo
             if (game.Wave!=wave)
             {
                 wave=game.Wave;
-                if (Player.Spawned!=wave*48 || Enemy.Spawned!=wave*48) throw new InvalidOperationException("Missing reinforcements");
+                if (Player.Spawned!=wave*RuleConfig.GridCapacity || Enemy.Spawned!=wave*RuleConfig.GridCapacity) throw new InvalidOperationException("Missing reinforcements");
                 Debug.Log($"Wave {wave}: spawned {Player.Spawned+Enemy.Spawned}, present {Player.Soldiers.Count+Enemy.Soldiers.Count}");
             }
             if (!started && (game.Shots.Count>0 || game.CombatEvents.Count>0))

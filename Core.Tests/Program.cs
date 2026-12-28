@@ -17,12 +17,15 @@ static class AssertEx
 
 public static class Program
 {
+internal static RuleConfig LoadRules(string? troops=null, string? upgrades=null)
+{
+    string Table(string name) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, name+".txt"));
+    return RuleConfig.Read(troops ?? Table("Troops"), upgrades ?? Table("Upgrades"), Table("Spells"), Table("MatchRules"));
+}
+
 public static void Main()
 {
-var rules = RuleConfig.Read(
-    File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Troops.txt")),
-    File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Upgrades.txt")),
-    File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Spells.txt")));
+var rules = LoadRules();
 
 AssertEx.True(rules.Validate(out var issues), string.Join("; ", issues));
 AssertEx.Equal(21, rules.Units.Count, "v0.3 unit count");

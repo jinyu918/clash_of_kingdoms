@@ -120,10 +120,6 @@ public sealed partial class KingdomsDemo
                 break;
             case Popup.Options:
                 PanelTitle("游戏设置");
-                Write(380,208,150,38,"音量",18,Text);
-                if (Button(590,209,46,36,"−")) edit=edit with { Volume=Math.Max(0,edit.Volume-.1) };
-                Center(637,209,194,36,$"{edit.Volume:P0}",18,Gold);
-                if (Button(833,209,46,36,"+")) edit=edit with { Volume=Math.Min(1,edit.Volume+.1) };
                 Write(380,264,175,39,"窗口分辨率",18,Text);
                 if (Button(590,264,289,39,$"{edit.Width} × {edit.Height}"))
                     edit=edit.Width==1280 ? edit with { Width=1920,Height=1080 } : edit with { Width=1280,Height=720 };

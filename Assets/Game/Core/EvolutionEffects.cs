@@ -183,7 +183,7 @@ internal sealed partial class Battlefield
     private void BatHit(SoldierState a,SoldierState b,double power,double scale,bool marked)
     {
         int lost=Damage(a,b,power,scale);
-        if (lost>0) Restore(a,lost*(a.PassiveOr(20)+(marked?10:0))/100d,a,b);
+        if (lost>0) Restore(a,lost*(marked ? a.PassiveExtra ?? 30 : a.PassiveOr(20))/100d,a,b);
     }
 
     private void MarkBat(SoldierState a,SoldierState b)

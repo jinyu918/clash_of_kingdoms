@@ -476,7 +476,7 @@ internal sealed partial class Battlefield
         if (b.Alive && b.Definition.Id=="O1" && b.Health<=.5 && !b.BloodRageApplied)
         {
             b.BloodRageApplied=true;
-            b.LeechUntil=now+(b.Learned("O1-A",2)?5000:3000);
+            b.LeechUntil=now+(b.PassiveExtra ?? 3)*1000L;
             b.LeechPercent=15;
         }
         if (b.Alive && b.Definition.Id == "O2" && (now >= b.TauntReadyAt || b.Active("O2-B1",Modifier.Armor)))
@@ -499,7 +499,7 @@ internal sealed partial class Battlefield
         {
             if (b.Definition.Id=="E2")
             {
-                var vine=new VinePatch(b,b.Position,now+(b.Learned("E2-A",2)?6000:4000),b.VineSlow);
+                var vine=new VinePatch(b,b.Position,now+(b.PassiveExtra ?? 4)*1000L,b.VineSlow);
                 vines.Add(vine);
                 ApplyVine(vine);
                 Trigger(PassiveEvent.Vines,b);

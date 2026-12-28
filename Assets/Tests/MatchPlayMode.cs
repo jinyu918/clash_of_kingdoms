@@ -61,6 +61,23 @@ public class MatchPlayMode
     }
 
     [Test]
+    public void MatchSpeedPreservesPartialStepsAndCyclesBackToNormal()
+    {
+        var game=StartGame(1280);
+        ui.AdvanceGame(.010);
+        Assert.AreEqual(0,game.NowMs);
+        Click(1210,80);
+        ui.AdvanceGame(.010);
+        Assert.AreEqual(25,game.NowMs);
+        Click(1210,80);
+        ui.AdvanceGame(.025);
+        Assert.AreEqual(125,game.NowMs);
+        Click(1210,80);
+        ui.AdvanceGame(.020);
+        Assert.AreEqual(150,game.NowMs);
+    }
+
+    [Test]
     public void FullscreenAppliesImmediatelyWithoutSavingOtherDraftSettings()
     {
         string file=Path.Combine(Application.temporaryCachePath,System.Guid.NewGuid()+".txt");
@@ -71,18 +88,21 @@ public class MatchPlayMode
             viewport=new Vector2(1280,720);
             Click(320,496);
             Click(612,226);
+            Click(720,390);
             Click(720,337);
             Assert.AreEqual(UserSettings.Default with { Fullscreen=true },settings.Load());
             Click(640,530);
             Assert.IsTrue(settings.Load().Fullscreen);
-            Assert.AreEqual(.7,settings.Load().Volume,.001);
+            Assert.AreEqual(UserSettings.Default.Volume,settings.Load().Volume);
+            Assert.IsFalse(settings.Load().ShowDamage);
 
             ui.LoadSettings(settings);
             var game=StartGame(1920);
             Click(1190,30);
             Click(720,337);
             Assert.IsFalse(settings.Load().Fullscreen);
-            Assert.AreEqual(.7,settings.Load().Volume,.001);
+            Assert.AreEqual(UserSettings.Default.Volume,settings.Load().Volume);
+            Assert.IsFalse(settings.Load().ShowDamage);
             ui.AdvanceGame(2);
             Assert.AreEqual(0,game.NowMs);
             Assert.AreSame(game,ui.CurrentMatch);

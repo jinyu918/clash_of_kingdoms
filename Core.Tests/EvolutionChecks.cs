@@ -31,6 +31,31 @@ internal static class EvolutionChecks
 
     public static void Run(RuleConfig rules)
     {
+        var druidBase=rules.Units["E6"];
+        var bearBase=druidBase with { MaxHp=360,Attack=26 };
+        var bearOnly=rules.Evolutions["E6"][0].Tiers[1];
+        Equal(druidBase,bearOnly.Apply(druidBase),"bear route leaves caster unchanged");
+        Equal(bearBase with { MaxHp=468,Attack=39 },bearOnly.ApplyBear(bearBase),"bear route boosts both stats");
+        Equal(468,rules.Evolutions["E6"][1].Tiers[0].ApplyBear(bearBase).MaxHp,"shared health survives transformation");
+
+        var upgrades=File.ReadAllText(Path.Combine(AppContext.BaseDirectory,"Upgrades.txt"));
+        var changed=Program.LoadRules(upgrades: upgrades.Replace("Health=30,Armor=5","Health=40,Armor=9")).Evolutions["H1"][0].Tiers[0];
+        Equal("生命+40%、护甲+9",changed.Bonus,"bonus follows numeric data");
+        Equal(322,changed.Apply(rules.Units["H1"]).MaxHp,"primary growth follows numeric data");
+        Equal(29,changed.Apply(rules.Units["H1"]).Armor,"secondary growth follows numeric data");
+        try
+        {
+            Program.LoadRules(upgrades: upgrades.Replace("Health=30,Armor=5","Health=30,Health=5"));
+            throw new InvalidOperationException("duplicate growth accepted");
+        }
+        catch (InvalidDataException) { }
+
+        var hunterRules=Program.LoadRules(upgrades: upgrades.Replace("Passive=40,Critical=75","Passive=42,Critical=81"));
+        var (_,hunter)=Spawn(hunterRules,"O5-A",1);
+        Equal(42,hunter.ExecuteLowPercent,"execute first threshold");
+        Equal(81,hunter.ExecuteCriticalPercent,"execute second threshold");
+        Equal("补刀两档增伤改为42%和81%",hunterRules.Evolutions["O5"][0].Tiers[0].Bonus,"execute description");
+
         var (battle,warrior)=Spawn(rules,"H1-A",1);
         True(Math.Abs(Battlefield.MeleeReach(warrior)-80d/3)<1e-10,"scaled melee contact");
         var (_,fairy)=Spawn(rules,"E4-B",1);

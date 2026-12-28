@@ -11,10 +11,4 @@ MonoBehaviour:
   troops: {fileID: 4900000, guid: d19c39d769b24bad8d252f6af3ef0528, type: 3}
   upgrades: {fileID: 4900000, guid: 02d3893803704f0bbb218a0b64cfbea3, type: 3}
   spells: {fileID: 4900000, guid: 4d27f95581ef44fe9f889476f70c7052, type: 3}
-  baseGold: 100
-  ironWall: 0.15
-  volley: 0.9
-  cover: 1.25
-  strategyCooldownMs: 45900
-  chargeMs: 2500
-  holdMs: 2000
+  matchRules: {fileID: 4900000, guid: 11f56a388cc2432794d13f2a0d4e6554, type: 3}

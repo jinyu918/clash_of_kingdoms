@@ -32,11 +32,10 @@ public sealed partial class KingdomsDemo : MonoBehaviour
     private GUIStyle label=null!;
     private Vector2 mouse;
     private bool click, interactive, tutorial, tactics;
-    private float offset, speed=1, toastUntil, switchTime=-1, shakeUntil;
+    private float offset, toastUntil, switchTime=-1, shakeUntil;
     private int guideStep, seenEvents, reportIndex;
     private Side analyticsSide = Side.Player;
-    private long nextAI;
-    private double clock;
+    private MatchClock matchClock=null!;
     private string status="", selected="", focus="H3", previewText="";
     private Spell? spell;
     private StatueState? moving;
@@ -160,11 +159,9 @@ public sealed partial class KingdomsDemo : MonoBehaviour
         page=Page.Match;
         offset=0;
         portalAlpha[0]=portalAlpha[1]=1;
-        speed=1;
-        clock=0;
+        matchClock=new MatchClock();
         seenEvents=0;
         guideStep=0;
-        nextAI=1200;
         tactics=false;
         status="";
         switchTime=-1;
@@ -217,17 +214,7 @@ public sealed partial class KingdomsDemo : MonoBehaviour
     {
         if (page!=Page.Match || game.Report!=null ||
             popup is Popup.Pause or Popup.Leave or Popup.Options or Popup.Guide or Popup.Report or Popup.Analytics) return;
-        clock+=seconds*1000d*speed;
-        while (clock>=25 && game.Report==null)
-        {
-            game.Advance(25);
-            clock-=25;
-            if (game.NowMs>=nextAI && game.Wave<50)
-            {
-                game.ComputerAct(difficulty,out _);
-                nextAI+=difficulty switch { Difficulty.Easy=>6500, Difficulty.Normal=>4000, _=>1500 };
-            }
-        }
+        matchClock.Advance(game,seconds,difficulty);
         if (popup==Popup.Unit && !person.Alive) { popup=Popup.None; person=null!; Notify("该士兵已离场"); }
         if (moving!=null && moving.HasSpawned) { ClearSelection(); Notify("已首次出兵，石像位置锁定"); }
         if (popup==Popup.Sell && statue.QuoteVersion!=quote)

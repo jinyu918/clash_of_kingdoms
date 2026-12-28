@@ -128,8 +128,8 @@ public sealed partial class KingdomsDemo
             skillObstacles.Clear();
             DrawLandscape();
             if (offset<8)
-                for (int row=1;row<=6;row++)
-                for (int col=1;col<=8;col++) Tile(new Cell(row,col));
+                for (int row=1;row<=RuleConfig.GridRows;row++)
+                for (int col=1;col<=RuleConfig.GridColumns;col++) Tile(new Cell(row,col));
             if (offset>8)
                 foreach (var tower in Enemy.Statues.Values)
                     DrawStatue(tower,CenterOf(tower.Side,tower.Cell));
@@ -153,7 +153,7 @@ public sealed partial class KingdomsDemo
     private void DrawLandscape()
     {
         GUI.DrawTextureWithTexCoords(new Rect(0,0,Width,Height),pass,new Rect(Scroll/Span,0,1f/3,1));
-        int tick=(int)((game.NowMs+clock)*60/1000);
+        int tick=(int)((game.NowMs+matchClock.RemainderMs)*60/1000);
         for (int i=0;i<2;i++)
         {
             int gate=i==0 ? Gate : Span-Gate;

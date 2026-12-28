@@ -211,8 +211,7 @@ internal static class AcceptanceChecks
             True(rear.Single(x=>x.FirstHitPending).FormationIds.Contains("Cover"),"retain cover");
             True(!g.Preview(s.Side)[new Cell(2,3)].Contains("Cover"),"future cover removed");
         }
-        var config=RuleConfig.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory,"Troops.txt")).Replace("120\t300\t28","120\t100\t28"),
-            File.ReadAllText(Path.Combine(AppContext.BaseDirectory,"Upgrades.txt")),File.ReadAllText(Path.Combine(AppContext.BaseDirectory,"Spells.txt")));
+        var config=Program.LoadRules(troops: File.ReadAllText(Path.Combine(AppContext.BaseDirectory,"Troops.txt")).Replace("120\t300\t28","120\t100\t28"));
         var wall=Start(config);
         var team=wall.GetSide(Side.Player);
         for(int row=1;row<=3;row++) wall.Build(team.Side,"H3",new Cell(row,1),out _);

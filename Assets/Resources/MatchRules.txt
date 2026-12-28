@@ -1,0 +1,7 @@
+baseGold	100
+ironWall	0.15
+volley	0.9
+cover	1.25
+strategyCooldownMs	45900
+chargeMs	2500
+holdMs	2000
