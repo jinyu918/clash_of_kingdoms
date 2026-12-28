@@ -68,6 +68,11 @@ public sealed partial class SoldierState
     internal void Grant(string name, Modifier kind, int power, long now, int duration, SoldierState? source = null)
     {
         if (!Alive) return;
+        if (source != null && source.Side == Side && kind is Modifier.Armor or Modifier.Attack or Modifier.Rate or Modifier.Move or Modifier.Taken or Modifier.Pierce or Modifier.Magic or Modifier.Heal or Modifier.Shield)
+        {
+            source.BuffApplications++;
+            source.BuffScore += Math.Abs(power);
+        }
         Status? effect = null;
         foreach (var e in Effects)
             if (e.Kind == kind && e.Name == name) { effect = e; break; }

@@ -151,6 +151,9 @@ public sealed partial class KingdomsDemo
                 if (Button(390,407,500,48,"重新组牌")) { restart=true; popup=Popup.Leave; }
                 if (Button(390,473,500,48,"返回主菜单")) { restart=false; popup=Popup.Leave; }
                 break;
+            case Popup.Analytics:
+                AnalyticsDialog();
+                break;
             case Popup.Leave:
                 PanelTitle("放弃当前战局？",600,260);
                 Center(369,319,542,54,"离开将清空本局卡组、石像和战报。",18,Text);
@@ -162,6 +165,60 @@ public sealed partial class KingdomsDemo
         }
     }
     private bool restart;
+
+    private void AnalyticsDialog()
+    {
+        var report = game.Report;
+        if (report == null) { Cancel(); return; }
+        PanelTitle("战局数据中心   /   英雄平衡观测",1180,680);
+        var rows = report.Heroes.Where(x => x.Side == analyticsSide).ToArray();
+        var sideName = analyticsSide == Side.Player ? "我方军团" : "敌方军团";
+        var sideColor = Team(analyticsSide);
+        if (Button(85,106,180,38,"我方军团",analyticsSide==Side.Player)) analyticsSide=Side.Player;
+        if (Button(275,106,180,38,"敌方军团",analyticsSide==Side.Computer)) analyticsSide=Side.Computer;
+        Write(478,104,700,42,$"{sideName}   ·   出兵 {rows.Sum(x=>x.Spawned)} 名   ·   总伤害 {rows.Sum(x=>x.DamageDone):N0}   ·   总治疗 {rows.Sum(x=>x.HealingDone):N0}",16,sideColor,TextAnchor.MiddleLeft,true);
+        var headers = new[] { "兵种 / 定位", "出兵数", "总伤害", "总治疗", "总承伤", "护盾吸收", "增益次数", "增益分", "击杀", "单兵贡献 ↓" };
+        var widths = new[] { 204, 76, 106, 100, 100, 100, 86, 86, 68, 200 };
+        var left = 78;
+        var headerY = 150;
+        for (var i=0;i<headers.Length;i++)
+        {
+            Center(left,headerY,widths[i],28,headers[i],14,i==headers.Length-1?Gold:Muted,true);
+            left += widths[i];
+        }
+        var maxImpact = rows.FirstOrDefault()?.ImpactPerUnit ?? 0;
+        for (var row=0;row<rows.Length;row++)
+        {
+            var hero = rows[row];
+            var y = 182 + row * 51;
+            var bg = row % 2 == 0 ? Fade(Ink,.42f) : Fade(Panel,.58f);
+            Box(72,y,1136,47,bg);
+            Unit(hero.UnitId,84,y+5,38);
+            Write(132,y+2,126,22,hero.Name,16,Text,TextAnchor.MiddleLeft,true);
+            Write(132,y+24,126,18,$"{hero.Role} · {hero.Cost}金",12,Muted);
+            var values = new[] { hero.Spawned, hero.DamageDone, hero.HealingDone, hero.DamageTaken,
+                hero.ShieldedDamage, hero.BuffApplications, hero.BuffScore, hero.Kills };
+            left = 78 + widths[0];
+            for (var i=0;i<values.Length;i++)
+            {
+                Center(left,y+3,widths[i+1],40,values[i].ToString("N0"),16,i==1?Gold:i==2?Mint:i==6?Amber:Text,true);
+                left += widths[i+1];
+            }
+            Box(left+8,y+19,104,8,Fade(Border,.75f));
+            if (maxImpact>0) Box(left+8,y+19,104*(float)(hero.ImpactPerUnit/maxImpact),8,sideColor);
+            Center(left+114,y+3,86,40,hero.ImpactPerUnit.ToString("N2"),16,Gold,true);
+        }
+        var summaryY = 182 + Math.Max(rows.Length,1) * 51 + 7;
+        Box(72,summaryY,1136,90,Fade(Pitch,.55f));
+        var topDamage = rows.OrderByDescending(x=>x.DamageDone).FirstOrDefault();
+        var topTank = rows.OrderByDescending(x=>x.DamageTaken+x.ShieldedDamage).FirstOrDefault();
+        var topSupport = rows.OrderByDescending(x=>x.HealingDone+x.BuffScore).FirstOrDefault();
+        Write(94,summaryY+5,1090,24,"本局累计表现",16,Gold,TextAnchor.MiddleLeft,true);
+        Write(94,summaryY+37,1090,24,$"最高输出   {topDamage?.Name ?? "—"}  {topDamage?.DamageDone ?? 0:N0}     ·     最强承伤   {topTank?.Name ?? "—"}  {((topTank?.DamageTaken ?? 0)+(topTank?.ShieldedDamage ?? 0)):N0}     ·     最强辅助   {topSupport?.Name ?? "—"}  {((topSupport?.HealingDone ?? 0)+(topSupport?.BuffScore ?? 0)):N0}",15,Text);
+        Write(94,summaryY+62,1090,24,"单兵贡献 =（总伤害 + 有效治疗 + 护盾吸收 + 增益分）÷ 该兵种出兵数。所有已出兵的单位均计入平均值。",14,Muted);
+        if (Button(495,summaryY+99,290,42,"返回结算页",true)) Cancel();
+    }
+
     private void Results()
     {
         var report=game.Report!;
@@ -186,9 +243,10 @@ public sealed partial class KingdomsDemo
             };
             for(int j=0;j<lines.Length;j++) Center(x,277+j*47,510,37,lines[j],17,j==4?Gold:Text);
         }
-        if (Button(205,586,270,56,"返回主菜单")) { NewDeck(); page=Page.Menu; }
-        if (Button(505,586,270,56,"回合战报")) OpenReport();
-        if (Button(805,586,270,56,"再来一局",true)) NewDeck();
+        if (Button(95,586,250,56,"返回主菜单")) { NewDeck(); page=Page.Menu; }
+        if (Button(355,586,250,56,"回合战报")) OpenReport();
+        if (Button(615,586,250,56,"战局数据中心")) { analyticsSide=Side.Player; popup=Popup.Analytics; }
+        if (Button(875,586,250,56,"再来一局",true)) NewDeck();
     }
 }
 }

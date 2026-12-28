@@ -28,7 +28,7 @@ internal sealed partial class Battlefield
     private readonly List<Shot> shots = new();
     private readonly List<FireZone> fires = new();
     private readonly List<VinePatch> vines = new();
-    private readonly List<(SoldierState target, double amount)> healing = new();
+    private readonly List<(SoldierState target, double amount, SoldierState? source)> healing = new();
     private long now;
     internal event Action<long,SoldierState,SoldierState>? LightningJump;
     public IReadOnlyList<Shot> Shots => shots;
@@ -262,18 +262,18 @@ internal sealed partial class Battlefield
             TransformBear(a);
         if (a.Definition.Id == "E4" && a.Alive && now >= a.NextBaseHealAt)
         {
-            Restore(a, a.MaxHp * a.RegenPercent / 100d);
+            Restore(a, a.MaxHp * a.RegenPercent / 100d, a);
             a.NextBaseHealAt = now + 1000;
         }
         if (a.Definition.Id == "E5" && now >= a.BaseHealReadyAt)
         {
             var wounded = Friends(a, 4, 3, x => x.Hp < x.MaxHp).ToArray();
-            foreach (var friend in wounded) Restore(friend, friend.MaxHp * a.HealPercent / 100d);
+            foreach (var friend in wounded) Restore(friend, friend.MaxHp * a.HealPercent / 100d, a);
             a.BaseHealReadyAt = now + 6000;
         }
         if (a.Definition.Id == "O6" && now >= a.TotemReadyAt)
         {
-            foreach (var friend in Friends(a, 3, 5)) friend.Grant("图腾", Modifier.Rate, 20, now, a.TotemDurationMs);
+            foreach (var friend in Friends(a, 3, 5)) friend.Grant("图腾", Modifier.Rate, 20, now, a.TotemDurationMs, a);
             a.TotemReadyAt = now + 10000;
         }
         for (int i = a.Effects.Count-1; i >= 0; i--)
@@ -283,7 +283,7 @@ internal sealed partial class Battlefield
             {
                 if (e.Kind == Modifier.Poison) Damage(e.Source!, a, e.Power, 1);
                 if (e.Kind == Modifier.Bleed) Damage(e.Source!, a, a.MaxHp * e.Power / 100d, 1);
-                if (e.Kind == Modifier.Regen) Restore(a, e.Power);
+                if (e.Kind == Modifier.Regen) Restore(a, e.Power, e.Source ?? a);
                 e.Next += 1000;
             }
             if (now >= e.End) a.Effects.RemoveAt(i);
@@ -314,11 +314,16 @@ internal sealed partial class Battlefield
         nearest.Grant("破阵眩晕", Modifier.Stun, 1, now, 800);
     }
 
-    internal void Restore(SoldierState unit, double amount) => healing.Add((unit, amount));
+    internal void Restore(SoldierState unit, double amount, SoldierState? source = null) => healing.Add((unit, amount, source));
     internal void FlushHealing()
     {
-        foreach (var (target,amount) in healing)
-            if (target.Alive) target.Hp = Math.Min(target.MaxHp, target.Hp + Round(amount * target.Factor(Modifier.Heal)));
+        foreach (var (target,amount,source) in healing)
+        {
+            if (!target.Alive) continue;
+            var healed = Math.Min(target.MaxHp - target.Hp, Round(amount * target.Factor(Modifier.Heal)));
+            target.Hp += healed;
+            if (source != null) source.HealingDone += healed;
+        }
         healing.Clear();
     }
     internal int Damage(SoldierState? a, SoldierState b, double power, double coefficient, int pierce = 0,
@@ -347,8 +352,14 @@ internal sealed partial class Battlefield
             return 0;
         var damage = Combat.ResolveHit(power,type,b.Definition.ArmorType,b.CurrentArmor-pierce,rules,scale).Damage;
         if (damage > 0 && a?.LeechUntil >= now && a.LeechPercent > 0)
-            Restore(a, Math.Min(b.Hp, damage) * a.LeechPercent / 100d);
+            Restore(a, Math.Min(b.Hp, damage) * a.LeechPercent / 100d, a);
+        var shieldBefore = b.TotalShield;
+        var accountedDamage = Math.Min(damage, b.Hp + shieldBefore);
         int lost = Math.Min(b.Hp, b.Absorb(damage));
+        var shielded = Math.Min(accountedDamage, shieldBefore);
+        if (a != null) a.DamageDone += accountedDamage;
+        b.DamageTaken += lost;
+        b.ShieldedDamage += shielded;
         b.LastAttacker = a;
         b.Hp -= lost;
         b.LastDamage = lost;
@@ -376,7 +387,7 @@ internal sealed partial class Battlefield
         if (b.Definition.Id == "E4" && !b.FlowerThresholdTriggered && b.Health <= .5)
         {
             b.FlowerThresholdTriggered = true;
-            Restore(b, b.MaxHp * .15);
+            Restore(b, b.MaxHp * .15, b);
         }
         if (b.Definition.Id == "E3" && now >= b.ThornReadyAt) b.ThornHits++;
         if (b.Definition.Id == "E3" && b.ThornHits >= b.ThornThreshold && now >= b.ThornReadyAt)
@@ -393,12 +404,12 @@ internal sealed partial class Battlefield
         {
             if (b.Definition.Id == "E2") vines.Add(new VinePatch(b, b.Position, now + 4000, b.VineSlow));
             kill(a?.Side ?? caster,b);
-            if (a?.Definition.Id == "O3") Restore(a,a.PassiveOr(35));
+            if (a?.Definition.Id == "O3") Restore(a,a.PassiveOr(35),a);
         }
         else if (b.Definition.Id == "E3" && !b.Recovered && b.Health <= .5)
         {
             b.Recovered = true;
-            Restore(b,b.MaxHp * b.PassiveOr(12)/100d);
+            Restore(b,b.MaxHp * b.PassiveOr(12)/100d,b);
         }
         return lost;
     }
@@ -419,7 +430,7 @@ internal sealed partial class Battlefield
         a.RuntimeArmor = bear.Armor;
         a.RuntimeAttackType = bear.AttackType;
         a.Hp = Math.Min(a.MaxHp, (int)Math.Floor(a.MaxHp * ratio + .5));
-        Restore(a, a.MaxHp * .15);
+        Restore(a, a.MaxHp * .15, a);
     }
 
     internal void BasicHit(SoldierState a, SoldierState b, double power, double cover)
@@ -451,7 +462,7 @@ internal sealed partial class Battlefield
         {
             var actual = Damage(a,b,power,cover * (1 + bonus/100d));
             if (a.Definition.Id == "O1" && a.LeechUntil >= now)
-                Restore(a, actual * .15);
+                Restore(a, actual * .15, a);
         }
         if (a.Definition.Id == "O3") b.Grant("流血", Modifier.Bleed, 2, now, a.WoundDurationMs, a);
         if (a.Definition.Id == "O7")
@@ -460,7 +471,7 @@ internal sealed partial class Battlefield
             a.LeechPercent = marked ? 30 : 20;
             a.LeechUntil = now + 1000;
             b.BloodMarkUntil = long.MaxValue;
-            Restore(a, Math.Max(0, a.LastDamage) * (marked ? .30 : .20));
+            Restore(a, Math.Max(0, a.LastDamage) * (marked ? .30 : .20), a);
         }
         switch (a.Definition.Id)
         {

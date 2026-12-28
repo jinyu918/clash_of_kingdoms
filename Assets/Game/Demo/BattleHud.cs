@@ -65,6 +65,7 @@ public sealed partial class KingdomsDemo
         TeamStatus(Enemy,850);
         if (Tool(10,10,Emblem.Home,"返回家园")) offset=0;
         if (Tool(64,10,Emblem.Report,game.Rounds.Count>0?"回合战报":"暂无战报",game.Rounds.Count>0)) OpenReport();
+        if (Tool(170,10,Emblem.Report,game.Report!=null?"战局数据中心":"对局数据",game.Report!=null)) { analyticsSide=Side.Player; popup=Popup.Analytics; }
         if (Tool(1166,10,Emblem.Settings,"游戏设置")) OpenOptions();
         if (Tool(1220,10,Emblem.Pause,"暂停")) popup=Popup.Pause;
         if (Button(1166,60,104,40,$"速度   ×{speed}",false,true,15)) speed=speed==1?2:speed==2?4:1;

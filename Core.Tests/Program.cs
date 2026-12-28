@@ -163,6 +163,12 @@ var tauren = priest.GetSide(Side.Player).Soldiers.Single(x => x.Value.Definition
 tauren.Hp = 300;
 priest.Advance(6000);
 AssertEx.Equal(342, tauren.Hp, "priest moonwell base heal");
+AssertEx.True(priest.BuySpell(Side.Player, SpellKind.Heal, out _), "buy healing spell");
+AssertEx.True(priest.CastSpell(Side.Player, SpellKind.Heal, tauren.Position, out _), "cast healing spell");
+AssertEx.Equal(412, tauren.Hp, "commander heal still restores health");
+AssertEx.Equal(0, tauren.HealingDone, "receiving a commander heal earns no unit contribution");
+AssertEx.Equal(42, priest.GetSide(Side.Player).Soldiers.Values.Single(x => x.Definition.Id == "E5").HealingDone,
+    "only the priest's own healing counts");
 
 var pursuit = Start(rules);
 AssertEx.True(pursuit.Build(Side.Player, "H4", new Cell(3, 1), out _), "build ranged pursuer");
@@ -203,6 +209,43 @@ AssertEx.True(comebackKill.BuySpell(Side.Player, SpellKind.Lightning, out _), "b
 AssertEx.True(comebackKill.CastSpell(Side.Player, SpellKind.Lightning, target.Position, out _), "cast comeback lightning");
 var comebackKillEntry = comebackKill.GetSide(Side.Player).Ledger.Last(x => x.Kind == LedgerKind.KillReward);
 AssertEx.Equal(3, comebackKillEntry.Applied, "comeback kill income");
+
+var telemetry = Start(rules);
+AssertEx.True(telemetry.Build(Side.Player, "H4", new Cell(1, 1), out _), "telemetry attacker build");
+AssertEx.True(telemetry.Build(Side.Computer, "H1", new Cell(1, 1), out _), "telemetry target build");
+telemetry.Advance(RuleConfig.PreparationMs);
+var telemetryAttacker = telemetry.GetSide(Side.Player).Soldiers.Values.Single();
+var telemetryTarget = telemetry.GetSide(Side.Computer).Soldiers.Values.Single();
+telemetryAttacker.Position = new Vec2(10, 3);
+telemetryTarget.Position = new Vec2(11, 3);
+telemetryTarget.Hp = 100;
+telemetryTarget.HoldUntilMs = long.MaxValue;
+telemetry.Advance(2000);
+telemetry.SetSideHpForTest(Side.Computer, 0);
+telemetry.Advance(1);
+AssertEx.True(telemetry.Report != null, "telemetry report created");
+var telemetryHero = telemetry.Report!.Heroes.Single(x => x.Side == Side.Player && x.UnitId == "H4");
+var telemetryTargetHero = telemetry.Report.Heroes.Single(x => x.Side == Side.Computer && x.UnitId == "H1");
+AssertEx.True(telemetryHero.DamageDone > 0, "telemetry damage recorded");
+AssertEx.True(telemetryTargetHero.DamageTaken + telemetryTargetHero.ShieldedDamage > 0, "telemetry damage taken recorded");
+
+var ranking = Start(rules);
+AssertEx.True(ranking.Build(Side.Player, "H4", new Cell(1, 1), out _), "build archer");
+AssertEx.True(ranking.Build(Side.Player, "H5", new Cell(2, 1), out _), "build first mage");
+AssertEx.True(ranking.Build(Side.Player, "H5", new Cell(3, 1), out _), "build second mage");
+ranking.Advance(RuleConfig.PreparationMs);
+var troops = ranking.GetSide(Side.Player).Soldiers.Values;
+troops.Single(x => x.Definition.Id == "H4").DamageDone = 101;
+var mages = troops.Where(x => x.Definition.Id == "H5").ToArray();
+mages[0].DamageDone = 120;
+mages[1].DamageDone = 81;
+ranking.SetSideHpForTest(Side.Computer, 0);
+ranking.Advance(1);
+var ranked = ranking.Report!.Heroes;
+AssertEx.Equal("H4", ranked[0].UnitId, "101 per archer outranks 201 across two mages");
+AssertEx.Equal(201, ranked[1].DamageDone, "mage damage total preserved");
+AssertEx.Equal(2, ranked[1].Spawned, "both mages counted");
+AssertEx.Equal(100.5, ranked[1].ImpactPerUnit, "keep fractional impact per unit");
 
 Console.WriteLine("v0.3 issue #5 checks passed");
 }

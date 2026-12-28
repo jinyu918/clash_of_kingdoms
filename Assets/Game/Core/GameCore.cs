@@ -53,7 +53,15 @@ public readonly struct CombatEvent : IEquatable<CombatEvent>
     public override int GetHashCode() => HashCode.Combine(AtMs, (int)Side, SoldierId, UnitId, Cost, Breach, AttackerSide);
 }
 public sealed record SideReport(Side Side, int Hp, int Gold, int Statues, int Spawned, int Kills, int Breaches, int HpLoss);
-public sealed record FinalReport(long DurationMs, int Wave, Outcome Outcome, IReadOnlyList<SideReport> Sides, IReadOnlyList<LedgerEntry> Ledger, IReadOnlyList<CombatEvent> Events);
+public sealed record HeroCombatReport(Side Side, string UnitId, string Name, string Kingdom, string Role, int Cost,
+    int Spawned, int DamageDone, int HealingDone, int DamageTaken, int ShieldedDamage, int BuffApplications,
+    int BuffScore, int Kills, int Deaths, int Breaches)
+{
+    public int Impact => DamageDone + HealingDone + ShieldedDamage + BuffScore;
+    public double ImpactPerUnit => Spawned > 0 ? (double)Impact / Spawned : 0;
+}
+public sealed record FinalReport(long DurationMs, int Wave, Outcome Outcome, IReadOnlyList<SideReport> Sides,
+    IReadOnlyList<LedgerEntry> Ledger, IReadOnlyList<CombatEvent> Events, IReadOnlyList<HeroCombatReport> Heroes);
 public sealed record UserSettings(double Volume, bool Fullscreen, bool ShowDamage, bool ScreenShake, int Width, int Height)
 {
     public static UserSettings Default => new(.8, false, true, false, 1280, 720);
@@ -206,6 +214,15 @@ public sealed partial class SoldierState
     public Vec2 Position { get; set; }
     public int Hp { get; set; }
     public int Shield { get; set; }
+    public int DamageDone { get; internal set; }
+    public int HealingDone { get; internal set; }
+    public int DamageTaken { get; internal set; }
+    public int ShieldedDamage { get; internal set; }
+    public int BuffApplications { get; internal set; }
+    public int BuffScore { get; internal set; }
+    public int Kills { get; internal set; }
+    public int Deaths { get; internal set; }
+    public int Breaches { get; internal set; }
     public EvolutionRoute? Route { get; internal set; }
     public int Tier { get; internal set; }
     public int PassiveValue { get; internal set; }
@@ -290,6 +307,7 @@ public sealed partial class GameController
     private long _nowMs;
     private bool _finished;
     private readonly List<CombatEvent> _combatEvents = new();
+    private readonly List<SoldierState> _combatants = new();
     private readonly Dictionary<Side, long> _strategyReadyAt = new() { [Side.Player] = 0, [Side.Computer] = 0 };
     public Phase Phase { get; private set; } = Phase.DeckSelection;
     public int Wave { get; private set; }
@@ -500,6 +518,7 @@ public sealed partial class GameController
                 soldier.FirstHitPending = effects.Contains("Cover");
                 soldier.AttackIntervalMultiplier = effects.Contains("Volley") ? _rules.Volley : 1;
                 state.Soldiers.Add(soldier.Id, soldier);
+                _combatants.Add(soldier);
                 state.Spawned++;
             }
         }
@@ -559,7 +578,30 @@ public sealed partial class GameController
             _combatEvents.Count(x => x.Breach && x.Side == state.Side),
             RuleConfig.InitialHp - state.Hp)).ToArray();
         var ledger = _sides.Values.SelectMany(x => x.Ledger).ToArray();
-        return new FinalReport(_nowMs, Wave, outcome, reports, ledger, _combatEvents.ToArray());
+        var heroes = _combatants
+            .GroupBy(x => (x.Side, x.Definition.Id, x.BaseDefinition.Name, x.BaseDefinition.Kingdom, x.BaseDefinition.Role, x.BaseDefinition.Cost))
+            .Select(group => new HeroCombatReport(
+                group.Key.Side,
+                group.Key.Id,
+                group.Key.Name,
+                group.Key.Kingdom,
+                group.Key.Role,
+                group.Key.Cost,
+                group.Count(),
+                group.Sum(x => x.DamageDone),
+                group.Sum(x => x.HealingDone),
+                group.Sum(x => x.DamageTaken),
+                group.Sum(x => x.ShieldedDamage),
+                group.Sum(x => x.BuffApplications),
+                group.Sum(x => x.BuffScore),
+                group.Sum(x => x.Kills),
+                group.Sum(x => x.Deaths),
+                group.Sum(x => x.Breaches)))
+            .OrderByDescending(x => x.ImpactPerUnit)
+            .ThenBy(x => x.Side)
+            .ThenBy(x => x.Name)
+            .ToArray();
+        return new FinalReport(_nowMs, Wave, outcome, reports, ledger, _combatEvents.ToArray(), heroes);
     }
     private bool CanAcceptBuild(out string error) { if (Phase is Phase.Preparation or Phase.Battle && Wave < RuleConfig.MaxRounds) { error = string.Empty; return true; } error = "当前阶段不可建造"; return false; }
     private bool IsValidCell(Cell cell) => cell.Row is >= 1 and <= RuleConfig.GridRows && cell.Col is >= 1 and <= RuleConfig.GridColumns;
@@ -604,6 +646,9 @@ public sealed partial class GameController
     private void ResolveKill(Side side, SoldierState target)
     {
         SoldierKilled?.Invoke(_nowMs,target);
+        target.Deaths++;
+        var killer = target.LastAttacker;
+        if (killer != null) killer.Kills++;
         _combatEvents.Add(new CombatEvent(_nowMs,side,target.Id,target.Definition.Id,target.Definition.Cost,false,side));
         var opponent = side == Side.Player ? Side.Computer : Side.Player;
         var comeback = _sides[side].Hp < _sides[opponent].Hp;
@@ -612,6 +657,7 @@ public sealed partial class GameController
 
     private void ResolveBreach(Side side, SoldierState soldier)
     {
+        soldier.Breaches++;
         var state = _sides[side];
         if (!state.Soldiers.Remove(soldier.Id)) return;
         var victim = side == Side.Player ? Side.Computer : Side.Player;

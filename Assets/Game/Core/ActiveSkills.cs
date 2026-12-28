@@ -33,7 +33,7 @@ internal sealed partial class Battlefield
         bool Piercing(double r) => Nearby(enemy,a.Position,r,1,x=>x.Definition.AttackType==AttackType.Pierce).Any();
         bool Wounded(SoldierState x) => x.Hp < x.MaxHp;
         void Buff(SoldierState x, Modifier kind, int value, double seconds)
-            => x.Grant(skill.Id,kind,value,now,(int)(seconds*1000));
+            => x.Grant(skill.Id,kind,value,now,(int)(seconds*1000),a);
         int Hit(SoldierState x,int pct,int pierce=0) => Damage(a,x,power,pct/100d,pierce);
         bool Self(Modifier kind,int value,double seconds) { Buff(a,kind,value,seconds); return true; }
         bool Main(int pct,int pierce=0)
@@ -87,7 +87,7 @@ internal sealed partial class Battlefield
             foreach (var x in Nearby(enemy, t.Position, 3, count, x => x != t && Math.Abs(x.Position.Y - t.Position.Y) < .25)) Hit(x, pct);
             return true;
         }
-        bool RestoreSkill(int amount) { Restore(a,amount); return true; }
+        bool RestoreSkill(int amount) { Restore(a,amount,a); return true; }
         bool Rally(double radius,int n,int pct,int seconds) => engaged &&
             Group(Nearby(a.Side,a.Position,radius,n,x=>x!=a && !Ranged(x)).ToArray(), x=>Buff(x,Rate,pct,seconds));
         bool Inspire(int n,Modifier kind,int pct,int seconds) => engaged &&
@@ -159,11 +159,11 @@ internal sealed partial class Battlefield
             case "E4-B1": return Strike(60,Slow,40,2);
             case "E4-B2": return Area(range,3,x=>Hit(x,70),2);
             case "E4-B3": return engaged && TripleHit(t!,60);
-            case "E5-A1": return Allies(4,1,x=>Restore(x,60),x=>x.Health<=.65);
-            case "E5-A2": return Allies(4,3,x=> { Restore(x,45); Buff(x,Shield,25,3); },Wounded,2);
+            case "E5-A1": return Allies(4,1,x=>Restore(x,60,a),x=>x.Health<=.65);
+            case "E5-A2": return Allies(4,3,x=> { Restore(x,45,a); Buff(x,Shield,25,3); },Wounded,2);
             case "E5-B1": return Inspire(2,Rate,20,3);
             case "E5-B2": return Allies(4,2,x=>
-                { x.Effects.RemoveAll(e=>e.Kind is Slow or Root); Restore(x,30); },x=>x.Has(Slow)||x.Has(Root));
+                  { x.Effects.RemoveAll(e=>e.Kind is Slow or Root); Restore(x,30,a); },x=>x.Has(Slow)||x.Has(Root));
             case "E5-B3": return Inspire(3,Attack,20,4);
             case "E6-A1": return a.BearForm && engaged && Main(140);
             case "E6-A2": return a.BearForm && Area(2,3,x=> { Hit(x,100); Buff(x,Rate,-20,3); },2);
@@ -206,7 +206,7 @@ internal sealed partial class Battlefield
             case "O6-A1": return Select(1,x=>x.CurrentArmor>=10,x=>Buff(x,Armor,-15,4),x=>-x.CurrentArmor);
             case "O6-A2": return Spread(Heal,-45,4);
             case "O6-B1": return Rally(3,3,20,3);
-            case "O6-B2": return Allies(3,2,x=> { Restore(x,45); Buff(x,Attack,15,3); },x=>x.Health<=.6);
+            case "O6-B2": return Allies(3,2,x=> { Restore(x,45,a); Buff(x,Attack,15,3); },x=>x.Health<=.6);
             case "O7-A1": return t!=null && t.BloodMarkUntil>now && Group(Nearby(enemy,t.Position,1.5,2,x=>x!=t).ToArray(),x=>x.BloodMarkUntil=long.MaxValue);
             case "O7-A2": return engaged && Area(2,3,x=>Hit(x,85),1);
             case "O7-A3": return t!=null && t.BloodMarkUntil>now && Main(160);

@@ -11,7 +11,7 @@ namespace ClashOfKingdoms.Demo
 public sealed partial class KingdomsDemo : MonoBehaviour
 {
     private enum Page { Menu, Deck, Match }
-    private enum Popup { None, Guide, Options, Pause, Leave, Statue, Evolve, Sell, Unit, Purchase, Report }
+    private enum Popup { None, Guide, Options, Pause, Leave, Statue, Evolve, Sell, Unit, Purchase, Report, Analytics }
     internal GameController? CurrentMatch => game;
     internal float CameraOffset => offset;
     private Page page;
@@ -34,6 +34,7 @@ public sealed partial class KingdomsDemo : MonoBehaviour
     private bool click, interactive, tutorial, tactics;
     private float offset, speed=1, toastUntil, switchTime=-1, shakeUntil;
     private int guideStep, seenEvents, reportIndex;
+    private Side analyticsSide = Side.Player;
     private long nextAI;
     private double clock;
     private string status="", selected="", focus="H3", previewText="";
@@ -211,7 +212,7 @@ public sealed partial class KingdomsDemo : MonoBehaviour
     internal void AdvanceGame(double seconds)
     {
         if (page!=Page.Match || game.Report!=null ||
-            popup is Popup.Pause or Popup.Leave or Popup.Options or Popup.Guide or Popup.Report) return;
+            popup is Popup.Pause or Popup.Leave or Popup.Options or Popup.Guide or Popup.Report or Popup.Analytics) return;
         clock+=seconds*1000d*speed;
         while (clock>=25 && game.Report==null)
         {
