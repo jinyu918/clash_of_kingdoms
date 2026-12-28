@@ -30,6 +30,7 @@ internal sealed partial class Battlefield
     private readonly List<VinePatch> vines = new();
     private readonly List<(SoldierState target, double amount)> healing = new();
     private long now;
+    internal event Action<long,SoldierState,SoldierState>? LightningJump;
     public IReadOnlyList<Shot> Shots => shots;
     public IReadOnlyList<FireZone> Fires => fires;
 
@@ -49,7 +50,7 @@ internal sealed partial class Battlefield
     private static int Round(double value) => (int)Math.Floor(value + .5);
     private const double SearchRows=3, SearchDepth=9;
     private const double ContactPixels=40;
-    private static double MeleeReach(SoldierState a) => ContactPixels+8*(a.Definition.Reach-1);
+    internal static double MeleeReach(SoldierState a) => ContactPixels+8*(a.Definition.Reach-1);
     private static double SeparationSquared(SoldierState a,SoldierState b)
     {
         double dx=(a.Position.X-b.Position.X)*BattlefieldLayout.PixelsPerUnit;
@@ -183,6 +184,7 @@ internal sealed partial class Battlefield
         }
         foreach (var a in actors)
         {
+            a.PreviousPosition=a.Position;
             a.Moving=!a.Position.Equals(a.Destination);
             a.Position=a.Destination;
         }
@@ -235,6 +237,7 @@ internal sealed partial class Battlefield
                 var bonus = a.FirstHitPending ? rules.Cover : 1;
                 a.FirstHitPending = false;
                 a.LastAttackMs=now;
+                a.AttackTarget=target.Position;
                 if (a.Definition.Range == RangeClass.Melee) BasicHit(a, target, a.CurrentAttack, bonus);
                 else shots.Add(new Shot(a, target, a.Position, now, now + (long)Math.Ceiling(Math.Sqrt(Distance(a,target))*100),
                     a.CurrentAttack, bonus));
@@ -346,6 +349,7 @@ internal sealed partial class Battlefield
         if (damage > 0 && a?.LeechUntil >= now && a.LeechPercent > 0)
             Restore(a, Math.Min(b.Hp, damage) * a.LeechPercent / 100d);
         int lost = Math.Min(b.Hp, b.Absorb(damage));
+        b.LastAttacker = a;
         b.Hp -= lost;
         b.LastDamage = lost;
         b.LastHitMs = now;
@@ -404,6 +408,7 @@ internal sealed partial class Battlefield
         if (a.BearForm) return;
         var ratio = a.Health;
         a.BearForm = true;
+        a.TransformedAt = now;
         var bear = a.BaseDefinition with { MaxHp = 360, Attack = 26, AttacksPerSecond = .80, Armor = 30, AttackType = AttackType.Pierce };
         if (a.Route != null)
             for (var i = 0; i < a.Tier; i++) bear = a.Route.Tiers[i].ApplyBear(bear);
@@ -426,7 +431,6 @@ internal sealed partial class Battlefield
         int bonus = a.Definition.Id switch
         {
             "H4" when a.Hits % 4 == 0 => 0,
-            "H7" when a.DuelTargetId == b.Id => a.DuelStacks * a.DuelPercent,
             "E1" => 0,
             "E4" => 0,
             "O1" when a.Health<=.5 => a.BloodRageAttackPercent,
@@ -449,11 +453,6 @@ internal sealed partial class Battlefield
             if (a.Definition.Id == "O1" && a.LeechUntil >= now)
                 Restore(a, actual * .15);
         }
-        if (a.Definition.Id == "H7")
-        {
-            if (a.DuelTargetId == b.Id) a.DuelStacks = Math.Min(5, a.DuelStacks + 1);
-            else { a.DuelTargetId = b.Id; a.DuelStacks = 1; }
-        }
         if (a.Definition.Id == "O3") b.Grant("流血", Modifier.Bleed, 2, now, a.WoundDurationMs, a);
         if (a.Definition.Id == "O7")
         {
@@ -466,6 +465,15 @@ internal sealed partial class Battlefield
         switch (a.Definition.Id)
         {
             case "H5": Splash(b.Position,1,2,a.PassiveOr(35)); break;
+            case "H7" when a.Hits % 3 == 0:
+                var from = b;
+                foreach (var other in Nearby(b.Side,b.Position,2,2,x=>x!=b))
+                {
+                    Damage(a,other,power,a.PassiveOr(50)/100d);
+                    LightningJump?.Invoke(now,from,other);
+                    from = other;
+                }
+                break;
             case "E1":
                 foreach (var other in Nearby(b.Side,b.Position,2,a.PierceCount,x=>x!=b && Math.Abs(x.Position.Y-b.Position.Y)<.25)) Damage(a,other,power,a.PiercePercent/100d);
                 break;

@@ -24,7 +24,7 @@ public sealed partial class KingdomsDemo
     private bool OnMap => Over(0,Top,Width,Bottom-Top);
     private readonly float[] portalAlpha={1,1};
     private Texture2D[] portals=null!, flags=null!;
-    private Texture2D hoverTile=null!,overview=null!,viewFrame=null!,marker=null!,statueArt=null!;
+    private Texture2D hoverTile=null!,overview=null!,viewFrame=null!,marker=null!;
 
     private void LoadMap()
     {
@@ -35,7 +35,6 @@ public sealed partial class KingdomsDemo
         overview=Art("Overview");
         viewFrame=Art("Viewport");
         marker=Art("UnitDot");
-        statueArt=Art("Statue");
     }
 
     private void HandleMap(EventType type)
@@ -92,7 +91,8 @@ public sealed partial class KingdomsDemo
         foreach (var army in game.Sides.Values)
         foreach (var unit in army.Soldiers.Values)
         {
-            if (Math.Abs(MapX(unit.Position.X)-mouse.x)>24 || Math.Abs(MapY(unit.Position.Y)-mouse.y)>25) continue;
+            float dy=MapY(unit.Position.Y)-mouse.y;
+            if (Math.Abs(MapX(unit.Position.X)-mouse.x)>26 || dy < -14 || dy>unitArt.For(unit).height) continue;
             person=unit;
             popup=Popup.Unit;
             return;
@@ -133,22 +133,13 @@ public sealed partial class KingdomsDemo
                 foreach (var tower in Enemy.Statues.Values)
                     DrawStatue(tower,CenterOf(tower.Side,tower.Cell),false);
             foreach (var fire in game.Fires) Circle(fire.Center,1.5,Red);
-            foreach (var army in game.Sides.Values)
-                foreach (var u in army.Soldiers.Values) DrawSoldier(u);
-            foreach (var shot in game.Shots)
-            {
-                float t=(game.NowMs-shot.Fired)/(float)Math.Max(1,shot.Arrival-shot.Fired);
-                float x=Mathf.Lerp(MapX(shot.Start.X),MapX(shot.Target.Position.X),t);
-                float y=Mathf.Lerp(MapY(shot.Start.Y),MapY(shot.Target.Position.Y),t)-Mathf.Sin(Mathf.PI*t)*14;
-                Box(x-6,y-2,12,4,Team(shot.Source.Side));
-                Box(x-2,y-3,5,6,Text);
-            }
+            DrawForces();
             if (spell!=null && OnMap && CanTarget(WorldPoint))
                 Circle(WorldPoint,spell.Radius,spell.Friendly?Mint:Red);
             if (cast!=null && game.NowMs-castTime<750)
             {
                 Circle(effectAt,cast.Radius,cast.Friendly ? Mint : Red);
-                Icon((int)cast.Kind,3,MapX(effectAt.X)-32,MapY(effectAt.Y)-32,64);
+                Icon((int)cast.Kind,MapX(effectAt.X)-32,MapY(effectAt.Y)-32,64);
             }
             GUI.matrix=before;
         }
@@ -208,7 +199,7 @@ public sealed partial class KingdomsDemo
         else if (hovering && (moving!=null || selected!=""))
         {
             GUI.color=Fade(Color.white,.8f);
-            Unit(moving?.UnitId ?? selected,x+20,y+4,56);
+            unitArt.DrawStatue(moving?.UnitId ?? selected,Side.Player,center);
             GUI.color=Color.white;
         }
         if (benefit)
@@ -224,54 +215,12 @@ public sealed partial class KingdomsDemo
     {
         float x=center.x,y=center.y;
         if (x < -56 || x > Width+56) return;
-        GUI.DrawTextureWithTexCoords(new Rect(x-40,y+5,80,24),statueArt,new Rect(0,0,1,12f/42));
-        GUI.color=new Color(.85f,.86f,.82f,1);
-        Unit(s.UnitId,x-28,y-41,56,s.Side==Side.Computer);
-        GUI.color=Color.white;
-        Box(x-11,y+15,22,4,active?Gold:Team(s.Side));
+        unitArt.DrawStatue(s.UnitId,s.Side,center);
+        Box(x-11,y+25,22,4,active?Gold:Team(s.Side));
         if (s.EvolutionTier>0)
         {
             Box(x+10,y-34,32,20,Ink);
             Center(x+10,y-34,32,20,s.EvolutionRouteId![3]+s.EvolutionTier.ToString(),13,Gold,true);
-        }
-    }
-
-    private void DrawSoldier(SoldierState s)
-    {
-        float x=MapX(s.Position.X),y=MapY(s.Position.Y);
-        if (x < -45 || x>1325) return;
-        var team=Team(s.Side);
-        long time=game.NowMs;
-        float lift=s.Definition.Flying ? 6+Mathf.Sin(time*.005f)*3 : 0;
-        float hop=s.Moving ? Mathf.Abs(Mathf.Sin(time*.009f+s.Id))*3 : 0;
-        bool left=s.Side==Side.Computer;
-        var opponents=left?Player:Enemy;
-        if (s.LockedId!=0 && opponents.Soldiers.TryGetValue(s.LockedId,out var target))
-            left=target.Position.X<s.Position.X;
-        float thrust=time-s.LastAttackMs<135 ? (left?-5:5) : 0;
-        Box(x-17,y+16,34,6,Fade(Ink,.7f));
-        Box(x-13,y+20,26,3,team);
-        if (s.TotalShield>0)
-        {
-            GUI.color=Mint;
-            GUI.DrawTexture(new Rect(x-27,y-28,54,54),circle);
-            GUI.color=Color.white;
-        }
-        Unit(s.Definition.Id,x-23+thrust,y-25-lift-hop,46,left);
-        Box(x-21,y-32,42,6,Ink);
-        Box(x-20,y-31,40*(float)s.Health,4,team);
-        if (s.Has(Modifier.Poison) || s.Has(Modifier.Slow) || s.Has(Modifier.Root))
-            Box(x-21,y-37,42,3,s.Has(Modifier.Poison)?Mint:s.Has(Modifier.Root)?Gold:colors[0]);
-        if (time-s.LastCastMs<800)
-        {
-            Box(x-41,y-56,82,20,Ink);
-            Center(x-41,y-56,82,20,s.LastSkill,14,Gold);
-        }
-        if (options.ShowDamage && time-s.LastHitMs<410)
-        {
-            float v=y-22-(time-s.LastHitMs)*.053f;
-            Center(x+10,v+1,55,25,"−"+s.LastDamage,16,Ink,true);
-            Center(x+9,v,55,25,"−"+s.LastDamage,16,Text,true);
         }
     }
 

@@ -226,8 +226,6 @@ public sealed partial class SoldierState
     internal bool LowHealthTriggered { get; set; }
     internal bool DeathVineCreated { get; set; }
     internal int HitsTaken { get; set; }
-    internal int DuelStacks { get; set; }
-    internal long DuelTargetId { get; set; }
     internal long BloodMarkUntil { get; set; }
     internal long LeechUntil { get; set; }
     internal int LeechPercent { get; set; }
@@ -256,6 +254,7 @@ public sealed partial class SoldierState
     internal bool BloodRageApplied { get; set; }
     internal bool FlowerThresholdTriggered { get; set; }
     internal bool FirstShieldPrepared { get; set; }
+    internal SoldierState? LastAttacker { get; set; }
     internal int LastFastSlashHit { get; set; }
     internal int LastEventHits { get; set; }
     internal int RegenPercent { get; set; } = 2;
@@ -268,7 +267,6 @@ public sealed partial class SoldierState
     internal int VineRootMs { get; set; } = 1000;
     internal int VineDurationMs { get; set; } = 4000;
     internal int PassiveTierValue { get; set; }
-    internal int DuelPercent { get; set; } = 10;
     public long NextAttackMs { get; set; }
     public bool Alive => Hp > 0;
     public SoldierState(long id, Side side, long statueId, UnitDefinition definition, Vec2 position, int maxHp, int attack)
@@ -302,6 +300,12 @@ public sealed partial class GameController
     public IReadOnlyList<CombatEvent> CombatEvents => _combatEvents;
     public IReadOnlyDictionary<Side, SideState> Sides => _sides;
     public event Action? StateChanged;
+    internal event Action<long,SoldierState>? SoldierKilled;
+    internal event Action<long,SoldierState,SoldierState>? LightningJump
+    {
+        add => _field.LightningJump += value;
+        remove => _field.LightningJump -= value;
+    }
     private readonly Battlefield _field;
     public IReadOnlyList<Shot> Shots => _field.Shots;
     public IReadOnlyList<FireZone> Fires => _field.Fires;
@@ -476,8 +480,6 @@ public sealed partial class GameController
                 }
                 if (statue.UnitId == "E3" && tier != null)
                     soldier.ThornThreshold = tier.Bonus.Contains("每受击3次") ? 3 : tier.Bonus.Contains("每受击4次") ? 4 : 5;
-                if (statue.UnitId == "H7" && tier != null)
-                    soldier.DuelPercent = tier.Bonus.Contains("20%") ? 20 : tier.Bonus.Contains("15%") ? 15 : 10;
                 if (statue.UnitId == "H3")
                 {
                     soldier.ChargeRange = 5;
@@ -601,6 +603,7 @@ public sealed partial class GameController
 
     private void ResolveKill(Side side, SoldierState target)
     {
+        SoldierKilled?.Invoke(_nowMs,target);
         _combatEvents.Add(new CombatEvent(_nowMs,side,target.Id,target.Definition.Id,target.Definition.Cost,false,side));
         var opponent = side == Side.Player ? Side.Computer : Side.Player;
         var comeback = _sides[side].Hp < _sides[opponent].Hp;

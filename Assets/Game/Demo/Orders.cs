@@ -82,7 +82,7 @@ public sealed partial class KingdomsDemo
                 long cd=card!=null?game.Remaining(Side.Player,card.Kind):game.GetStrategyCooldownRemaining(Side.Player);
                 bool active=spell!=null && spell==card;
                 BattleCard(x,y,active,hover,card==null?Trim.Blue:owned?Trim.Green:Trim.Plain);
-                Icon(i,3,x+10,y+11,50);
+                Icon(i,x+10,y+11,50);
                 Write(x+63,y+12,83,25,card?.Name ?? (i==5?"冲锋":"固守"),18,active?Pitch:Ivory,TextAnchor.MiddleLeft,true);
                 Write(x+63,y+39,82,22,card==null?"策略":"法术",14,active?Pitch:Steel);
                 Center(x,y+63,150,24,!owned?$"购买  {card!.Price} 金":cd>0?$"{cd/1000d:0.0} 秒":"可施放",15,active?Pitch:owned?cd>0?Steel:Mint:Amber);
@@ -184,7 +184,7 @@ public sealed partial class KingdomsDemo
                 var s=person;
                 var u=s.Definition;
                 PanelTitle(u.Name+"   /   "+(s.Alive?"战斗详情":"已离场"),680,480);
-                Unit(u.Id,347,217,94);
+                Unit(s.BearForm?"E6_Bear":u.Id,347,217,94);
                 Write(468,213,470,40,$"{s.Route?.Name ?? "基础形态"}   {s.Tier} 阶     ·     {Formations(s.FormationIds)}",19,Gold);
                 Write(468,264,464,43,$"生命 {s.Hp} / {s.MaxHp}     护盾 {s.TotalShield}",19,Text);
                 Write(342,326,604,38,$"{AttackName(u)} {s.CurrentAttack:0.#}      {ArmorName(u)} {s.CurrentArmor}      攻速 {s.Rate:0.##}      {AttackRange(u)}",18,Text);

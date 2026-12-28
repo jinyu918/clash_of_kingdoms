@@ -52,8 +52,8 @@ public sealed partial class KingdomsDemo
                 Write(x+67,y+10,90,27,u.Name,17,Text,TextAnchor.MiddleLeft,true);
                 Write(x+67,y+37,90,25,u.Cost+" 金",16,Gold);
                 Center(x,y+66,158,22,Range(u)+" · "+u.Role,14,colors[j]);
-                Center(x,y+90,158,21,"A   "+paths[0].Name,14,Muted);
-                Center(x,y+111,158,21,"B   "+paths[1].Name,14,Muted);
+                Center(x,y+90,158,21,paths[0].Name,14,Muted);
+                Center(x,y+111,158,21,paths[1].Name,14,Muted);
                 if (Tap(x,y,158,139))
                 {
                     if (owned) hand.Remove(id);

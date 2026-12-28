@@ -193,6 +193,107 @@ public class MatchPlayMode
         }
     }
 
+    [Test]
+    public void UnitSheetsCoverAllFormsDirectionsAndProjectiles()
+    {
+        var rules=Resources.Load<GameRules>("GameRules").Load();
+        var art=new ForgeUnits();
+        int poses=0;
+        foreach (var id in rules.Units.Keys.Append("E6_Bear"))
+        {
+            var form=art[id];
+            var sheet=form.Sheet;
+            Assert.AreEqual(FilterMode.Point,sheet.filterMode,id);
+            Assert.AreEqual(1,sheet.mipmapCount,id);
+            Assert.AreEqual(24,form.idle.frames,id);
+            Assert.AreEqual(24,form.death.frames,id);
+            Assert.AreEqual(id[0]=='O'?0:8,form.ready.frames,id);
+            Assert.AreEqual(id=="E6"?10:0,form.transform.frames,id);
+            Assert.Less(form.impact,form.attack.frames,id);
+            foreach (var clip in new[] { form.idle,form.move,form.ready,form.attack,form.transform,form.death })
+            {
+                if (clip.frames==0) continue;
+                poses+=8*clip.frames;
+                int columns=sheet.width/clip.width;
+                for (int direction=0;direction<8;direction++)
+                for (int frame=0;frame<clip.frames;frame++)
+                {
+                    var uv=clip.UV(sheet,direction,frame);
+                    int x=Mathf.RoundToInt(uv.x*sheet.width);
+                    int y=Mathf.RoundToInt((1-uv.yMax)*sheet.height);
+                    if (x<0 || y<clip.top || x+clip.width>sheet.width || y+clip.height>sheet.height ||
+                        x%clip.width!=0 || (y-clip.top)%clip.height!=0 ||
+                        (y-clip.top)/clip.height*columns+x/clip.width!=direction*clip.frames+frame)
+                        Assert.Fail($"{id} direction {direction} frame {frame} maps to {uv}");
+                }
+            }
+            bool ranged=id!="E6_Bear" && rules.Units[id].Range==RangeClass.Ranged;
+            Assert.AreEqual(ranged,form.shot.frames>0,id);
+            if (ranged) Assert.AreEqual(8,form.shot.offsets.Length,id);
+        }
+        Assert.AreEqual(15976,poses);
+        Assert.AreEqual(8,art.Link.frames);
+        art.ReleaseSheets();
+    }
+
+    [Test]
+    public void CrowdedHealthBarsStaySeparatedWithoutMovingTheUnits()
+    {
+        var placed=new System.Collections.Generic.List<Vector2> { new(620,220),new(625,210) };
+        Assert.AreEqual(new Vector2(658,230),KingdomsDemo.PlaceBar(placed,new Vector2(658,210)));
+        Assert.AreEqual(new Vector2(681,210),KingdomsDemo.PlaceBar(placed,new Vector2(681,210)));
+    }
+
+    [Test]
+    public void DruidPlaysAllTenTransformFramesBeforeSwitchingToBear()
+    {
+        var art=new ForgeUnits();
+        var rules=Resources.Load<GameRules>("GameRules").Load();
+        var druid=new SoldierState(1,Side.Player,1,rules.Units["E6"],new Vec2(5,3),245,20)
+            { BearForm=true, TransformedAt=1000, Moving=true, PreviousPosition=new Vec2(4,3) };
+        for (int i=0;i<10;i++)
+        {
+            long time=1000+(i*1000+29)/30;
+            var form=art.DisplayForm(druid,time);
+            Assert.AreSame(art["E6"],form);
+            var pose=KingdomsDemo.Pose(form,druid,null,time);
+            Assert.AreEqual(form.transform,pose.clip);
+            Assert.AreEqual(i,pose.frame);
+        }
+        Assert.AreSame(art["E6"],art.DisplayForm(druid,1333));
+        var bear=art.DisplayForm(druid,1334);
+        Assert.AreSame(art["E6_Bear"],bear);
+        Assert.AreEqual(bear.move,KingdomsDemo.Pose(bear,druid,null,1334).clip);
+    }
+
+    [Test]
+    public void GriffinFacesTheTargetAndReleasesLightningOnTheImpactFrame()
+    {
+        var rules=Resources.Load<GameRules>("GameRules").Load();
+        var art=new ForgeUnits();
+        var form=art["H7"];
+        var rider=new SoldierState(1,Side.Computer,1,rules.Units["H7"],new Vec2(14,3),430,28);
+        var target=new SoldierState(2,Side.Player,2,rules.Units["H1"],new Vec2(10,3),230,12);
+        rider.NextAttackMs=1000;
+        var ready=KingdomsDemo.Pose(form,rider,target,600);
+        Assert.AreEqual(form.ready,ready.clip);
+        var windup=KingdomsDemo.Pose(form,rider,target,900);
+        Assert.AreEqual(form.attack,windup.clip);
+        Assert.Less(windup.frame,form.impact);
+        rider.LastAttackMs=1000;
+        rider.AttackTarget=target.Position;
+        rider.NextAttackMs=2250;
+        var hit=KingdomsDemo.Pose(form,rider,null,1000);
+        Assert.AreEqual(form.attack,hit.clip);
+        Assert.AreEqual(7,hit.frame);
+        Assert.AreEqual(4,hit.facing);
+        Assert.AreEqual(new Vector2(-35,-48),form.shot.offsets[hit.facing]);
+        Assert.AreEqual(form.idle,KingdomsDemo.Pose(form,rider,target,1300).clip);
+        Assert.AreEqual(form.idle,KingdomsDemo.Pose(form,rider,target,1850).clip);
+        Assert.AreEqual(form.attack,KingdomsDemo.Pose(form,rider,target,2150).clip);
+        Assert.AreEqual(44,form.aim);
+    }
+
     [TestCase(1280,600)]
     [TestCase(1920,619)]
     public void SkippingCoverTutorialDisarmsPlacementWithoutSpending(int width,int skipY)

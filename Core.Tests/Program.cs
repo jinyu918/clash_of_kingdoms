@@ -26,8 +26,6 @@ var rules = RuleConfig.Read(
 
 AssertEx.True(rules.Validate(out var issues), string.Join("; ", issues));
 AssertEx.Equal(21, rules.Units.Count, "v0.3 unit count");
-AssertEx.Equal(11, rules.Units.Values.Count(x => x.Range == RangeClass.Melee), "v0.3 melee count");
-AssertEx.Equal(10, rules.Units.Values.Count(x => x.Range == RangeClass.Ranged), "v0.3 ranged count");
 AssertEx.Equal(100, rules.Evolutions.Values.SelectMany(x => x).Sum(x => x.Tiers.Count), "v0.3 tier count");
 AssertEx.Equal(42, rules.Evolutions.Values.SelectMany(x => x).Count(), "v0.3 route count");
 
@@ -71,6 +69,55 @@ static GameController Start(RuleConfig config, IReadOnlyList<string>? playerDeck
     AssertEx.True(game.ConfirmDeck(deckToUse, Difficulty.Normal, out var error), error);
     game.SetDeckForTest(Side.Computer, deckToUse);
     return game;
+}
+
+var griffin = rules.Units["H7"];
+AssertEx.True(griffin is { Name: "狮鹫骑手", Range: RangeClass.Ranged, Flying: true, Role: "连锁法伤",
+    Cost: 440, MaxHp: 430, Attack: 28, AttacksPerSecond: .8, Speed: 1, Reach: 4,
+    AttackType: AttackType.Magic, ArmorType: ArmorType.Heavy, Armor: 28, Passive: "雷链" }, "griffin base stats");
+foreach (var (tier, percent) in new[] { (0, 50), (1, 85), (2, 130) })
+{
+    var match = Start(rules);
+    var blue = match.GetSide(Side.Player);
+    var red = match.GetSide(Side.Computer);
+    blue.Gold = 1500;
+    AssertEx.True(match.Build(Side.Player, "H7", new Cell(2, 2), out _), "build griffin");
+    for (int level = 1; level <= tier; level++)
+        AssertEx.True(match.Evolve(Side.Player, 1, "H7-A", level, out _), "upgrade lightning");
+    for (int i = 1; i <= 5; i++)
+        AssertEx.True(match.Build(Side.Computer, "H4", new Cell(i, 1), out _), "build targets");
+    match.Advance(RuleConfig.PreparationMs);
+    var rider = blue.Soldiers.Values.Single();
+    rider.Position = new Vec2(10, 3);
+    rider.NextCast = long.MaxValue;
+    var targets = red.Soldiers.Values.ToArray();
+    double[] offsets = { 0, 1.5, .5, 2.01, 1 };
+    var jumps = new List<(long from, long to)>();
+    match.LightningJump += (_, from, to) => jumps.Add((from.Id, to.Id));
+    for (int i = 0; i < targets.Length; i++)
+    {
+        targets[i].Position = new Vec2(14 + offsets[i], 3);
+        targets[i].HoldUntilMs = targets[i].NextAttackMs = long.MaxValue;
+    }
+    match.Advance(25);
+    AssertEx.True(match.Shots.Single().Target == targets[0] && !rider.Moving, "shoot at four tiles");
+    var hit = Combat.ResolveHit(28, AttackType.Magic, ArmorType.Light, 5, rules).Damage;
+    var chain = Combat.ResolveHit(28, AttackType.Magic, ArmorType.Light, 5, rules, percent / 100d).Damage;
+    match.Advance(1650);
+    AssertEx.Equal(90 - hit * 2, targets[0].Hp, "two normal hits without duel stacks");
+    AssertEx.True(targets.Skip(1).All(x => x.Hp == 90), "no early chain");
+    match.Advance(1250);
+    AssertEx.True(targets.Select(x => x.Hp).SequenceEqual(new[] { 90 - 3 * hit, 90, 90 - chain, 90, 90 - chain }),
+        "third hit chains to the nearest two other enemies");
+    AssertEx.True(jumps.SequenceEqual(new[] { (targets[0].Id, targets[2].Id), (targets[2].Id, targets[4].Id) }),
+        "lightning links follow the actual damage targets");
+    targets[2].Position = new Vec2(18, 3);
+    targets[4].Position = new Vec2(16, 3);
+    targets[1].Position = new Vec2(17, 3);
+    targets[0].Hp = 90;
+    match.Advance(3750);
+    AssertEx.Equal(90 - 2 * chain, targets[4].Hp, "sixth hit includes the two-tile boundary");
+    AssertEx.Equal(90, targets[3].Hp, "chain excludes enemies just outside two tiles");
 }
 
 var aLine = Start(rules);

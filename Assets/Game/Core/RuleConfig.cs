@@ -170,7 +170,7 @@ public sealed class RuleConfig
     public bool Validate(out IReadOnlyList<string> issues)
     {
         var errors = new List<string>();
-        if (Units.Count != 21 || Evolutions.Count != 21 || Units.Values.Count(x => x.Range == RangeClass.Melee) != 11 ||
+        if (Units.Count != 21 || Evolutions.Count != 21 || Units.Values.Count(x => x.Range == RangeClass.Melee) != 10 ||
             Units.Values.Select(x => x.Speed).Distinct().Count()!=1) errors.Add("兵种表错误");
         foreach (var faction in "HEO")
         for (int i=1; i<=7; i++)

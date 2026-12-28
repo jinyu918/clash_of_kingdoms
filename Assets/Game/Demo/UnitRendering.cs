@@ -1,0 +1,195 @@
+#nullable enable
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using static ClashOfKingdoms.BattlefieldLayout;
+using static ClashOfKingdoms.Demo.ForgeMap;
+
+namespace ClashOfKingdoms.Demo
+{
+public sealed partial class KingdomsDemo
+{
+    private ForgeUnits unitArt=null!;
+    private readonly List<(SoldierState unit,long time,int facing)> fallen=new();
+    private readonly List<(long time,Vector2 from,Vector2 to)> lightning=new();
+    private readonly List<(SoldierState unit,Vector2 foot,ForgeUnits.Form form)> visible=new();
+    private readonly List<Vector2> bars=new();
+
+    private Vector2 AimPoint(SoldierState unit) =>
+        new(X(unit.Position.X),Y(unit.Position.Y)-unitArt.For(unit).aim);
+
+    private static int Facing(Vec2 from,Vec2 to,Side side)
+    {
+        if (from.Equals(to)) return side==Side.Player?0:4;
+        return Mathf.RoundToInt(Mathf.Atan2(Y(to.Y)-Y(from.Y),X(to.X)-X(from.X))*4/Mathf.PI)&7;
+    }
+
+    private static int Tick(long ms) => (int)(ms*30/1000);
+
+    internal static (ForgeUnits.Clip clip,int frame,int facing) Pose(
+        ForgeUnits.Form form,SoldierState s,SoldierState? target,long time)
+    {
+        int facing=s.Moving ? Facing(s.PreviousPosition,s.Position,s.Side) :
+            Facing(s.Position,target?.Position ?? s.Position,s.Side);
+        if (s.BearForm && Tick(time-s.TransformedAt)<form.transform.frames)
+            return (form.transform,Tick(time-s.TransformedAt),facing);
+        int attack=form.impact+Tick(time-s.LastAttackMs);
+        if (attack<form.attack.frames && (!s.BearForm || s.LastAttackMs>=s.TransformedAt))
+            return (form.attack,attack,Facing(s.Position,s.AttackTarget,s.Side));
+        if (target!=null && !s.Has(Modifier.Stun))
+        {
+            double distance=Math.Sqrt(s.Position.DistanceSquared(target.Position));
+            double reach=s.Definition.Reach;
+            if (s.Definition.Range==RangeClass.Melee && distance>0)
+            {
+                double dx=(s.Position.X-target.Position.X)*PixelsPerUnit;
+                double dy=(s.Position.Y-target.Position.Y)*Row;
+                reach=Battlefield.MeleeReach(s)*distance/Math.Sqrt(dx*dx+dy*dy);
+            }
+            double speed=s.MoveRate(time)+(target.Moving ? target.MoveRate(time) : 0);
+            double approach=distance<=reach ? 0 : speed>0 ? (distance-reach)/speed : double.PositiveInfinity;
+            double until=Math.Max((s.NextAttackMs-time)/1000d,approach);
+            int readyFrames=s.LastAttackMs<0 || s.Moving ? form.ready.frames : 0;
+            if (until<(form.impact+readyFrames)/30d)
+            {
+                int frame=form.impact-(int)Math.Ceiling(until*30);
+                facing=Facing(s.Position,target.Position,s.Side);
+                if (frame>=0) return (form.attack,frame,facing);
+                return (form.ready,form.ready.frames+frame,facing);
+            }
+        }
+        var clip=s.Moving?form.move:form.idle;
+        return (clip,(int)((Tick(time)+s.Id)%clip.frames),facing);
+    }
+
+    private static void DrawPose(ForgeUnits.Form form,ForgeUnits.Clip clip,int frame,int facing,Vector2 foot)
+    {
+        var sheet=form.Sheet;
+        GUI.DrawTextureWithTexCoords(new Rect(foot.x-clip.x,foot.y-clip.y,clip.width,clip.height),
+            sheet,clip.UV(sheet,facing,frame));
+    }
+
+    private void DrawForces()
+    {
+        long time=game.NowMs+(long)clock;
+        visible.Clear();
+        foreach (var army in game.Sides.Values)
+        foreach (var s in army.Soldiers.Values)
+        {
+            float x=MapX(s.Position.X);
+            if (x < -96 || x>Width+96) continue;
+            var foot=new Vector2(Mathf.Round(x),Mathf.Round(MapY(s.Position.Y)));
+            var form=unitArt.DisplayForm(s,time);
+            visible.Add((s,foot,form));
+            unitArt.DrawShadow(form.index,foot);
+        }
+        for (int i=fallen.Count-1;i>=0;i--)
+        {
+            var (s,at,facing)=fallen[i];
+            var form=unitArt.DisplayForm(s,at);
+            long age=time-at;
+            float alpha=Mathf.Clamp01(1-(age-form.death.frames*1000/30)/350f);
+            if (alpha<=0) { fallen.RemoveAt(i); continue; }
+            float x=MapX(s.Position.X);
+            if (x < -96 || x>Width+96) continue;
+            var foot=new Vector2(Mathf.Round(x),Mathf.Round(MapY(s.Position.Y)));
+            GUI.color=Fade(Color.white,alpha);
+            unitArt.DrawShadow(form.index,foot);
+            DrawPose(form,form.death,Math.Min(Tick(age),form.death.frames-1),facing,foot);
+            GUI.color=Color.white;
+        }
+        visible.Sort((a,b)=>
+        {
+            int order=a.unit.Definition.Flying.CompareTo(b.unit.Definition.Flying);
+            if (order==0) order=a.foot.y.CompareTo(b.foot.y);
+            return order!=0 ? order : a.unit.Id.CompareTo(b.unit.Id);
+        });
+        foreach (var (s,foot,form) in visible)
+        {
+            var opponents=s.Side==Side.Player ? Enemy : Player;
+            opponents.Soldiers.TryGetValue(s.LockedId,out var target);
+            var (clip,frame,facing)=Pose(form,s,target,time);
+            if (s.TotalShield>0)
+            {
+                GUI.color=Mint;
+                GUI.DrawTexture(new Rect(foot.x-34,foot.y-form.height/2-34,68,68),circle);
+                GUI.color=Color.white;
+            }
+            DrawPose(form,clip,frame,facing,foot);
+        }
+        foreach (var shot in game.Shots) DrawShot(shot,time);
+        for (int i=lightning.Count-1;i>=0;i--)
+        {
+            var (at,from,to)=lightning[i];
+            if (time-at>=150) { lightning.RemoveAt(i); continue; }
+            DrawBolt(unitArt.Link,time-at,from-new Vector2(Scroll,0),to-from);
+        }
+        bars.Clear();
+        foreach (var (s,foot,form) in visible)
+        {
+            var bar=PlaceBar(bars,new Vector2(foot.x,foot.y-form.bar));
+            bars.Add(bar);
+            DrawSoldierHud(s,bar.x,bar.y,time);
+        }
+    }
+
+    internal static Vector2 PlaceBar(List<Vector2> placed,Vector2 point)
+    {
+        for (int i=0;i<placed.Count;i++)
+        {
+            if (Mathf.Abs(placed[i].x-point.x)>=54 || Mathf.Abs(placed[i].y-point.y)>=10) continue;
+            point.y+=10;
+            i=-1;
+        }
+        return point;
+    }
+
+    private void DrawBolt(ForgeUnits.Projectile art,long age,Vector2 point,Vector2 direction)
+    {
+        if (age<0 || age>=150) return;
+        int frame60=(int)(age*60/1000);
+        GUI.color=Fade(Color.white,.81f*Mathf.Min(1,(9-frame60)/5f));
+        unitArt.DrawProjectile(art,frame60/2,point,direction,true);
+        GUI.color=Color.white;
+    }
+
+    private void DrawShot(Shot shot,long time)
+    {
+        string id=shot.Source.Definition.Id;
+        var art=unitArt[id].shot;
+        int facing=Facing(shot.Start,shot.Source.AttackTarget,shot.Source.Side);
+        var start=new Vector2(MapX(shot.Start.X),MapY(shot.Start.Y))+art.offsets[facing];
+        var end=AimPoint(shot.Target)-new Vector2(Scroll,0);
+        if (Mathf.Max(start.x,end.x)<-48 || Mathf.Min(start.x,end.x)>Width+48) return;
+        int tick=Tick(time-shot.Fired);
+        if (id=="H7")
+        {
+            DrawBolt(art,time-shot.Fired,start,end-start);
+            return;
+        }
+        float t=Mathf.Clamp01((time-shot.Fired)/(float)Math.Max(1,shot.Arrival-shot.Fired));
+        float arc=id=="O5"?Mathf.Min(38,Mathf.Abs(end.x-start.x)*.069f):id=="H4"?4:0;
+        var point=Vector2.Lerp(start,end,t)-Vector2.up*(4*arc*t*(1-t));
+        var direction=id is "E4" or "E7"?Vector2.right:end-start-Vector2.up*(4*arc*(1-2*t));
+        unitArt.DrawProjectile(art,tick,point,direction,false);
+    }
+
+    private void DrawSoldierHud(SoldierState s,float x,float y,long time)
+    {
+        unitArt.DrawHealth(s,x,y);
+        if (s.Has(Modifier.Poison) || s.Has(Modifier.Slow) || s.Has(Modifier.Root))
+            Box(x-24,y-4,48,3,s.Has(Modifier.Poison)?Mint:s.Has(Modifier.Root)?Gold:colors[0]);
+        if (time-s.LastCastMs<800)
+        {
+            Box(x-41,y-24,82,20,Ink);
+            Center(x-41,y-24,82,20,s.LastSkill,14,Gold);
+        }
+        if (options.ShowDamage && time-s.LastHitMs<410)
+        {
+            float v=y+8-(time-s.LastHitMs)*.053f;
+            Center(x+10,v+1,55,25,"−"+s.LastDamage,16,Ink,true);
+            Center(x+9,v,55,25,"−"+s.LastDamage,16,Text,true);
+        }
+    }
+}
+}

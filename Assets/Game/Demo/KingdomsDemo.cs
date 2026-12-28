@@ -52,7 +52,7 @@ public sealed partial class KingdomsDemo : MonoBehaviour
     private static Color Fade(Color c,float alpha) => new(c.r,c.g,c.b,alpha);
     private static Color Team(Side side) => side==Side.Player ? Blue : Vermilion;
     private static int Race(string id) => "HEO".IndexOf(id[0]);
-    private static string Range(UnitDefinition u) => u.Flying ? "远程飞行" : u.Range==RangeClass.Melee ? "近战" : "远程";
+    private static string Range(UnitDefinition u) => (u.Range==RangeClass.Melee ? "近战" : "远程")+(u.Flying ? "飞行" : "");
     private static string AttackName(UnitDefinition u) => u.AttackType switch { AttackType.Normal=>"普通", AttackType.Magic=>"魔法", _=>"穿刺" };
     private static string ArmorName(UnitDefinition u) => u.ArmorType switch { ArmorType.Light=>"轻甲", ArmorType.Heavy=>"重甲", _=>"中甲" };
     private static string AttackRange(UnitDefinition u) => u.Range==RangeClass.Ranged ? $"射程 {u.Reach:0.#}" :
@@ -67,6 +67,7 @@ public sealed partial class KingdomsDemo : MonoBehaviour
         city=Resources.Load<Texture2D>("Art/Citadel");
         sheet=Resources.Load<Texture2D>("Art/Legion");
         pass=Resources.Load<Texture2D>("Art/Pass");
+        unitArt=new ForgeUnits();
         LoadMap();
         LoadHud();
         circle=Resources.Load<Texture2D>("Art/Circle");
@@ -129,6 +130,10 @@ public sealed partial class KingdomsDemo : MonoBehaviour
         focus="H3";
         status="";
         game=null!;
+        unitArt.ReleaseSheets();
+        fallen.Clear();
+        lightning.Clear();
+        visible.Clear();
         preview=null!;
         person=null!;
         statue=null!;
@@ -139,6 +144,14 @@ public sealed partial class KingdomsDemo : MonoBehaviour
     {
         game=new GameController(rules);
         if (!game.ConfirmDeck(hand,difficulty,out var error)) { Notify(error); return; }
+        game.SoldierKilled+=(time,unit)=>fallen.Add((unit,time,
+            Facing(unit.Position,unit.LastAttacker?.Position ?? unit.Position,unit.Side)));
+        game.LightningJump+=(time,from,to)=>
+        {
+            var start=AimPoint(from);
+            if (lightning.Count>0 && lightning[^1].time==time && lightning[^1].to==start) time+=67;
+            lightning.Add((time,start,AimPoint(to)));
+        };
         page=Page.Match;
         offset=0;
         portalAlpha[0]=portalAlpha[1]=1;
@@ -342,12 +355,15 @@ public sealed partial class KingdomsDemo : MonoBehaviour
         Center(x,y,w,h,text,size,!enabled ? Fade(Muted,.52f) : primary ? Ink : Text,primary);
         return enabled && Tap(x,y,w,h);
     }
-    private void Icon(int column,int row,float x,float y,float size,bool flip=false)
+    private void Icon(int column,float x,float y,float size)
     {
         if (!repaint) return;
         GUI.DrawTextureWithTexCoords(new Rect(x,y,size,size),sheet,
-            new Rect((column+(flip?1:0))/7f,(3-row)/4f,(flip?-1:1)/7f,.25f));
+            new Rect(column/7f,0,1f/7f,.25f));
     }
-    private void Unit(string id,float x,float y,float size,bool flip=false) => Icon(id[1]-'1',Race(id),x,y,size,flip);
+    private void Unit(string id,float x,float y,float size)
+    {
+        if (repaint) unitArt.DrawPortrait(id,new Rect(x,y,size,size));
+    }
 }
 }
