@@ -1,6 +1,8 @@
 # 铸军纪元 · Crown March
 
-Windows x64 单机策略游戏，试玩版 0.2.6。用三族兵种搭配七张卡，建造石像、选择进化路线，护送士兵突破敌方传送门。
+《铸军纪元》是一款面向 Windows x64 的 3D 单机策略游戏。用三族兵种搭配七张卡，建造石像、选择进化路线，护送士兵突破敌方传送门。
+
+**试玩版 0.2.6** 仍用八向图集绘制士兵和石像。Unity 工程已导入 21 个士兵模型、21 个石像模型和德鲁伊熊形模型。后续 3D 战场沿用现有平面坐标计算移动、射程和突破，模型高度不影响战斗判定。
 
 ## 启动和第一局
 
@@ -49,7 +51,8 @@ Windows x64 单机策略游戏，试玩版 0.2.6。用三族兵种搭配七张�
 | `Art/Forge/` 中的 Portal、Banner、Overview、Viewport、UnitDot、Hover | 同一附件提供的传送阵和旗帜图集、小地图素材与格位高亮。战场坐标、镜头和交互接入现有对局 |
 | `Art/Forge/Frame*.png`、`Art/Forge/Emblems.png` | 本项目配套绘制的像素面板和操作图标，用于战况、卡牌、对局弹窗和结算 |
 | `Art/Units/` | `ForgeUnits-All-v1.zip` 的八向原画。战场按原始 30 帧/秒播放 21 个兵种和德鲁伊熊形的 104 组动作。图集只裁透明边并重排，`Clips.json` 记录脚底锚点、出手帧和八向发射点。蓝红双方石像分别使用 East 和 West 原图 |
-| `SourceArt/ForgeUnits/Models/` | 压缩包内的 43 个静态 GLB 原文件，仅作美术参考，不参与战场绘制和游戏打包 |
+| `SourceArt/ForgeUnits/Models/` | 压缩包内的 43 个静态 GLB 源文件 |
+| `Assets/Art/ForgeUnits/Models/` | glTFast 导入的 43 个参考模型。清空 Project 搜索框后打开此目录，或在该目录用 `t:Mesh` 搜索。选中 GLB 可在 Inspector 预览，拖入场景可查看模型。当前战场使用八向原画，未引用这些模型 |
 | `Art/Legion.png`、`Art/Circle.png` | 本项目原创法术与策略图标、施法范围及护盾轮廓 |
 | 中文字体 | 运行时优先调用本机 Microsoft YaHei UI、Microsoft YaHei，再尝试 SimHei 和 Arial。安装包未附字体文件，需系统具备可用中文字体 |
 | 兵种与数值 | 本仓库 Issue #1～#5。兵种基础与升级表取自 #5，五项玩家法术采用已确认的试玩方案 |

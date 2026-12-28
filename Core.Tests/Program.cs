@@ -26,6 +26,8 @@ var rules = RuleConfig.Read(
 
 AssertEx.True(rules.Validate(out var issues), string.Join("; ", issues));
 AssertEx.Equal(21, rules.Units.Count, "v0.3 unit count");
+AssertEx.Equal(10, rules.Units.Values.Count(x => x.Range == RangeClass.Melee), "v0.3 melee count");
+AssertEx.Equal(11, rules.Units.Values.Count(x => x.Range == RangeClass.Ranged), "v0.3 ranged count");
 AssertEx.Equal(74, rules.Evolutions.Values.SelectMany(x => x).Sum(x => x.Tiers.Count), "v0.5 tier count");
 AssertEx.Equal(42, rules.Evolutions.Values.SelectMany(x => x).Count(), "v0.3 route count");
 
