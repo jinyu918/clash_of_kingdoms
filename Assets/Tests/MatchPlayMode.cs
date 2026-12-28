@@ -104,14 +104,15 @@ public class MatchPlayMode
         var soldier=game.GetSide(side).Soldiers.Values.Single();
         float start=ForgeMap.X(soldier.Position.X);
         Assert.AreEqual(side==Side.Player?256:3584,start,.001);
-        double step=side==Side.Player?12.48:-12.48;
-        for (int i=1;i<=245;i++)
+        double step=(side==Side.Player?1:-1)*BattlefieldLayout.PixelsPerUnit*soldier.Definition.Speed/10;
+        int travelMs=(int)System.Math.Ceiling((BattlefieldLayout.Span-BattlefieldLayout.Gate-256)*100/System.Math.Abs(step));
+        for (int i=1;i*100<travelMs;i++)
         {
             game.Advance(100);
             float current=ForgeMap.X(soldier.Position.X);
             Assert.AreEqual(start+i*step,current,.001,$"after {i*100} ms");
         }
-        game.Advance(83);
+        game.Advance((travelMs-1)%100);
         Assert.IsEmpty(game.CombatEvents);
         game.Advance(1);
         Assert.IsTrue(game.CombatEvents.Single().Breach);
@@ -128,9 +129,10 @@ public class MatchPlayMode
         Assert.AreEqual(968,ForgeMap.X(soldier.Position.X),.001);
         Assert.IsTrue(game.UseStrategy(Side.Player,StrategyKind.Charge,out error),error);
         game.Advance(2500);
-        Assert.AreEqual(1592,ForgeMap.X(soldier.Position.X),.001);
+        double pace=BattlefieldLayout.PixelsPerUnit*soldier.Definition.Speed;
+        Assert.AreEqual(968+2*2.5*pace,ForgeMap.X(soldier.Position.X),.001);
         game.Advance(1000);
-        Assert.AreEqual(1716.8f,ForgeMap.X(soldier.Position.X),.001f);
+        Assert.AreEqual(968+6*pace,ForgeMap.X(soldier.Position.X),.001);
     }
 
     [Test]
@@ -295,6 +297,21 @@ public class MatchPlayMode
     }
 
     [Test]
+    public void SkillNamesClearNearbyUnitsAndHideWhenCrowded()
+    {
+        var anchor=new Vector2(620,260);
+        var occupied=new System.Collections.Generic.List<Rect> { new(590,248,60,75) };
+        var first=KingdomsDemo.PlaceSkillName(occupied,anchor).Value;
+        Assert.LessOrEqual(first.yMax+4,occupied[0].y);
+        occupied.Add(first);
+        var second=KingdomsDemo.PlaceSkillName(occupied,anchor).Value;
+        Assert.LessOrEqual(second.yMax+4,first.y);
+        occupied.Add(second);
+        Assert.IsNull(KingdomsDemo.PlaceSkillName(occupied,anchor));
+        Assert.IsNull(KingdomsDemo.PlaceSkillName(occupied,new Vector2(620,140)));
+    }
+
+    [Test]
     public void HealthBarsStayAboveSoldiersAndHideWhenThereIsNoRoom()
     {
         var anchor=new Vector2(620,210);
@@ -376,7 +393,10 @@ public class MatchPlayMode
             Click(448,324);
             Click(214,650);
             Click(584,324);
-            Assert.AreEqual(500,team.Gold);
+            Assert.AreEqual("H4",team.Statues[new Cell(3,3)].UnitId);
+            Assert.AreEqual("H3",team.Statues[new Cell(3,4)].UnitId);
+            int afterPlacement=team.Gold;
+            Assert.AreEqual(700-120-140,afterPlacement);
             Assert.AreEqual(2,team.Statues.Count);
 
             Send(EventType.MouseDown,1218,skipY);
@@ -387,10 +407,10 @@ public class MatchPlayMode
             Assert.AreEqual(2,team.Statues.Count);
             Click(1218,skipY);
             Assert.AreEqual(1,PlayerPrefs.GetInt("intro"),"Skip must dismiss the tutorial");
-            Assert.AreEqual(500,team.Gold);
+            Assert.AreEqual(afterPlacement,team.Gold);
             Assert.AreEqual(2,team.Statues.Count);
             Click(680,324);
-            Assert.AreEqual(500,team.Gold,"Skip must exit placement mode");
+            Assert.AreEqual(afterPlacement,team.Gold,"Skip must exit placement mode");
             Assert.AreEqual(2,team.Statues.Count);
             Click(214,650);
             Click(680,324);
@@ -418,7 +438,7 @@ public class MatchPlayMode
         Click(830,32);
         Assert.AreEqual(16,ui.CameraOffset);
         Click(696,324);
-        Assert.AreEqual(580,team.Gold);
+        Assert.AreEqual(700-140,team.Gold);
         Assert.AreEqual(1,team.Statues.Count);
     }
 
@@ -450,10 +470,11 @@ public class MatchPlayMode
         Click(584,324);
         Click(280,540);
         Click(770,480);
-        Assert.AreEqual(500,team.Gold);
+        Assert.AreEqual("H3-A",team.Statues[new Cell(3,4)].EvolutionRouteId);
+        Assert.AreEqual(700-140-130,team.Gold);
         Click(790,620);
         ui.AdvanceGame(35);
-        Assert.AreEqual(345,team.Soldiers.Values.Single().MaxHp);
+        Assert.AreEqual(496,team.Soldiers.Values.Single().MaxHp);
         Click(1230,30);
         var paused=game.NowMs;
         ui.AdvanceGame(30);
@@ -476,7 +497,7 @@ public class MatchPlayMode
         Click(730,450);
         var team=game.GetSide(Side.Player);
         Assert.IsTrue(game.Owns(Side.Player,SpellKind.Barrier));
-        Assert.AreEqual(450,team.Gold);
+        Assert.AreEqual(700-140-130,team.Gold);
         ui.AdvanceGame(35-game.NowMs/1000d);
         Drag(1190,70);
         Assert.AreEqual(0,game.Remaining(Side.Player,SpellKind.Barrier));

@@ -13,6 +13,7 @@ public sealed partial class KingdomsDemo
     private readonly List<(SoldierState unit,long time,int facing)> fallen=new();
     private readonly List<(SoldierState unit,Vector2 foot,ForgeUnits.Form form)> visible=new();
     private readonly List<Rect> occupied=new();
+    private readonly List<Rect> skillObstacles=new();
 
     private Vector2 AimPoint(SoldierState unit) =>
         new(X(unit.Position.X),Y(unit.Position.Y)-unitArt.For(unit).aim);
@@ -96,7 +97,7 @@ public sealed partial class KingdomsDemo
             var foot=new Vector2(Mathf.Round(x),Mathf.Round(MapY(s.Position.Y)));
             GUI.color=Fade(Color.white,alpha);
             unitArt.DrawShadow(form.index,foot);
-            DrawPose(form,form.death,Math.Min(Tick(age),form.death.frames-1),facing,foot);
+            skillObstacles.Add(DrawPose(form,form.death,Math.Min(Tick(age),form.death.frames-1),facing,foot));
             GUI.color=Color.white;
         }
         wolfPoses.Clear();
@@ -137,15 +138,29 @@ public sealed partial class KingdomsDemo
             var anchor=new Vector2(foot.x,foot.y-form.bar);
             DrawSoldierHud(s,anchor,time);
         }
+        occupied.AddRange(skillObstacles);
         foreach (var (s,foot,form) in visible)
         {
             if (time-s.LastCastMs>=800) continue;
-            var tag=new Rect(foot.x-41,foot.y-form.bar-26,82,20);
-            if (tag.y<85 || (tag.y<118 && tag.xMax>502 && tag.x<778) || Overlaps(occupied,tag)) continue;
+            var anchor=new Vector2(foot.x,foot.y-form.bar);
+            if (PlaceSkillName(occupied,anchor) is not Rect tag) continue;
             occupied.Add(tag);
             Box(tag.x,tag.y,tag.width,tag.height,Ink);
             Center(tag.x,tag.y,tag.width,tag.height,s.LastSkill,14,Gold);
         }
+    }
+
+    internal static Rect? PlaceSkillName(List<Rect> occupied,Vector2 anchor)
+    {
+        var tag=new Rect(anchor.x-41,anchor.y-30,82,20);
+        if (tag.x<4 || tag.xMax>Width-4) return null;
+        for (int i=0;i<3;i++,tag.y-=26)
+        {
+            if (tag.y<85 || (tag.y<118 && tag.xMax>502 && tag.x<778)) break;
+            var padded=new Rect(tag.x-4,tag.y-4,tag.width+8,tag.height+8);
+            if (!Overlaps(occupied,padded)) return tag;
+        }
+        return null;
     }
 
     private static bool Overlaps(List<Rect> occupied,Rect rect)

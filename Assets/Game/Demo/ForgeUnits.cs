@@ -89,11 +89,13 @@ internal sealed class ForgeUnits
             Region(portraits,form.index%7*100+pad,form.index/7*100+pad,side,side));
     }
 
-    internal void DrawStatue(string id,Side side,Vector2 center)
+    internal Rect DrawStatue(string id,Side side,Vector2 center)
     {
         int index=forms[id].index+(side==Side.Computer?21:0);
-        GUI.DrawTextureWithTexCoords(new Rect(center.x-48,center.y-80,96,108),statues,
+        var bounds=new Rect(center.x-48,center.y-80,96,108);
+        GUI.DrawTextureWithTexCoords(bounds,statues,
             Region(statues,index%7*96,index/7*108,96,108));
+        return bounds;
     }
 
     internal void DrawShadow(int index,Vector2 foot) =>

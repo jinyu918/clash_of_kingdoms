@@ -125,6 +125,7 @@ public sealed partial class KingdomsDemo
         {
             var before=GUI.matrix;
             if (Time.unscaledTime<shakeUntil) GUI.matrix=before*Matrix4x4.Translate(new Vector3(Mathf.Sin(Time.unscaledTime*145)*4,0,0));
+            skillObstacles.Clear();
             DrawLandscape();
             if (offset<8)
                 for (int row=1;row<=6;row++)
@@ -199,7 +200,7 @@ public sealed partial class KingdomsDemo
         else if (hovering && (moving!=null || selected!=""))
         {
             GUI.color=Fade(Color.white,.8f);
-            unitArt.DrawStatue(moving?.UnitId ?? selected,Side.Player,center);
+            skillObstacles.Add(unitArt.DrawStatue(moving?.UnitId ?? selected,Side.Player,center));
             GUI.color=Color.white;
         }
         if (benefit)
@@ -213,14 +214,8 @@ public sealed partial class KingdomsDemo
 
     private void DrawStatue(StatueState s,Vector2 center)
     {
-        float x=center.x,y=center.y;
-        if (x < -56 || x > Width+56) return;
-        unitArt.DrawStatue(s.UnitId,s.Side,center);
-        if (s.EvolutionTier>0)
-        {
-            Box(x+10,y-34,32,20,Ink);
-            Center(x+10,y-34,32,20,s.EvolutionRouteId![3]+s.EvolutionTier.ToString(),13,Gold,true);
-        }
+        if (center.x < -56 || center.x > Width+56) return;
+        skillObstacles.Add(unitArt.DrawStatue(s.UnitId,s.Side,center));
     }
 
     private void Circle(Vec2 p,double radius,Color tint) => DrawRange(circle,p,radius,Scroll,tint);
