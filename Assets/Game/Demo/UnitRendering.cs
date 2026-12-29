@@ -12,6 +12,8 @@ public sealed partial class KingdomsDemo
     private ForgeUnits unitArt=null!;
     private readonly List<(SoldierState unit,long time,int facing)> fallen=new();
     private readonly List<(SoldierState unit,Vector2 foot,ForgeUnits.Form form)> visible=new();
+    private readonly List<(ForgeUnits.Clip clip,int frame,int facing,Vector2 body)> poses=new();
+    private readonly Dictionary<Vector2Int,List<int>> nearUnits=new();
     private readonly List<Rect> occupied=new();
     private readonly List<Rect> skillObstacles=new();
 
@@ -32,7 +34,7 @@ public sealed partial class KingdomsDemo
         int facing=s.Moving ? Facing(s.PreviousPosition,s.Position,s.Side) :
             Facing(s.Position,target?.Position ?? s.Position,s.Side);
         if (s.DashTarget!=null)
-            return (form.move,Tick((time-s.LastChargeMs)*2)%form.move.frames,Facing(s.Position,s.DashTarget.Position,s.Side));
+            return (form.move,WalkFrame(form,s),Facing(s.Position,s.DashTarget.Position,s.Side));
         if (s.BearForm && Tick(time-s.TransformedAt)<form.transform.frames)
             return (form.transform,Tick(time-s.TransformedAt),facing);
         int attack=form.impact+Tick(time-s.LastAttackMs);
@@ -60,8 +62,90 @@ public sealed partial class KingdomsDemo
                 return (form.ready,form.ready.frames+frame,facing);
             }
         }
+        if (s.Moving && !s.Definition.Flying) return (form.move,WalkFrame(form,s),facing);
         var clip=s.Moving?form.move:form.idle;
         return (clip,(int)((Tick(time)+s.Id)%clip.frames),facing);
+    }
+
+    private static int WalkFrame(ForgeUnits.Form form,SoldierState s)
+    {
+        int stride=s.BearForm?23:s.Definition.Id switch
+        {
+            "H1"=>16, "H3" or "O3"=>24, "H4" or "E1" or "O1"=>17, "H5"=>19, "H6"=>18,
+            "E2" or "O4"=>13, "E3" or "O2"=>25, "E4"=>14, "E6"=>21, "O5"=>23, "O6"=>22, _=>20
+        };
+        double cycle=s.WalkPixels/(2*stride)+s.Id*.381966;
+        return (int)((cycle-Math.Floor(cycle))*form.move.frames);
+    }
+
+    private static Vector2Int Bucket(Vector2 foot)=>Vector2Int.FloorToInt(foot/92);
+
+    private bool Crowded(Vector2 point)
+    {
+        var cell=Bucket(point);
+        int count=0;
+        for (int y=cell.y-1;y<=cell.y+1;y++)
+        for (int x=cell.x-1;x<=cell.x+1;x++)
+        {
+            if (!nearUnits.TryGetValue(new Vector2Int(x,y),out var indices)) continue;
+            foreach (int i in indices)
+                if ((visible[i].foot-point).sqrMagnitude<92*92 && ++count>=6) return true;
+        }
+        return false;
+    }
+
+    private void PreparePoses(long time)
+    {
+        poses.Clear();
+        foreach (var indices in nearUnits.Values) indices.Clear();
+        for (int i=0;i<visible.Count;i++)
+        {
+            var cell=Bucket(visible[i].foot);
+            if (!nearUnits.TryGetValue(cell,out var indices)) nearUnits.Add(cell,indices=new List<int>());
+            indices.Add(i);
+        }
+        for (int i=0;i<visible.Count;i++)
+        {
+            var (s,foot,form)=visible[i];
+            var opponents=s.Side==Side.Player?Enemy:Player;
+            opponents.Soldiers.TryGetValue(s.LockedId,out var target);
+            var (clip,frame,facing)=Pose(form,s,target,time);
+            bool dense=Crowded(foot);
+            var body=foot;
+            if (dense && form.contact!=null)
+            {
+                float shift=0;
+                for (int j=i-1;j>=0;j--)
+                {
+                    var ally=visible[j];
+                    if (ally.unit.Definition.Flying!=s.Definition.Flying || foot.y-ally.foot.y>=22) break;
+                    if (ally.unit.Side!=s.Side || ally.form.contact==null) continue;
+                    float dx=Mathf.Abs(foot.x-ally.foot.x);
+                    if (dx<30) shift+=6*(1-dx/30)*(1-(foot.y-ally.foot.y)/22);
+                }
+                body.y+=Mathf.Min(10,shift);
+            }
+            if (form.contact!=null && clip.top==form.attack.top)
+            {
+                bool struck=frame>=form.impact;
+                if (struck) opponents.Soldiers.TryGetValue(s.LastVictim,out target);
+                var other=target==null?null:unitArt.For(target);
+                var point=struck?s.AttackTarget:target?.Position??s.Position;
+                var delta=new Vector2(MapX(point.X),MapY(point.Y))-body;
+                body+=form.contact.Offset(facing,frame,delta,(other?.contact?.radius??10)*2,other?.aim??form.aim,dense);
+            }
+            if (s.LastAttacker is { } attacker && time-s.LastHitMs<234 && s.LastDamage>0)
+            {
+                bool heavy=attacker.BearForm || attacker.Definition.Id is "H3" or "O2" or "O3" or "E3";
+                float t=(time-s.LastHitMs)/1000f;
+                float power=Mathf.SmoothStep(0,heavy?7:4,t<.05f?t/.05f:1-(t-.05f)/(heavy?.183f:.117f));
+                body.x+=Mathf.Sign(foot.x-MapX(attacker.Position.X))*power;
+                body.y+=power*.4f;
+            }
+            body=Vector2Int.RoundToInt(body);
+            poses.Add((clip,frame,facing,body));
+            unitArt.DrawProjection(form,clip,frame,facing,Vector2.Lerp(foot,body,.65f),s.Definition.Flying,dense);
+        }
     }
 
     private static Rect DrawPose(ForgeUnits.Form form,ForgeUnits.Clip clip,int frame,int facing,Vector2 foot)
@@ -85,7 +169,6 @@ public sealed partial class KingdomsDemo
             var foot=new Vector2(Mathf.Round(x),Mathf.Round(MapY(s.Position.Y)));
             var form=unitArt.DisplayForm(s,time);
             visible.Add((s,foot,form));
-            unitArt.DrawShadow(form,foot);
         }
         for (int i=fallen.Count-1;i>=0;i--)
         {
@@ -102,19 +185,19 @@ public sealed partial class KingdomsDemo
             skillObstacles.Add(DrawPose(form,form.death,Math.Min(Tick(age),form.death.frames-1),facing,foot));
             GUI.color=Color.white;
         }
-        wolfPoses.Clear();
-        DrawGroundSkills(time);
         visible.Sort((a,b)=>
         {
             int order=a.unit.Definition.Flying.CompareTo(b.unit.Definition.Flying);
             if (order==0) order=a.foot.y.CompareTo(b.foot.y);
             return order!=0 ? order : a.unit.Id.CompareTo(b.unit.Id);
         });
-        foreach (var (s,foot,form) in visible)
+        PreparePoses(time);
+        wolfPoses.Clear();
+        DrawGroundSkills(time);
+        for (int i=0;i<visible.Count;i++)
         {
-            var opponents=s.Side==Side.Player ? Enemy : Player;
-            opponents.Soldiers.TryGetValue(s.LockedId,out var target);
-            var (clip,frame,facing)=Pose(form,s,target,time);
+            var (s,_,form)=visible[i];
+            var (clip,frame,facing,foot)=poses[i];
             if (s.TotalShield>0)
             {
                 GUI.color=Mint;
@@ -128,7 +211,8 @@ public sealed partial class KingdomsDemo
                 int direction=s.DashTarget.Position.X>=s.Position.X?1:-1;
                 fx.Draw("H3_Lance",foot+new Vector2(24*direction,-15),time-s.LastChargeMs,scaleX:direction);
             }
-            if (s.Definition.Id=="O4" && s.Hits%4==3 && target!=null && clip.top==form.attack.top && frame<form.impact)
+            if (s.Definition.Id=="O4" && s.Hits%4==3 && clip.top==form.attack.top && frame<form.impact &&
+                (s.Side==Side.Player?Enemy:Player).Soldiers.TryGetValue(s.LockedId,out var target))
                 fx.Draw("O4_Aim",AimPoint(target)-new Vector2(Scroll,0),frame*1000/30);
         }
         foreach (var shot in game.Shots)
@@ -192,16 +276,16 @@ public sealed partial class KingdomsDemo
     private void DrawShot(Shot shot,long time,bool twin=false)
     {
         string id=shot.Source.Definition.Id;
-        var art=unitArt.For(shot.Source).shot;
+        var form=unitArt.For(shot.Source);
+        var art=form.shot;
         int facing=Facing(shot.Start,shot.FlowerVolley?shot.Target.Position:shot.Source.AttackTarget,shot.Source.Side);
         var start=new Vector2(MapX(shot.Start.X),MapY(shot.Start.Y))+art.offsets[facing];
         var end=AimPoint(shot.Target)-new Vector2(Scroll,0);
         if (Mathf.Max(start.x,end.x)<-48 || Mathf.Min(start.x,end.x)>Width+48) return;
         int tick=Tick(time-shot.Fired);
         float t=Mathf.Clamp01((time-shot.Fired)/(float)Math.Max(1,shot.Arrival-shot.Fired));
-        float arc=shot.FlowerVolley?32:id=="O5"?Mathf.Min(38,Mathf.Abs(end.x-start.x)*.069f):id=="H4"?4:0;
-        var point=Vector2.Lerp(start,end,t)-Vector2.up*(4*arc*t*(1-t));
-        var direction=id is "E4" or "E7"?Vector2.right:end-start-Vector2.up*(4*arc*(1-2*t));
+        var point=form.flight!.Sample(start,end,t,out var direction);
+        if (shot.FlowerVolley) point=Vector2.Lerp(start,end,t)-Vector2.up*(128*t*(1-t));
         if (id=="E4") fx.Draw(shot.FlowerVolley?"E_Bomb":"E_Bud",point,time-shot.Fired);
         else unitArt.DrawProjectile(art,tick,point,direction,false);
         float angle=Mathf.Atan2(direction.y,direction.x)*Mathf.Rad2Deg;

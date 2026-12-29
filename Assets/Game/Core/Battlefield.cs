@@ -20,7 +20,7 @@ internal sealed class VinePatch
 internal enum PassiveEvent
 {
     Shield, Parry, Charge, Burst, Ember, ArmorPierce, Pierce, Vines, Petal, Dew, Bloom, Moon,
-    Ricochet, Leech, Roar, Wound, Bleed, Totem, Mark, BurstStrike, Slash, BloodClaw, Execute, Sow, SprintHit, Splash, LongArrow
+    Ricochet, Leech, Roar, Wound, Bleed, Totem, Mark, BurstStrike, Slash, BloodClaw, Execute, Sow, SprintHit, Splash, LongArrow, Transform, BloodRage, Entangle
 }
 
 internal sealed partial class Battlefield
@@ -37,6 +37,7 @@ internal sealed partial class Battlefield
     private readonly List<(SoldierState target, double amount, SoldierState? source, SoldierState? drained)> healing = new();
     private long now;
     internal event Action<Shot>? ShotFired;
+    internal event Action<SoldierState,SoldierState>? BasicImpact;
     internal event Action<long,SoldierState,SoldierState>? LightningJump;
     internal event Action<long,PassiveEvent,SoldierState,SoldierState>? PassiveTriggered;
     private void Trigger(PassiveEvent kind,SoldierState unit,SoldierState? target=null) =>
@@ -223,6 +224,12 @@ internal sealed partial class Battlefield
             if (!a.Alive) continue;
             a.PreviousPosition=a.Position;
             a.Moving=!a.Position.Equals(a.Destination);
+            if (a.Moving && !a.Definition.Flying)
+            {
+                double dx=(a.Destination.X-a.Position.X)*BattlefieldLayout.PixelsPerUnit;
+                double dy=(a.Destination.Y-a.Position.Y)*BattlefieldLayout.Row;
+                a.WalkPixels+=Math.Sqrt(dx*dx+dy*dy);
+            }
             a.Position=a.Destination;
         }
     }
@@ -477,6 +484,7 @@ internal sealed partial class Battlefield
         if (b.Alive && b.Definition.Id=="O1" && b.Health<=.5 && !b.BloodRageApplied)
         {
             b.BloodRageApplied=true;
+            Trigger(PassiveEvent.BloodRage,b);
             b.LeechUntil=now+(b.PassiveExtra ?? 3)*1000L;
             b.LeechPercent=15;
         }
@@ -517,6 +525,7 @@ internal sealed partial class Battlefield
         var ratio = a.Health;
         a.BearForm = true;
         a.TransformedAt = now;
+        Trigger(PassiveEvent.Transform,a);
         var bear = a.BaseDefinition with { MaxHp = 360, Attack = 26, AttacksPerSecond = .80, Armor = 30, AttackType = AttackType.Pierce };
         if (a.Route != null)
             bear = a.Route.Tiers[a.Tier-1].ApplyBear(bear);
@@ -534,6 +543,7 @@ internal sealed partial class Battlefield
     {
         if (!b.Alive) return;
         a.Hits++;
+        BasicImpact?.Invoke(a,b);
         a.Streak = a.LastVictim == b.Id ? a.Streak + 1 : 1;
         a.LastVictim = b.Id;
         string id=a.Definition.Id;

@@ -380,6 +380,61 @@ public class MatchPlayMode
     }
 
     [Test]
+    public void BattleProfilesMatchLiveFormsAndSkillIds()
+    {
+        var art=new ForgeUnits();
+        var rules=Resources.Load<GameRules>("GameRules").Load();
+        Assert.IsNotNull(Resources.Load<Texture2D>("Art/Units/Contact"));
+        Assert.AreEqual(1,Object.FindObjectsOfType<AudioListener>().Length);
+        var audio=Resources.LoadAll<AudioClip>("ForgeAudio").ToDictionary(c=>c.name);
+        Assert.AreEqual("H2A2",BattleSounds.CueId("H1-A2"));
+        Assert.AreEqual("H4B2",BattleSounds.CueId("H4-B3"));
+        foreach (var unit in rules.Units.Values)
+        {
+            Assert.IsTrue(audio.ContainsKey(unit.Id));
+            foreach (var tier in rules.Evolutions[unit.Id].SelectMany(r=>r.Tiers))
+                Assert.IsTrue(audio.ContainsKey(BattleSounds.CueId(tier.Id)),tier.Id);
+            foreach (var id in new[]{unit.Id,unit.Id+"-A",unit.Id+"-B"})
+            {
+                var form=art[id];
+                if (unit.Range==RangeClass.Ranged)
+                {
+                    Assert.AreEqual(unit.Id,form.flight.id);
+                    var start=new Vector2(321,135);
+                    var end=new Vector2(70,240);
+                    Assert.AreEqual(start,form.flight.Sample(start,end,0,out _));
+                    Assert.AreEqual(end,form.flight.Sample(start,end,1,out _));
+                    continue;
+                }
+                Assert.AreEqual(form.impact,form.contact.impact,id);
+                Assert.AreEqual(8,form.contact.points.Length,id);
+                if (unit.Id=="E6") Assert.AreEqual(art[id+"_Bear"].impact,art[id+"_Bear"].contact.impact);
+            }
+        }
+    }
+
+    [Test]
+    public void ContactAndFlightUseMapPixelsAndPreserveTiming()
+    {
+        var art=new ForgeUnits();
+        var tip=art["H1"].contact;
+        var delta=new Vector2(100,0);
+        Assert.AreEqual(Vector2.zero,tip.Offset(0,0,delta,16,22,false));
+        Assert.AreEqual(36,tip.Offset(0,tip.impact,delta,16,22,false).x);
+        Assert.AreEqual(16,tip.Offset(0,tip.impact,delta,16,22,true).x);
+        Assert.AreEqual(-16,tip.Offset(4,tip.impact,-delta,16,22,true).x);
+        var spear=art["O5"].flight;
+        Assert.AreEqual(new Vector2(200,-40),spear.Sample(Vector2.zero,delta*4,.5f,out var tangent));
+        Assert.AreEqual(0,tangent.y);
+        var unit=Resources.Load<GameRules>("GameRules").Load().Units["H1"];
+        var soldier=new SoldierState(1,Side.Player,1,unit,new Vec2(5,3),230,12) { Moving=true };
+        int first=KingdomsDemo.Pose(art["H1"],soldier,null,1000).frame;
+        Assert.AreEqual(first,KingdomsDemo.Pose(art["H1"],soldier,null,1100).frame);
+        soldier.WalkPixels=16;
+        Assert.AreNotEqual(first,KingdomsDemo.Pose(art["H1"],soldier,null,1100).frame);
+    }
+
+    [Test]
     public void UnitSheetsCoverAllFormsDirectionsAndProjectiles()
     {
         var rules=Resources.Load<GameRules>("GameRules").Load();

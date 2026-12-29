@@ -160,6 +160,7 @@ internal sealed partial class Battlefield
         if (!a.Alive || a.ThornHits<a.ThornThreshold || now<a.ThornReadyAt) return;
         var enemies=Nearby(Enemy(a.Side),a.Position,4d/3,2).ToArray();
         if (enemies.Length==0) return;
+        Trigger(PassiveEvent.Entangle,a);
         foreach (var x in enemies) x.Grant("缠绕",Stun,1,now,1500,a);
         if (a.Learned("E3-B"))
         {

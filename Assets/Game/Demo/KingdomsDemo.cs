@@ -69,6 +69,7 @@ public sealed partial class KingdomsDemo : MonoBehaviour
         pass=Resources.Load<Texture2D>("Art/Pass");
         unitArt=new ForgeUnits();
         fx=new ForgeFx();
+        sounds=new BattleSounds(gameObject);
         LoadMap();
         LoadHud();
         circle=Resources.Load<Texture2D>("Art/Circle");
@@ -157,6 +158,7 @@ public sealed partial class KingdomsDemo : MonoBehaviour
         game.SkillCast+=OnSkillCast;
         game.LightningJump+=(at,from,to)=>Chain("H7_Link",at,from,to,67);
         game.ShotFired+=OnShot;
+        game.BasicImpact+=(source,target)=>sounds.Play(BattleSounds.Impact(source,target),MapX(target.Position.X));
         page=Page.Match;
         offset=0;
         portalAlpha[0]=portalAlpha[1]=1;

@@ -42,6 +42,7 @@ public sealed partial class SoldierState
     internal long LastVictim, LockedId, NextCast;
     internal long LastAttackMs = -5000, TransformedAt;
     internal Vec2 AttackTarget, PreviousPosition;
+    internal double WalkPixels;
     internal bool Moving;
     internal Vec2 Destination;
     internal readonly long[] Ready = new long[3];

@@ -1,0 +1,586 @@
+{
+  "rows": [
+    {
+      "id": "H1",
+      "name": "护卫",
+      "major": false,
+      "frame": 0
+    },
+    {
+      "id": "H2",
+      "name": "号角",
+      "major": false,
+      "frame": 0
+    },
+    {
+      "id": "H3",
+      "name": "破阵",
+      "major": false,
+      "frame": 0
+    },
+    {
+      "id": "H4",
+      "name": "连射",
+      "major": false,
+      "frame": 0
+    },
+    {
+      "id": "H5",
+      "name": "爆燃",
+      "major": false,
+      "frame": 0
+    },
+    {
+      "id": "H6",
+      "name": "穿甲弹",
+      "major": false,
+      "frame": 0
+    },
+    {
+      "id": "H7",
+      "name": "雷链",
+      "major": false,
+      "frame": 0
+    },
+    {
+      "id": "E1",
+      "name": "穿射",
+      "major": false,
+      "frame": 0
+    },
+    {
+      "id": "E2",
+      "name": "劲草",
+      "major": false,
+      "frame": 0
+    },
+    {
+      "id": "E3",
+      "name": "缠绕",
+      "major": false,
+      "frame": 0
+    },
+    {
+      "id": "E4",
+      "name": "花种",
+      "major": false,
+      "frame": 66
+    },
+    {
+      "id": "E5",
+      "name": "月泉",
+      "major": false,
+      "frame": 0
+    },
+    {
+      "id": "E6",
+      "name": "化身",
+      "major": false,
+      "frame": 0
+    },
+    {
+      "id": "E7",
+      "name": "风切",
+      "major": false,
+      "frame": 0
+    },
+    {
+      "id": "O1",
+      "name": "血怒",
+      "major": false,
+      "frame": 0
+    },
+    {
+      "id": "O2",
+      "name": "嘲讽",
+      "major": false,
+      "frame": 0
+    },
+    {
+      "id": "O3",
+      "name": "流血",
+      "major": false,
+      "frame": 0
+    },
+    {
+      "id": "O4",
+      "name": "精准",
+      "major": false,
+      "frame": 0
+    },
+    {
+      "id": "O5",
+      "name": "补刀",
+      "major": false,
+      "frame": 0
+    },
+    {
+      "id": "O6",
+      "name": "图腾",
+      "major": false,
+      "frame": 0
+    },
+    {
+      "id": "O7",
+      "name": "血契",
+      "major": false,
+      "frame": 0
+    },
+    {
+      "id": "H1A1",
+      "name": "盾列",
+      "major": false,
+      "frame": 30
+    },
+    {
+      "id": "H1A2",
+      "name": "盾击",
+      "major": false,
+      "frame": 30
+    },
+    {
+      "id": "H1A3",
+      "name": "坚壁",
+      "major": false,
+      "frame": 30
+    },
+    {
+      "id": "H1B1",
+      "name": "二连斩",
+      "major": false,
+      "frame": 28
+    },
+    {
+      "id": "H1B2",
+      "name": "横扫",
+      "major": false,
+      "frame": 29
+    },
+    {
+      "id": "H1B3",
+      "name": "回身连斩",
+      "major": false,
+      "frame": 28
+    },
+    {
+      "id": "H2A1",
+      "name": "铁壁号角",
+      "major": false,
+      "frame": 30
+    },
+    {
+      "id": "H2A2",
+      "name": "不堕之墙",
+      "major": false,
+      "frame": 30
+    },
+    {
+      "id": "H2B1",
+      "name": "召唤禁卫",
+      "major": false,
+      "frame": 30
+    },
+    {
+      "id": "H2B2",
+      "name": "禁卫成列",
+      "major": true,
+      "frame": 28
+    },
+    {
+      "id": "H3A1",
+      "name": "铁骑护旗",
+      "major": false,
+      "frame": 30
+    },
+    {
+      "id": "H3A2",
+      "name": "王旗守阵",
+      "major": false,
+      "frame": 30
+    },
+    {
+      "id": "H3B1",
+      "name": "催马",
+      "major": false,
+      "frame": 30
+    },
+    {
+      "id": "H3B2",
+      "name": "贯阵",
+      "major": false,
+      "frame": 30
+    },
+    {
+      "id": "H4A1",
+      "name": "拉弓",
+      "major": false,
+      "frame": 30
+    },
+    {
+      "id": "H4A2",
+      "name": "伏击箭",
+      "major": false,
+      "frame": 30
+    },
+    {
+      "id": "H4B1",
+      "name": "快弦",
+      "major": false,
+      "frame": 30
+    },
+    {
+      "id": "H4B2",
+      "name": "扇面齐发",
+      "major": false,
+      "frame": 30
+    },
+    {
+      "id": "H5A1",
+      "name": "火球术",
+      "major": false,
+      "frame": 43
+    },
+    {
+      "id": "H5A2",
+      "name": "灼烧术",
+      "major": false,
+      "frame": 30
+    },
+    {
+      "id": "H5B1",
+      "name": "冰锥术",
+      "major": false,
+      "frame": 41
+    },
+    {
+      "id": "H5B2",
+      "name": "冰柱林",
+      "major": true,
+      "frame": 29
+    },
+    {
+      "id": "H6A1",
+      "name": "凿甲贯穿",
+      "major": false,
+      "frame": 30
+    },
+    {
+      "id": "H6B1",
+      "name": "铳阵齐发",
+      "major": false,
+      "frame": 30
+    },
+    {
+      "id": "H7A1",
+      "name": "御雷盾",
+      "major": false,
+      "frame": 30
+    },
+    {
+      "id": "H7B1",
+      "name": "奔雷球",
+      "major": true,
+      "frame": 30
+    },
+    {
+      "id": "E1A1",
+      "name": "穿叶箭",
+      "major": false,
+      "frame": 30
+    },
+    {
+      "id": "E1A2",
+      "name": "贯林箭",
+      "major": false,
+      "frame": 30
+    },
+    {
+      "id": "E1B1",
+      "name": "风步",
+      "major": false,
+      "frame": 30
+    },
+    {
+      "id": "E1B2",
+      "name": "风雨齐射",
+      "major": false,
+      "frame": 30
+    },
+    {
+      "id": "E2A1",
+      "name": "绊藤",
+      "major": false,
+      "frame": 30
+    },
+    {
+      "id": "E2A2",
+      "name": "藤网",
+      "major": false,
+      "frame": 30
+    },
+    {
+      "id": "E2B1",
+      "name": "银叶甲",
+      "major": false,
+      "frame": 30
+    },
+    {
+      "id": "E2B2",
+      "name": "结阵",
+      "major": false,
+      "frame": 30
+    },
+    {
+      "id": "E3A1",
+      "name": "藤牢",
+      "major": false,
+      "frame": 30
+    },
+    {
+      "id": "E3B1",
+      "name": "盘根",
+      "major": false,
+      "frame": 30
+    },
+    {
+      "id": "E3B2",
+      "name": "林冠庇荫",
+      "major": true,
+      "frame": 26
+    },
+    {
+      "id": "E4A1",
+      "name": "甘露绽放",
+      "major": false,
+      "frame": 66
+    },
+    {
+      "id": "E4A2",
+      "name": "花海庇护",
+      "major": false,
+      "frame": 30
+    },
+    {
+      "id": "E4B1",
+      "name": "爆裂花种",
+      "major": false,
+      "frame": 66
+    },
+    {
+      "id": "E4B2",
+      "name": "万花齐放",
+      "major": true,
+      "frame": 23
+    },
+    {
+      "id": "E5A1",
+      "name": "月泉柱",
+      "major": false,
+      "frame": 30
+    },
+    {
+      "id": "E5A2",
+      "name": "满月",
+      "major": true,
+      "frame": 27
+    },
+    {
+      "id": "E5B1",
+      "name": "晨光",
+      "major": false,
+      "frame": 30
+    },
+    {
+      "id": "E5B2",
+      "name": "星河祝福",
+      "major": false,
+      "frame": 30
+    },
+    {
+      "id": "E6A1",
+      "name": "熊掌",
+      "major": false,
+      "frame": 30
+    },
+    {
+      "id": "E6A2",
+      "name": "震吼",
+      "major": false,
+      "frame": 30
+    },
+    {
+      "id": "E6B1",
+      "name": "林地庇护",
+      "major": false,
+      "frame": 30
+    },
+    {
+      "id": "E7A1",
+      "name": "风涡",
+      "major": false,
+      "frame": 30
+    },
+    {
+      "id": "E7B1",
+      "name": "裂风",
+      "major": false,
+      "frame": 30
+    },
+    {
+      "id": "E7B2",
+      "name": "风暴回旋",
+      "major": true,
+      "frame": 26
+    },
+    {
+      "id": "O1A1",
+      "name": "爪击",
+      "major": false,
+      "frame": 30
+    },
+    {
+      "id": "O1A2",
+      "name": "搏命",
+      "major": false,
+      "frame": 30
+    },
+    {
+      "id": "O1B1",
+      "name": "疾跑",
+      "major": false,
+      "frame": 30
+    },
+    {
+      "id": "O1B2",
+      "name": "飞扑",
+      "major": false,
+      "frame": 38
+    },
+    {
+      "id": "O1B3",
+      "name": "开路",
+      "major": false,
+      "frame": 40
+    },
+    {
+      "id": "O2A1",
+      "name": "挑战战旗",
+      "major": true,
+      "frame": 30
+    },
+    {
+      "id": "O2B1",
+      "name": "铁角",
+      "major": false,
+      "frame": 30
+    },
+    {
+      "id": "O2B2",
+      "name": "战吼",
+      "major": false,
+      "frame": 30
+    },
+    {
+      "id": "O3A1",
+      "name": "汲血爪",
+      "major": false,
+      "frame": 30
+    },
+    {
+      "id": "O3A2",
+      "name": "血宴",
+      "major": true,
+      "frame": 29
+    },
+    {
+      "id": "O3B1",
+      "name": "碎骨",
+      "major": false,
+      "frame": 30
+    },
+    {
+      "id": "O3B2",
+      "name": "断脊",
+      "major": false,
+      "frame": 30
+    },
+    {
+      "id": "O4A1",
+      "name": "封空齐射",
+      "major": false,
+      "frame": 30
+    },
+    {
+      "id": "O4B1",
+      "name": "护身",
+      "major": false,
+      "frame": 30
+    },
+    {
+      "id": "O4B2",
+      "name": "锁足投矛",
+      "major": false,
+      "frame": 30
+    },
+    {
+      "id": "O5A1",
+      "name": "放血矛",
+      "major": false,
+      "frame": 30
+    },
+    {
+      "id": "O5A2",
+      "name": "送葬",
+      "major": false,
+      "frame": 30
+    },
+    {
+      "id": "O5B1",
+      "name": "倒钩",
+      "major": false,
+      "frame": 30
+    },
+    {
+      "id": "O5B2",
+      "name": "贯线长矛",
+      "major": false,
+      "frame": 30
+    },
+    {
+      "id": "O6A1",
+      "name": "先祖图腾柱",
+      "major": true,
+      "frame": 30
+    },
+    {
+      "id": "O6B1",
+      "name": "战鼓",
+      "major": false,
+      "frame": 30
+    },
+    {
+      "id": "O6B2",
+      "name": "振军",
+      "major": false,
+      "frame": 30
+    },
+    {
+      "id": "O7A1",
+      "name": "传契",
+      "major": false,
+      "frame": 30
+    },
+    {
+      "id": "O7A2",
+      "name": "血契追猎",
+      "major": false,
+      "frame": 30
+    },
+    {
+      "id": "O7B1",
+      "name": "血契处决",
+      "major": true,
+      "frame": 30
+    }
+  ]
+}
