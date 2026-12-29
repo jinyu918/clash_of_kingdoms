@@ -164,7 +164,7 @@ internal sealed partial class Battlefield
                 return true;
             case "H6-B1":
                 if (t==null) return false;
-                Hit(t,125);
+                Hit(t,160);
                 foreach (var x in Enemies(4d/3,3)) { Hit(x,75); Buff(x,Slow,35,2); }
                 return true;
             case "H7-A1":

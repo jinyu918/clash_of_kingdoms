@@ -170,7 +170,7 @@ public sealed partial class KingdomsDemo
             case Popup.Evolve:
                 var tier=path.Tiers[statue.EvolutionTier];
                 PanelTitle(path.Name+"   /   "+tier.Name,700,378);
-                Center(315,266,650,49,$"{tier.Bonus}    ·    {tier.Condition}    ·    冷却 {tier.CooldownMs/1000} 秒",17,Mint);
+                Center(315,260,650,55,$"{tier.Bonus}    ·    {tier.Condition}    ·    冷却 {tier.CooldownMs/1000} 秒",15,Mint);
                 Center(315,315,650,72,tier.Effect,tier.Effect.Length>94?14:16,Text);
                 Center(315,386,650,36,$"路线将锁定，最早在第 {game.Wave+1} 波生效。",17,Gold);
                 if (Button(329,454,270,51,"取消")) Cancel();
@@ -219,9 +219,9 @@ public sealed partial class KingdomsDemo
                 var t=route.Tiers[j];
                 int gap=261/route.Tiers.Count;
                 int y=251+j*gap;
-                Write(x+18,y,461,23,$"{j+1} 阶   {t.Price} 金   /   {t.Name}  {t.CooldownMs/1000}s",16,
+                Write(x+18,y,461,21,$"{j+1} 阶  {t.Price} 金  /  {t.Name} {t.CooldownMs/1000}s  ·  {t.Condition}",14,
                     locked?Muted:j<level?Mint:Text);
-                Write(x+18,y+23,460,gap-25,t.Bonus+" · "+t.Condition+" · "+t.Effect,route.Tiers.Count==3?13:15,Muted,TextAnchor.UpperLeft);
+                Write(x+18,y+21,460,gap-21,t.Bonus+" · "+t.Effect,route.Tiers.Count==3?12:14,Muted,TextAnchor.UpperLeft);
             }
             bool full=level>=route.Tiers.Count;
             int price=full?0:route.Tiers[level].Price;

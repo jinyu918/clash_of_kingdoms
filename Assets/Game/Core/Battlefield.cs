@@ -273,6 +273,7 @@ internal sealed partial class Battlefield
             if (!a.Alive) continue;
             var closest = a.DashTarget ?? FindTarget(a);
             TryCharge(a, closest);
+            if (!a.Alive) continue;
             var target = closest!=null && closest.Alive && InRange(a,closest) ? closest : null;
             if (a.Tier>0 && now>=a.NextCast && !a.Has(Modifier.Stun))
             {
@@ -325,6 +326,11 @@ internal sealed partial class Battlefield
 
     private void Tick(SoldierState a)
     {
+        if (a.WallRefreshAt>0 && now>=a.WallRefreshAt)
+        {
+            a.Grant("不堕之墙",Modifier.Shield,Round(a.MaxHp*.1),now,3000,a);
+            a.WallRefreshAt=now+6000;
+        }
         if (a.ThunderEnd!=0 && now>=a.ThunderEnd)
         {
             a.ThunderEnd=0;
@@ -387,6 +393,7 @@ internal sealed partial class Battlefield
         a.DashTarget=null;
         Trigger(PassiveEvent.BurstStrike,a,nearest);
         bool killed=false;
+        if (a.Learned("H3-A")) a.Grant("冲锋护体",Modifier.Taken,-20,now,3000,a);
         Damage(a, nearest, a.CurrentAttack, a.ChargeMultiplier);
         if (a.ChargeSplashPercent > 0)
             foreach (var other in Nearby(Enemy(a.Side), nearest.Position, 2d/3, 2, x => x != nearest))
@@ -439,6 +446,7 @@ internal sealed partial class Battlefield
             {
                 b.Shield+=Round(b.MaxHp*.2);
                 b.ShieldWall=b.Position;
+                if (b.Tier==2) b.WallRefreshAt=now+6000;
             }
             b.FirstDamageTaken = true;
             Trigger(PassiveEvent.Shield,b);
@@ -473,6 +481,7 @@ internal sealed partial class Battlefield
         b.ShieldedDamage += shielded;
         b.LastAttacker = a;
         b.Hp -= lost;
+        bool killedByHit=!b.Alive;
         b.LastDamage = lost;
         b.LastHitMs = now;
         b.HitsTaken++;
@@ -490,7 +499,8 @@ internal sealed partial class Battlefield
         }
         if (b.Alive && b.Definition.Id == "O2" && (now >= b.TauntReadyAt || b.Active("O2-B1",Modifier.Armor)))
         {
-            foreach (var enemy in Nearby(Enemy(b.Side), b.Position, 5d/3, 4))
+            var taunted=Nearby(Enemy(b.Side),b.Position,5d/3,4).ToArray();
+            foreach (var enemy in taunted)
             {
                 enemy.TauntTargetId = b.Id;
                 enemy.TauntUntil = now + 2000;
@@ -498,14 +508,22 @@ internal sealed partial class Battlefield
             b.Grant("嘲讽减伤", Modifier.Taken, -12, now, 2000);
             Trigger(PassiveEvent.Roar,b);
             b.TauntReadyAt = now + 8000;
+            if (b.Learned("O2-A"))
+                foreach (var enemy in taunted)
+                    Damage(b,enemy,b.CurrentAttack,1.5);
         }
         if (b.Alive && b.Definition.Id=="E3" && now>=b.ThornReadyAt)
         {
             b.ThornHits++;
             Thorns(b);
         }
-        if (!b.Alive)
+        if (killedByHit)
         {
+            if (a?.Alive==true && a.Learned("O1-B",3))
+            {
+                Restore(a,a.MaxHp*.12,a);
+                a.Grant("开路",Modifier.Rate,25,now,3000,a);
+            }
             if (b.Definition.Id=="E2")
             {
                 var vine=new VinePatch(b,b.Position,now+(b.PassiveExtra ?? 4)*1000L,b.VineSlow);
@@ -519,6 +537,8 @@ internal sealed partial class Battlefield
         return lost;
     }
 
+    private const int BearHealth = 420;
+
     private void TransformBear(SoldierState a)
     {
         if (a.BearForm) return;
@@ -526,7 +546,7 @@ internal sealed partial class Battlefield
         a.BearForm = true;
         a.TransformedAt = now;
         Trigger(PassiveEvent.Transform,a);
-        var bear = a.BaseDefinition with { MaxHp = 360, Attack = 26, AttacksPerSecond = .80, Armor = 16, AttackType = AttackType.Pierce };
+        var bear = a.BaseDefinition with { MaxHp = BearHealth, Attack = 30, AttacksPerSecond = .80, Armor = 16, AttackType = AttackType.Pierce };
         if (a.Route != null)
             bear = a.Route.Tiers[a.Tier-1].ApplyBear(bear);
         a.Definition = bear;
@@ -576,7 +596,13 @@ internal sealed partial class Battlefield
             }
             return;
         }
-        int actual=Damage(a,b,power,multiplier);
+        double primaryPower=power;
+        if (a.Definition.Range==RangeClass.Ranged && a.Route!=null && a.Tier==a.Route.Tiers.Count && b.Tier>0)
+        {
+            int baseHp=b.BearForm ? BearHealth : b.BaseDefinition.MaxHp;
+            primaryPower+=Math.Min(power*.3,Math.Max(0,b.MaxHp-baseHp)*.02);
+        }
+        int actual=Damage(a,b,primaryPower,multiplier);
         if (id=="E4" && b.Alive) Seed(a,b,power,false);
         if (id=="H4" && ++a.ArrowHits>=(now<a.RapidEnd?3:4))
         {
@@ -589,13 +615,16 @@ internal sealed partial class Battlefield
             Trigger(PassiveEvent.BurstStrike,a,b);
             Damage(a,b,power,1+Math.Min(3,a.Slashes++)*.2);
             if (a.Tier>=2)
-                foreach (var x in Nearby(b.Side,b.Position,2d/3,1,x=>x!=b))
+                foreach (var x in Nearby(b.Side,b.Position,2d/3,a.Tier==3?3:1,x=>x!=b))
                 {
                     Damage(a,x,power,1);
                     Trigger(PassiveEvent.Slash,a,x);
                     x.Grant("横挑",Modifier.Rate,-20,now,2000,a);
                 }
         }
+        if (a.Learned("O2-B",2) || a.Learned("E3-B",2))
+            foreach (var other in Nearby(b.Side,b.Position,1,2,x=>x!=b))
+                Damage(a,other,power,.65);
         if (id=="O3")
         {
             if (bleeding)
@@ -606,6 +635,9 @@ internal sealed partial class Battlefield
             }
             Trigger(PassiveEvent.Wound,a,b);
             b.Grant("流血",Modifier.Bleed,2,now,a.WoundDurationMs,a);
+            if (a.Tier==2)
+                foreach (var other in Nearby(b.Side,b.Position,1,2,x=>x!=b))
+                    other.Grant("流血",Modifier.Bleed,2,now,a.WoundDurationMs,a);
         }
         if (now<a.ThunderEnd && a.Alive && ++a.ThunderHits==3)
         {
@@ -621,15 +653,21 @@ internal sealed partial class Battlefield
                 foreach (var other in Nearby(b.Side,b.Position,radius,2,x=>x!=b))
                 {
                     Trigger(PassiveEvent.Ember,b,other);
-                    Damage(a,other,power,a.PassiveOr(35)/100d);
+                    Damage(a,other,power,a.PassiveOr(45)/100d);
                 }
                 break;
-            case "H6": Trigger(PassiveEvent.ArmorPierce,a,b); break;
+            case "H6":
+                Trigger(PassiveEvent.ArmorPierce,a,b);
+                if (a.Learned("H6-A"))
+                    foreach (var other in Behind(a,b,4d/3,2)) Damage(a,other,power,.75);
+                if (a.Learned("H6-B") && !b.Alive)
+                    foreach (var other in Nearby(b.Side,a.Position,a.Definition.Reach,1)) Damage(a,other,power,1);
+                break;
             case "H7" when a.Hits % 3 == 0:
                 var from = b;
                 foreach (var other in Nearby(b.Side,b.Position,4d/3,2,x=>x!=b))
                 {
-                    Damage(a,other,power,a.PassiveOr(50)/100d);
+                    Damage(a,other,power,a.PassiveOr(65)/100d);
                     LightningJump?.Invoke(now,from,other);
                     from = other;
                 }

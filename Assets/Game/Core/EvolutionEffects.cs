@@ -171,6 +171,8 @@ internal sealed partial class Battlefield
         }
         a.ThornHits=0;
         a.ThornReadyAt=now+4000;
+        if (a.Learned("E3-A"))
+            foreach (var x in enemies) Damage(a,x,a.CurrentAttack,1.5);
     }
 
     private SoldierState[] Behind(SoldierState a,SoldierState b,double range,int count)
@@ -188,7 +190,9 @@ internal sealed partial class Battlefield
     private void BatHit(SoldierState a,SoldierState b,double power,double scale,bool marked)
     {
         int lost=Damage(a,b,power,scale);
-        if (lost>0) Restore(a,lost*(marked ? a.PassiveExtra ?? 30 : a.PassiveOr(20))/100d,a,b);
+        if (lost>0 && marked && !b.Alive && (a.Learned("O7-A",2) || a.Learned("O7-B")))
+            Restore(a,a.MaxHp*.1,a);
+        if (lost>0) Restore(a,lost*(marked ? a.PassiveExtra ?? 35 : a.PassiveOr(25))/100d,a,b);
     }
 
     private void MarkBat(SoldierState a,SoldierState b)

@@ -87,7 +87,7 @@ public sealed partial class KingdomsDemo
                 yield return null;
             }
             if (!game.Build(Side.Player,"H3",new Cell(1,1),out _) ||
-                !game.Evolve(Side.Player,1,"H3-A",1,out _) ||
+                !game.Evolve(Side.Player,1,"H3-B",1,out _) ||
                 !game.BuySpell(Side.Player,SpellKind.Barrier,out _))
                 throw new InvalidOperationException("Could not prepare restart");
             game.Advance(RuleConfig.PreparationMs);

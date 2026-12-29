@@ -263,6 +263,7 @@ public sealed partial class SoldierState
     internal long ThornReadyAt { get; set; }
     internal long TauntUntil { get; set; }
     internal long TauntTargetId { get; set; }
+    internal long WallRefreshAt { get; set; }
     internal long TauntReadyAt { get; set; }
     internal long ChargeReadyAt { get; set; }
     internal int ChargeCooldownMs { get; set; } = 8000;
@@ -504,7 +505,7 @@ public sealed partial class GameController
                         if (soldier.Tier==2)
                         {
                             soldier.ChargeMultiplier=2.2;
-                            soldier.ChargeSplashPercent=90;
+                            soldier.ChargeSplashPercent=120;
                             soldier.ChargeRefreshOnKill=true;
                         }
                         break;

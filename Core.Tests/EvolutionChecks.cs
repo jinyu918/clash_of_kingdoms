@@ -32,20 +32,20 @@ internal static class EvolutionChecks
     public static void Run(RuleConfig rules)
     {
         var druidBase=rules.Units["E6"];
-        var bearBase=druidBase with { MaxHp=360,Attack=26 };
+        var bearBase=druidBase with { MaxHp=420,Attack=30 };
         var bearOnly=rules.Evolutions["E6"][0].Tiers[1];
         Equal(druidBase,bearOnly.Apply(druidBase),"bear route leaves caster unchanged");
-        Equal(bearBase with { MaxHp=468,Attack=39 },bearOnly.ApplyBear(bearBase),"bear route boosts both stats");
-        Equal(468,rules.Evolutions["E6"][1].Tiers[0].ApplyBear(bearBase).MaxHp,"shared health survives transformation");
+        Equal(bearBase with { MaxHp=1407,Attack=87 },bearOnly.ApplyBear(bearBase),"bear route boosts both stats");
+        Equal(1722,rules.Evolutions["E6"][1].Tiers[0].ApplyBear(bearBase).MaxHp,"shared health survives transformation");
 
         var upgrades=File.ReadAllText(Path.Combine(AppContext.BaseDirectory,"Upgrades.txt"));
-        var changed=Program.LoadRules(upgrades: upgrades.Replace("Health=30,Armor=5","Health=40,Armor=9")).Evolutions["H1"][0].Tiers[0];
+        var changed=Program.LoadRules(upgrades: upgrades.Replace("Armor=5,Health=70,Attack=40","Health=40,Armor=9")).Evolutions["H1"][0].Tiers[0];
         Equal("生命+40%、护甲+9",changed.Bonus,"bonus follows numeric data");
         Equal(322,changed.Apply(rules.Units["H1"]).MaxHp,"primary growth follows numeric data");
         Equal(19,changed.Apply(rules.Units["H1"]).Armor,"secondary growth follows numeric data");
         try
         {
-            Program.LoadRules(upgrades: upgrades.Replace("Health=30,Armor=5","Health=30,Health=5"));
+            Program.LoadRules(upgrades: upgrades.Replace("Armor=5,Health=70,Attack=40","Health=30,Health=5"));
             throw new InvalidOperationException("duplicate growth accepted");
         }
         catch (InvalidDataException) { }
@@ -54,20 +54,20 @@ internal static class EvolutionChecks
         var (_,hunter)=Spawn(hunterRules,"O5-A",1);
         Equal(42,hunter.ExecuteLowPercent,"execute first threshold");
         Equal(81,hunter.ExecuteCriticalPercent,"execute second threshold");
-        Equal("补刀两档增伤改为42%和81%、额外生命+10%、额外攻击+10%",hunterRules.Evolutions["O5"][0].Tiers[0].Bonus,"execute description");
+        Equal("补刀两档增伤改为42%和81%、生命+110%、攻击+120%",hunterRules.Evolutions["O5"][0].Tiers[0].Bonus,"execute description");
 
-        Equal(128,hunter.MaxHp,"passive keeps its extra parameter and adds health");
-        Equal(19,hunter.Attack,"passive route adds attack");
+        Equal(269,hunter.MaxHp,"passive keeps its extra parameter and adds health");
+        Equal(44,hunter.Attack,"passive route adds attack");
         var (_,archer)=Spawn(rules,"H4-A",2);
-        Equal(42,archer.Attack,"round route attack before applying tier bonus");
+        Equal(55,archer.Attack,"archer tier two uses cumulative attack");
         var (_,wolf)=Spawn(rules,"O1-B",3);
-        Equal(215,wolf.MaxHp,"speed route gains cumulative health once");
+        Equal(884,wolf.MaxHp,"speed route gains cumulative health once");
 
         var (front,baseWarrior)=Spawn(rules,"H1-A",0);
         var gunner=Add(front,rules,"H6",11);
         var field=new Battlefield(rules,front.Sides,(_,_)=>{},(_,_)=>{});
         field.Damage(gunner,baseWarrior,gunner.Definition.Attack,1);
-        Equal(218,baseWarrior.Hp,"35 damage after penetration consumes the 23 point shield");
+        Equal(200,baseWarrior.Hp,"53 damage after penetration consumes the 23 point shield");
         var tauren=Add(front,rules,"O2",10.5,Side.Player);
         field.Damage(gunner,tauren,100,1);
         Equal(-12,tauren.Sum(Taken),"taunt damage reduction");
@@ -91,11 +91,18 @@ internal static class EvolutionChecks
         Equal(13,routes.Count(r=>r.Tiers.Count==1),"single upgrades");
         Equal(26,routes.Count(r=>r.Tiers.Count==2),"two upgrades");
         Equal(3,routes.Count(r=>r.Tiers.Count==3),"three upgrades");
+        foreach (var pair in rules.Evolutions.Values.Where(pair=>pair.Any(route=>route.Tiers.Count==1)))
+            Equal(pair[0].Tiers.Sum(t=>t.Price),pair[1].Tiers.Sum(t=>t.Price),pair[0].Id+" full investment");
+        Equal(770,rules.Evolutions["O2"][0].Tiers.Single().Price,"tauren single tier price");
+        Equal(1050,rules.Evolutions["E7"][0].Tiers.Single().Price,"wind single tier price");
         foreach (var route in routes)
         for (int tier=1;tier<=route.Tiers.Count;tier++)
         {
             var (game,a)=Spawn(rules,route.Id,tier);
             var skill=route.Tiers[tier-1];
+            var previous=tier==1 ? a.BaseDefinition : route.Tiers[tier-2].ApplyBear(a.BaseDefinition);
+            var grown=skill.ApplyBear(a.BaseDefinition);
+            True(grown.MaxHp>previous.MaxHp && grown.Attack>previous.Attack,skill.Id+" improves both stats");
             Equal(5000-a.Definition.Cost-route.Tiers.Take(tier).Sum(x=>x.Price),game.GetSide(a.Side).Gold,skill.Id+" cost");
             if (tier==route.Tiers.Count) True(!game.Evolve(a.Side,1,route.Id,tier+1,out _),skill.Id+" cap");
             for (int i=0;i<tier-1;i++) a.Ready[i]=long.MaxValue;
@@ -132,6 +139,8 @@ internal static class EvolutionChecks
             Equal(game.NowMs+1000,a.NextCast,skill.Id+" cast interval");
             Equal(game.NowMs+skill.CooldownMs,a.Ready[tier-1],skill.Id+" independent cooldown");
         }
+        RangedGrowth(rules);
+        CrowdControl(rules);
         Flowers(rules);
         Guards(rules);
         Frost(rules);
@@ -139,7 +148,61 @@ internal static class EvolutionChecks
         Periodic(rules);
         Events(rules);
         HitCounters(rules);
-        Console.WriteLine("v0.6 evolution checks passed");
+        Console.WriteLine("v0.7 evolution checks passed");
+    }
+
+    private static void RangedGrowth(RuleConfig rules)
+    {
+        var (game,gunner)=Spawn(rules,"H6-A",1);
+        var target=Add(game,rules,"H4",11);
+        var field=new Battlefield(rules,game.Sides,(_,_)=>{},(_,_)=>{});
+        void Hit(int tier,int extraHealth,int expected)
+        {
+            target.Tier=tier;
+            target.Hp=target.MaxHp=target.BaseDefinition.MaxHp+extraHealth;
+            field.BasicHit(gunner,target,50,1);
+            Equal(expected,target.MaxHp-target.Hp,"full tier shot against "+extraHealth+" extra HP");
+        }
+        Hit(0,0,60);
+        Hit(1,500,72);
+        Hit(2,2000,78);
+        var (partial,archer)=Spawn(rules,"H4-A",1);
+        var enemy=Add(partial,rules,"H4",11);
+        enemy.Tier=1;
+        enemy.RuntimeArmor=0;
+        new Battlefield(rules,partial.Sides,(_,_)=>{},(_,_)=>{}).BasicHit(archer,enemy,100,1);
+        Equal(120,enemy.MaxHp-enemy.Hp,"unfinished ranged route gets no bonus");
+    }
+
+    private static void CrowdControl(RuleConfig rules)
+    {
+        var (game,tank)=Spawn(rules,"O2-A",1);
+        var attackers=Enumerable.Range(0,5).Select(i=>Add(game,rules,"H4",10.1+i*.2)).ToArray();
+        var field=new Battlefield(rules,game.Sides,(_,_)=>{},(_,_)=>{});
+        field.Damage(attackers[0],tank,20,1);
+        field.Damage(attackers[0],tank,20,1);
+        True(attackers.Take(4).All(x=>x.HitsTaken==1 && x.TauntTargetId==tank.Id),"taunt retaliates once per cooldown");
+        Equal(0,attackers[4].HitsTaken,"taunt retaliation target limit");
+
+        var (wall,warrior)=Spawn(rules,"H1-A",2);
+        var hit=new Battlefield(rules,wall.Sides,(_,_)=>{},(_,_)=>{});
+        hit.Step(wall.NowMs,0);
+        hit.Damage(null,warrior,1,1);
+        int shield=warrior.TotalShield;
+        wall.Advance(5999);
+        Equal(shield,warrior.TotalShield,"shield cannot refresh early");
+        wall.Advance(1);
+        Equal(shield+75,warrior.TotalShield,"periodic shield after first damage");
+
+        var (pack,wolf)=Spawn(rules,"O1-B",3);
+        var prey=Add(pack,rules,"H4",10.1);
+        prey.Hp=1;
+        wolf.Hp=100;
+        var hunt=new Battlefield(rules,pack.Sides,(_,_)=>{},(_,_)=>{});
+        hunt.BasicHit(wolf,prey,100,1);
+        hunt.FlushHealing();
+        Equal(206,wolf.Hp,"wolf kill heals 12 percent");
+        Equal(25,wolf.Sum(Rate),"wolf kill boosts attack speed");
     }
 
     private static void Flowers(RuleConfig rules)
@@ -160,7 +223,7 @@ internal static class EvolutionChecks
         Equal(30,fairy.Hp,"different fairies do not share seeds");
         int before=enemy.Hp;
         Attack(fairy);
-        Equal(88,fairy.Hp,"third hit heals a nearby caster");
+        Equal(90,fairy.Hp,"third hit heals a nearby caster");
         Equal(5,enemy.HitsTaken,"basic hit and one bloom");
         True(before-enemy.Hp>100,"bloom deals extra damage");
         field.Step(4000,25);
@@ -241,8 +304,8 @@ internal static class EvolutionChecks
             Equal(tier,guards.Length,"guard count");
             Equal(1,army.Spawned,"guards excluded from wave count");
             var guard=guards[0];
-            Equal(tier==1?141:254,guard.MaxHp,"guard health");
-            Equal(tier==1?7:13,guard.Attack,"guard attack");
+            Equal(tier==1?247:719,guard.MaxHp,"guard health");
+            Equal(tier==1?8:20,guard.Attack,"guard attack");
             Equal(tier==1?9:14,guard.CurrentArmor,"guard armor");
             Equal(tier==1?.8:1,guard.Rate,"guard rate");
             var field=new Battlefield(rules,game.Sides,(_,_)=>{},(_,_)=>{});
@@ -293,7 +356,7 @@ internal static class EvolutionChecks
             game.Advance(25);
             long start=game.NowMs;
             True(rider.Charged,"charged on cast");
-            if (route=="H7-A") Equal(109,rider.TotalShield,"shield rounded");
+            if (route=="H7-A") Equal(351,rider.TotalShield,"shield rounded");
             else Equal(11.5,t.Position.X,"initial knockback");
             rider.NextAttackMs=0;
             for (int i=1;i<=6;i++)
@@ -387,7 +450,7 @@ internal static class EvolutionChecks
         victim.BloodMarkUntil=long.MaxValue;
         game.Advance(25);
         True(!victim.Alive && bat.Ready[0]==0 && bat.NextCast>game.NowMs,"execution refreshes only its own cooldown");
-        Equal(106,bat.Hp,"marked drain uses lost hp once");
+        Equal(219,bat.Hp,"marked drain plus kill recovery");
         var (archers,archer)=Spawn(rules,"H4-B",3);
         for (int i=0;i<4;i++) Add(archers,rules,"H4",11+i*.5);
         archer.Ready[2]=archers.NowMs+1025;
@@ -396,10 +459,10 @@ internal static class EvolutionChecks
         archers.Advance(1000);
         Equal(end+3000,archer.RapidEnd,"fan duration capped");
         var (bears,druid)=Spawn(rules,"E6-A",2);
-        Equal(245,druid.MaxHp,"bear growth does not affect human");
+        Equal(270,druid.MaxHp,"bear growth does not affect human");
         druid.Hp=100;
         bears.Advance(25);
-        Equal(468,druid.MaxHp,"bear growth replaces previous tier");
-        Equal(39,druid.Attack,"bear attack");
+        Equal(1407,druid.MaxHp,"bear growth replaces previous tier");
+        Equal(87,druid.Attack,"bear attack");
     }
 }

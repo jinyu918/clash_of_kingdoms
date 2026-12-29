@@ -95,18 +95,8 @@ public sealed class RuleConfig
                 };
                 var changes = ParseChanges(r[5]);
                 var bonus = Describe(r[0]+r[2], changes, bearOnly, r[6]);
-                if (changes[0].Stat is Growth.Passive or Growth.Speed)
-                {
-                    int health = (i + 1) * 10;
-                    changes.Add((Growth.Health, health));
-                    bonus += $"、额外生命+{health}%";
-                }
-                if (unit.Range == RangeClass.Ranged)
-                {
-                    int attack = i switch { 0 => 10, 1 => 50, _ => 60 };
-                    changes.Add((Growth.Attack, attack));
-                    bonus += $"、额外攻击+{attack}%";
-                }
+                if (unit.Range==RangeClass.Ranged && i+1==g.Count())
+                    bonus += "、普攻主击附加目标进化新增生命的2%伤害（上限为攻击力30%）";
                 return new EvolutionTier(r[0]+r[2], int.Parse(r[3]), bearOnly, changes, bonus,
                     r[7], int.Parse(r[8])*1000, r[9], r[10]);
             }).ToArray();
@@ -124,7 +114,7 @@ public sealed class RuleConfig
         if (!rules.Validate(out var errors)) throw new InvalidDataException(string.Join(", ", errors));
         return rules;
     }
-    private static List<(Growth Stat, double Value)> ParseChanges(string data)
+    private static IReadOnlyList<(Growth Stat, double Value)> ParseChanges(string data)
     {
         var changes = new List<(Growth Stat, double Value)>();
         foreach (var entry in data.Split(','))
@@ -143,6 +133,7 @@ public sealed class RuleConfig
 
     private static string Describe(string id, IReadOnlyList<(Growth Stat, double Value)> changes, bool bearOnly, string template)
     {
+        string passive = "";
         if (changes[0].Stat == Growth.Passive)
         {
             Growth? extra = id switch
@@ -153,13 +144,15 @@ public sealed class RuleConfig
                 _ => null
             };
             if (bearOnly || !template.Contains("{value}") || template.Contains("{extra}") != extra.HasValue ||
-                changes.Count != (extra.HasValue ? 2 : 1) || (extra.HasValue && changes[1].Stat != extra))
+                changes.Count < (extra.HasValue ? 2 : 1) || (extra.HasValue && changes[1].Stat != extra))
                 throw new InvalidDataException(id + ": " + template);
             var text = template.Replace("{value}", changes[0].Value.ToString(CultureInfo.InvariantCulture));
-            return extra.HasValue ? text.Replace("{extra}", changes[1].Value.ToString(CultureInfo.InvariantCulture)) : text;
+            passive = extra.HasValue ? text.Replace("{extra}", changes[1].Value.ToString(CultureInfo.InvariantCulture)) : text;
+            changes = changes.Skip(extra.HasValue ? 2 : 1).ToArray();
+            if (changes.Count > 0) passive += "、";
         }
-        if (template != "-") throw new InvalidDataException(template);
-        return string.Join("、", changes.Select(change =>
+        else if (template != "-") throw new InvalidDataException(template);
+        return passive + string.Join("、", changes.Select(change =>
         {
             string value = change.Value.ToString("0.##", CultureInfo.InvariantCulture);
             return (bearOnly ? "熊形" : "") + (change.Stat switch
