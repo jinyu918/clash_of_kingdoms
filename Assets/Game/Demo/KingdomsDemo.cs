@@ -229,7 +229,7 @@ public sealed partial class KingdomsDemo : MonoBehaviour
         {
             var e=game.CombatEvents[seenEvents];
             if (!e.Breach) continue;
-            int loss=Economy.BreachDamage(e.Cost);
+            int loss=Economy.BreachDamage(e.UnitId);
             Notify(e.Side==Side.Player ? $"我军突破右门    敌方生命 −{loss}  →" : $"←  左门失守    我方生命 −{loss}");
             if (options.ScreenShake) shakeUntil=Time.unscaledTime+.2f;
         }

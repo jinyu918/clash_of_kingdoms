@@ -16,6 +16,7 @@ internal static class AcceptanceChecks
     {
         Cards(rules);
         TimeAndSales(rules);
+        Balance(rules);
         EconomyAndCombat(rules);
         Progression(rules);
         Formations(rules);
@@ -105,17 +106,17 @@ internal static class AcceptanceChecks
         }
     }
 
-    private static void EconomyAndCombat(RuleConfig rules)
+    public static void Balance(RuleConfig rules)
     {
         Equal(129,Economy.RoundReward(125,1),"round half up");
-        foreach (var item in new[]{(149,1),(150,2),(399,2),(400,3)})
-            Equal(item.Item2,Economy.BreachDamage(item.Item1),"price threshold");
-        int[,] expected={{80,130,90},{130,100,80},{110,70,130}};
+        foreach (var item in new[]{("H3",1),("O3",1),("E7",2),("H7",3)})
+            Equal(item.Item2,Economy.BreachDamage(item.Item1),"unit breach damage");
+        int[,] expected={{100,80,60},{120,110,80},{80,100,120}};
         for(int i=0;i<3;i++)
         for(int j=0;j<3;j++)
             Equal(expected[i,j],Combat.ResolveHit(100,(AttackType)i,(ArmorType)j,0,rules).Damage,"matrix");
-        Equal(130,Combat.ResolveHit(100,AttackType.Normal,ArmorType.Medium,25,rules,1.25).Damage,"combined");
-        foreach (var item in new[]{(-25,100),(0,100),(25,80),(100,50)})
+        Equal(75,Combat.ResolveHit(100,AttackType.Normal,ArmorType.Medium,25,rules,1.25).Damage,"combined");
+        foreach (var item in new[]{(-25,110),(0,110),(25,82),(100,47)})
             Equal(item.Item2,Combat.ResolveHit(100,AttackType.Pierce,ArmorType.Medium,item.Item1,rules).Damage,"armor");
         var g=Start(rules);
         var s=g.GetSide(Side.Player);
@@ -126,11 +127,15 @@ internal static class AcceptanceChecks
         g.Advance(1000);
         Equal(95,g.GetSide(Side.Computer).Hp,"group breach");
         var rewards=s.Ledger.Where(x=>x.Kind==LedgerKind.BreachReward).ToArray();
-        Equal(18,rewards.Sum(x=>x.Requested),"three breaches");
+        Equal(28,rewards.Sum(x=>x.Requested),"three breaches");
         Equal(2,rewards[0].Applied,"cap");
-        Equal(4,rewards[0].Overflow,"excess");
+        Equal(8,rewards[0].Overflow,"excess");
         Equal(9999,s.Gold,"balance");
         Equal(3,g.CombatEvents.Count,"no duplicate breach");
+    }
+
+    private static void EconomyAndCombat(RuleConfig rules)
+    {
         foreach(var side in new[]{Side.Player,Side.Computer})
         foreach(var strategy in new[]{StrategyKind.Charge,StrategyKind.Hold})
         {

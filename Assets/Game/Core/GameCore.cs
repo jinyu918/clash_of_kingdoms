@@ -162,7 +162,12 @@ public static class Economy
     }
     public static int KillReward(int cost, bool comeback = false) => (cost + 49) / 50 + (comeback ? 1 : 0);
     public static int BreachReward(int cost) => KillReward(cost) * 2;
-    public static int BreachDamage(int cost) => cost < 150 ? 1 : cost < 400 ? 2 : 3;
+    public static int BreachDamage(string unitId) => unitId switch
+    {
+        "H1" or "H3" or "H4" or "E1" or "E2" or "E4" or "O1" or "O3" or "O5" => 1,
+        "H7" => 3,
+        _ => 2
+    };
 }
 
 public static class Combat
@@ -171,7 +176,7 @@ public static class Combat
     {
         var effectiveArmor = Math.Max(0, armor);
         var counter = rules.Counters[attackType][armorType];
-        var raw = attack * counter * skillMultiplier * firstHitMultiplier / (1 + .06d * effectiveArmor);
+        var raw = attack * counter * skillMultiplier * firstHitMultiplier * 75d / (75d + effectiveArmor);
         var damage = raw <= 0 ? 0 : Math.Max(1, (int)Math.Floor(raw));
         return new HitResult(damage, 0, damage, false);
     }
@@ -265,7 +270,7 @@ public sealed partial class SoldierState
     internal long LastChargeMs { get; set; } = -1;
     internal SoldierState? DashTarget { get; set; }
     internal double ChargeRange { get; set; } = 10d/3;
-    internal double ChargeMultiplier { get; set; } = 1.8;
+    internal double ChargeMultiplier { get; set; } = 1.5;
     internal int ChargeSplashPercent { get; set; }
     internal bool ChargeRefreshOnKill { get; set; }
     internal long BaseHealReadyAt { get; set; }
@@ -667,7 +672,7 @@ public sealed partial class GameController
         if (!state.Soldiers.Remove(soldier.Id)) return;
         var victim = side == Side.Player ? Side.Computer : Side.Player;
         if (side == Side.Player) _threatRow = 7 - (int)Math.Ceiling(soldier.Position.Y);
-        var damage = Economy.BreachDamage(soldier.Definition.Cost);
+        var damage = Economy.BreachDamage(soldier.Definition.Id);
         _sides[victim].Hp = Math.Max(0, _sides[victim].Hp - damage);
         _combatEvents.Add(new CombatEvent(_nowMs, side, soldier.Id, soldier.Definition.Id, soldier.Definition.Cost, true, null));
         TryPost(state, LedgerKind.BreachReward, Economy.BreachReward(soldier.Definition.Cost), out _);

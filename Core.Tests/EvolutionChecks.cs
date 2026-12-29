@@ -42,7 +42,7 @@ internal static class EvolutionChecks
         var changed=Program.LoadRules(upgrades: upgrades.Replace("Health=30,Armor=5","Health=40,Armor=9")).Evolutions["H1"][0].Tiers[0];
         Equal("生命+40%、护甲+9",changed.Bonus,"bonus follows numeric data");
         Equal(322,changed.Apply(rules.Units["H1"]).MaxHp,"primary growth follows numeric data");
-        Equal(29,changed.Apply(rules.Units["H1"]).Armor,"secondary growth follows numeric data");
+        Equal(19,changed.Apply(rules.Units["H1"]).Armor,"secondary growth follows numeric data");
         try
         {
             Program.LoadRules(upgrades: upgrades.Replace("Health=30,Armor=5","Health=30,Health=5"));
@@ -54,7 +54,28 @@ internal static class EvolutionChecks
         var (_,hunter)=Spawn(hunterRules,"O5-A",1);
         Equal(42,hunter.ExecuteLowPercent,"execute first threshold");
         Equal(81,hunter.ExecuteCriticalPercent,"execute second threshold");
-        Equal("补刀两档增伤改为42%和81%",hunterRules.Evolutions["O5"][0].Tiers[0].Bonus,"execute description");
+        Equal("补刀两档增伤改为42%和81%、额外生命+10%、额外攻击+10%",hunterRules.Evolutions["O5"][0].Tiers[0].Bonus,"execute description");
+
+        Equal(128,hunter.MaxHp,"passive keeps its extra parameter and adds health");
+        Equal(19,hunter.Attack,"passive route adds attack");
+        var (_,archer)=Spawn(rules,"H4-A",2);
+        Equal(42,archer.Attack,"round route attack before applying tier bonus");
+        var (_,wolf)=Spawn(rules,"O1-B",3);
+        Equal(215,wolf.MaxHp,"speed route gains cumulative health once");
+
+        var (front,baseWarrior)=Spawn(rules,"H1-A",0);
+        var gunner=Add(front,rules,"H6",11);
+        var field=new Battlefield(rules,front.Sides,(_,_)=>{},(_,_)=>{});
+        field.Damage(gunner,baseWarrior,gunner.Definition.Attack,1);
+        Equal(218,baseWarrior.Hp,"35 damage after penetration consumes the 23 point shield");
+        var tauren=Add(front,rules,"O2",10.5,Side.Player);
+        field.Damage(gunner,tauren,100,1);
+        Equal(-12,tauren.Sum(Taken),"taunt damage reduction");
+        var (charge,rider)=Spawn(rules,"H3-A",0);
+        var victim=Add(charge,rules,"H4",10.1);
+        charge.Advance(25);
+        Equal(21,victim.MaxHp-victim.Hp,"base charge deals 150 percent against light armor");
+        Equal(charge.NowMs+600,victim.Effect("破阵眩晕",Stun)!.End,"charge stun duration");
 
         var (battle,warrior)=Spawn(rules,"H1-A",1);
         True(Math.Abs(Battlefield.MeleeReach(warrior)-80d/3)<1e-10,"scaled melee contact");
@@ -118,7 +139,7 @@ internal static class EvolutionChecks
         Periodic(rules);
         Events(rules);
         HitCounters(rules);
-        Console.WriteLine("v0.5 evolution checks passed");
+        Console.WriteLine("v0.6 evolution checks passed");
     }
 
     private static void Flowers(RuleConfig rules)
@@ -139,7 +160,7 @@ internal static class EvolutionChecks
         Equal(30,fairy.Hp,"different fairies do not share seeds");
         int before=enemy.Hp;
         Attack(fairy);
-        Equal(80,fairy.Hp,"third hit heals a nearby caster");
+        Equal(88,fairy.Hp,"third hit heals a nearby caster");
         Equal(5,enemy.HitsTaken,"basic hit and one bloom");
         True(before-enemy.Hp>100,"bloom deals extra damage");
         field.Step(4000,25);
@@ -222,7 +243,7 @@ internal static class EvolutionChecks
             var guard=guards[0];
             Equal(tier==1?141:254,guard.MaxHp,"guard health");
             Equal(tier==1?7:13,guard.Attack,"guard attack");
-            Equal(tier==1?16:24,guard.CurrentArmor,"guard armor");
+            Equal(tier==1?9:14,guard.CurrentArmor,"guard armor");
             Equal(tier==1?.8:1,guard.Rate,"guard rate");
             var field=new Battlefield(rules,game.Sides,(_,_)=>{},(_,_)=>{});
             int incoming=Combat.ResolveHit(300,enemy.Definition.AttackType,king.Definition.ArmorType,king.CurrentArmor-15,rules).Damage;
@@ -272,7 +293,7 @@ internal static class EvolutionChecks
             game.Advance(25);
             long start=game.NowMs;
             True(rider.Charged,"charged on cast");
-            if (route=="H7-A") Equal(99,rider.TotalShield,"shield rounded");
+            if (route=="H7-A") Equal(109,rider.TotalShield,"shield rounded");
             else Equal(11.5,t.Position.X,"initial knockback");
             rider.NextAttackMs=0;
             for (int i=1;i<=6;i++)

@@ -67,7 +67,7 @@ foreach (var soldier in hardTactic.GetSide(Side.Player).Soldiers.Values.Concat(h
 AssertEx.True(hardTactic.ComputerAct(Difficulty.Hard, out _), "hard tactic action");
 AssertEx.True(hardTactic.CombatEvents.Any(x => !x.Breach && x.AttackerSide == Side.Computer), "hard tactic lightning kill");
 AssertEx.Equal(391, rules.Evolutions["H1"][0].Tiers[1].Apply(rules.Units["H1"]).MaxHp, "H1 A2 health");
-AssertEx.Equal(30, rules.Evolutions["H1"][0].Tiers[1].Apply(rules.Units["H1"]).Armor, "H1 A2 armor");
+AssertEx.Equal(20, rules.Evolutions["H1"][0].Tiers[1].Apply(rules.Units["H1"]).Armor, "H1 A2 armor");
 AssertEx.Equal(19, rules.Evolutions["H1"][1].Tiers[2].Apply(rules.Units["H1"]).Attack, "H1 B3 attack");
 AssertEx.True(Math.Abs(rules.Evolutions["H1"][1].Tiers[2].Apply(rules.Units["H1"]).AttacksPerSecond - 1.25) < 0.000001, "H1 B3 rate");
 AssertEx.Equal(1, Economy.KillReward(50), "kill reward");
@@ -77,6 +77,9 @@ AssertEx.Equal(15, Economy.ComebackRoundBonus(100, 85, 100), "15 point comeback 
 AssertEx.Equal(30, Economy.ComebackRoundBonus(100, 70, 100), "30 point comeback bonus");
 AssertEx.Equal(45, Economy.ComebackRoundBonus(100, 55, 100), "45 point comeback bonus");
 AssertEx.Equal(6, Economy.KillReward(250, true), "comeback kill bonus");
+AssertEx.Equal(60, Combat.ResolveHit(100, AttackType.Normal, ArmorType.Light, 50, rules).Damage, "50 armor reduces damage by 40 percent");
+AssertEx.Equal(26, Combat.ResolveHit(26, AttackType.Magic, ArmorType.Heavy, 14, rules).Damage, "mage vs knight");
+AcceptanceChecks.Balance(rules);
 AssertEx.Equal(100, Combat.ResolveHit(100, AttackType.Normal, ArmorType.Light, 0, rules).Damage, "normal/light");
 AssertEx.True(Math.Abs(BattlefieldLayout.Row - 72) < .001, "world grid keeps original scale");
 
@@ -91,8 +94,8 @@ static GameController Start(RuleConfig config, IReadOnlyList<string>? playerDeck
 
 var griffin = rules.Units["H7"];
 AssertEx.True(griffin is { Name: "狮鹫骑手", Range: RangeClass.Ranged, Flying: true, Role: "连锁法伤",
-    Cost: 440, MaxHp: 430, Attack: 28, AttacksPerSecond: .8, Speed: 1, Reach: 8d/3,
-    AttackType: AttackType.Magic, ArmorType: ArmorType.Heavy, Armor: 28, Passive: "雷链" }, "griffin base stats");
+    Cost: 480, MaxHp: 473, Attack: 30, AttacksPerSecond: .8, Speed: 1, Reach: 8d/3,
+    AttackType: AttackType.Magic, ArmorType: ArmorType.Heavy, Armor: 16, Passive: "雷链" }, "griffin base stats");
 foreach (var (tier, percent) in new[] { (0, 50), (1, 50) })
 {
     var match = Start(rules);
@@ -143,18 +146,18 @@ var aLine = Start(rules);
 AssertEx.True(aLine.Build(Side.Player, "H1", new Cell(1, 1), out _), "build H1 A");
 AssertEx.True(aLine.Evolve(Side.Player, 1, "H1-A", 1, out _), "H1 A1");
 AssertEx.True(aLine.Evolve(Side.Player, 1, "H1-A", 2, out _), "H1 A2");
-AssertEx.Equal(340, 700 - aLine.GetSide(Side.Player).Gold, "H1 A total investment");
+AssertEx.Equal(410, 700 - aLine.GetSide(Side.Player).Gold, "H1 A total investment");
 aLine.Advance(RuleConfig.PreparationMs);
 var aSoldier = aLine.GetSide(Side.Player).Soldiers.Values.Single();
 AssertEx.Equal(391, aSoldier.MaxHp, "H1 A max hp");
-AssertEx.Equal(30, aSoldier.CurrentArmor, "H1 A armor");
+AssertEx.Equal(20, aSoldier.CurrentArmor, "H1 A armor");
 
 var bLine = Start(rules);
 AssertEx.True(bLine.Build(Side.Player, "H1", new Cell(1, 1), out _), "build H1 B");
 AssertEx.True(bLine.Evolve(Side.Player, 1, "H1-B", 1, out _), "H1 B1");
 AssertEx.True(bLine.Evolve(Side.Player, 1, "H1-B", 2, out _), "H1 B2");
 AssertEx.True(bLine.Evolve(Side.Player, 1, "H1-B", 3, out _), "H1 B3");
-AssertEx.Equal(520, 700 - bLine.GetSide(Side.Player).Gold, "H1 B total investment");
+AssertEx.Equal(630, 700 - bLine.GetSide(Side.Player).Gold, "H1 B total investment");
 bLine.Advance(RuleConfig.PreparationMs);
 var bSoldier = bLine.GetSide(Side.Player).Soldiers.Values.Single();
 AssertEx.Equal(19, bSoldier.Attack, "H1 B attack");
@@ -172,7 +175,7 @@ druid.Advance(1);
 AssertEx.Equal(269, druidSoldier.Hp, "druid bear heal");
 AssertEx.Equal(360, druidSoldier.MaxHp, "druid bear max hp");
 AssertEx.Equal(26, druidSoldier.Attack, "druid bear attack");
-AssertEx.Equal(30, druidSoldier.CurrentArmor, "druid bear armor");
+AssertEx.Equal(16, druidSoldier.CurrentArmor, "druid bear armor");
 
 var priest = Start(rules, new[] { "H1", "O2", "E3", "E5", "H5", "H6", "H7" });
 AssertEx.True(priest.Build(Side.Player, "E5", new Cell(1, 1), out _), "build priest");
@@ -227,7 +230,7 @@ target.Hp = 1;
 AssertEx.True(comebackKill.BuySpell(Side.Player, SpellKind.Lightning, out _), "buy comeback lightning");
 AssertEx.True(comebackKill.CastSpell(Side.Player, SpellKind.Lightning, target.Position, out _), "cast comeback lightning");
 var comebackKillEntry = comebackKill.GetSide(Side.Player).Ledger.Last(x => x.Kind == LedgerKind.KillReward);
-AssertEx.Equal(3, comebackKillEntry.Applied, "comeback kill income");
+AssertEx.Equal(4, comebackKillEntry.Applied, "comeback kill income");
 
 var telemetry = Start(rules);
 AssertEx.True(telemetry.Build(Side.Player, "H4", new Cell(1, 1), out _), "telemetry attacker build");

@@ -397,7 +397,7 @@ internal sealed partial class Battlefield
             }
         if (a.ChargeRefreshOnKill && (killed || !nearest.Alive))
             a.ChargeReadyAt = now;
-        nearest.Grant("破阵眩晕", Modifier.Stun, 1, now, 800);
+        nearest.Grant("破阵眩晕", Modifier.Stun, 1, now, 600);
     }
 
     internal void Restore(SoldierState unit, double amount, SoldierState? source = null, SoldierState? drained = null)
@@ -434,7 +434,7 @@ internal sealed partial class Battlefield
         var firstH1Damage = b.Definition.Id == "H1" && !b.FirstDamageTaken;
         if (firstH1Damage)
         {
-            b.Shield += (int)Math.Floor(b.MaxHp * .15 + .5);
+            b.Shield += (int)Math.Floor(b.MaxHp * .10 + .5);
             if (b.Learned("H1-A"))
             {
                 b.Shield+=Round(b.MaxHp*.2);
@@ -443,7 +443,7 @@ internal sealed partial class Battlefield
             b.FirstDamageTaken = true;
             Trigger(PassiveEvent.Shield,b);
         }
-        if (b.Definition.Id == "H1" && !firstH1Damage && random.NextDouble() < .10)
+        if (b.Definition.Id == "H1" && !firstH1Damage && random.NextDouble() < .05)
         {
             Trigger(PassiveEvent.Parry,b);
             return 0;
@@ -495,7 +495,7 @@ internal sealed partial class Battlefield
                 enemy.TauntTargetId = b.Id;
                 enemy.TauntUntil = now + 2000;
             }
-            b.Grant("嘲讽减伤", Modifier.Taken, -20, now, 2000);
+            b.Grant("嘲讽减伤", Modifier.Taken, -12, now, 2000);
             Trigger(PassiveEvent.Roar,b);
             b.TauntReadyAt = now + 8000;
         }
@@ -526,7 +526,7 @@ internal sealed partial class Battlefield
         a.BearForm = true;
         a.TransformedAt = now;
         Trigger(PassiveEvent.Transform,a);
-        var bear = a.BaseDefinition with { MaxHp = 360, Attack = 26, AttacksPerSecond = .80, Armor = 30, AttackType = AttackType.Pierce };
+        var bear = a.BaseDefinition with { MaxHp = 360, Attack = 26, AttacksPerSecond = .80, Armor = 16, AttackType = AttackType.Pierce };
         if (a.Route != null)
             bear = a.Route.Tiers[a.Tier-1].ApplyBear(bear);
         a.Definition = bear;

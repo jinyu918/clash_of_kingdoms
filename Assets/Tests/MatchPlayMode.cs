@@ -577,7 +577,7 @@ public class MatchPlayMode
             Assert.AreEqual("H4",team.Statues[new Cell(3,3)].UnitId);
             Assert.AreEqual("H3",team.Statues[new Cell(3,4)].UnitId);
             int afterPlacement=team.Gold;
-            Assert.AreEqual(700-120-140,afterPlacement);
+            Assert.AreEqual(700-130-170,afterPlacement);
             Assert.AreEqual(2,team.Statues.Count);
 
             Send(EventType.MouseDown,1218,skipY);
@@ -619,7 +619,7 @@ public class MatchPlayMode
         Click(830,32);
         Assert.AreEqual(16,ui.CameraOffset);
         Click(696,324);
-        Assert.AreEqual(700-140,team.Gold);
+        Assert.AreEqual(700-170,team.Gold);
         Assert.AreEqual(1,team.Statues.Count);
     }
 
@@ -652,7 +652,7 @@ public class MatchPlayMode
         Click(280,540);
         Click(770,480);
         Assert.AreEqual("H3-A",team.Statues[new Cell(3,4)].EvolutionRouteId);
-        Assert.AreEqual(700-140-130,team.Gold);
+        Assert.AreEqual(700-170-160,team.Gold);
         Click(790,620);
         ui.AdvanceGame(35);
         Assert.AreEqual(496,team.Soldiers.Values.Single().MaxHp);
@@ -678,7 +678,7 @@ public class MatchPlayMode
         Click(730,450);
         var team=game.GetSide(Side.Player);
         Assert.IsTrue(game.Owns(Side.Player,SpellKind.Barrier));
-        Assert.AreEqual(700-140-130,team.Gold);
+        Assert.AreEqual(700-170-130,team.Gold);
         ui.AdvanceGame(35-game.NowMs/1000d);
         Drag(1190,70);
         Assert.AreEqual(0,game.Remaining(Side.Player,SpellKind.Barrier));

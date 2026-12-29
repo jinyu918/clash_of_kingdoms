@@ -28,7 +28,8 @@ public sealed record EvolutionTier(string Id, int Price, bool BearOnly,
 {
     public Growth Stat => Changes[0].Stat;
     public double Value => Changes[0].Value;
-    public int? PassiveExtra => Stat == Growth.Passive && Changes.Count == 2 ? (int)Changes[1].Value : null;
+    public int? PassiveExtra => Changes.Count > 1 && Changes[1].Stat is Growth.Duration or Growth.Critical or Growth.Marked
+        ? (int)Changes[1].Value : null;
 
     public UnitDefinition Apply(UnitDefinition unit) => BearOnly ? unit : ApplyChanges(unit);
     public UnitDefinition ApplyBear(UnitDefinition unit) => ApplyChanges(unit);
@@ -82,6 +83,7 @@ public sealed class RuleConfig
         var units = Rows(troops, 15).Select(ParseUnit).ToDictionary(x => x.Id);
         var routes = Rows(upgrades, 11).GroupBy(r => r[0]).Select(g =>
         {
+            if (!units.TryGetValue(g.Key.Split('-')[0], out var unit)) throw new InvalidDataException(g.Key);
             var tiers = g.Select((r,i) =>
             {
                 if (int.Parse(r[2]) != i+1 || r[1] != g.First()[1]) throw new InvalidDataException(g.Key);
@@ -93,6 +95,18 @@ public sealed class RuleConfig
                 };
                 var changes = ParseChanges(r[5]);
                 var bonus = Describe(r[0]+r[2], changes, bearOnly, r[6]);
+                if (changes[0].Stat is Growth.Passive or Growth.Speed)
+                {
+                    int health = (i + 1) * 10;
+                    changes.Add((Growth.Health, health));
+                    bonus += $"、额外生命+{health}%";
+                }
+                if (unit.Range == RangeClass.Ranged)
+                {
+                    int attack = i switch { 0 => 10, 1 => 50, _ => 60 };
+                    changes.Add((Growth.Attack, attack));
+                    bonus += $"、额外攻击+{attack}%";
+                }
                 return new EvolutionTier(r[0]+r[2], int.Parse(r[3]), bearOnly, changes, bonus,
                     r[7], int.Parse(r[8])*1000, r[9], r[10]);
             }).ToArray();
@@ -110,7 +124,7 @@ public sealed class RuleConfig
         if (!rules.Validate(out var errors)) throw new InvalidDataException(string.Join(", ", errors));
         return rules;
     }
-    private static IReadOnlyList<(Growth Stat, double Value)> ParseChanges(string data)
+    private static List<(Growth Stat, double Value)> ParseChanges(string data)
     {
         var changes = new List<(Growth Stat, double Value)>();
         foreach (var entry in data.Split(','))

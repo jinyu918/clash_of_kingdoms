@@ -201,11 +201,12 @@ public sealed partial class KingdomsDemo
     {
         var u=rules.Units[statue.UnitId];
         int level=statue.EvolutionTier;
+        var routes=rules.Evolutions[u.Id];
+        if (level>0) u=routes.Single(r=>r.Id==statue.EvolutionRouteId).Tiers[level-1].Apply(u);
         PanelTitle($"{u.Name}石像    ·    {level} 阶     /     {Formations(preview[statue.Cell])}",1080,654);
         Unit(u.Id,145,115,64);
-        Write(227,108,885,34,$"{Stats(u)}     ·     造价 {u.Cost} 金     ·     突破 {Economy.BreachDamage(u.Cost)} 点",17,Text);
+        Write(227,108,885,34,$"{Stats(u)}     ·     造价 {u.Cost} 金     ·     突破 {Economy.BreachDamage(u.Id)} 点",17,Text);
         Write(227,144,885,39,u.Passive+"    "+u.Description,16,Mint);
-        var routes=rules.Evolutions[u.Id];
         for(int i=0;i<2;i++)
         {
             int x=134+i*516;
@@ -218,9 +219,9 @@ public sealed partial class KingdomsDemo
                 var t=route.Tiers[j];
                 int gap=261/route.Tiers.Count;
                 int y=251+j*gap;
-                Write(x+18,y,461,25,$"{j+1} 阶   {t.Price} 金   /   {t.Bonus}   /   {t.Name}  {t.CooldownMs/1000}s",16,
+                Write(x+18,y,461,23,$"{j+1} 阶   {t.Price} 金   /   {t.Name}  {t.CooldownMs/1000}s",16,
                     locked?Muted:j<level?Mint:Text);
-                Write(x+18,y+23,460,gap-25,t.Condition+" · "+t.Effect,route.Tiers.Count==3?13:15,Muted,TextAnchor.UpperLeft);
+                Write(x+18,y+23,460,gap-25,t.Bonus+" · "+t.Condition+" · "+t.Effect,route.Tiers.Count==3?13:15,Muted,TextAnchor.UpperLeft);
             }
             bool full=level>=route.Tiers.Count;
             int price=full?0:route.Tiers[level].Price;
