@@ -9,6 +9,7 @@
   <ItemGroup>
     <Compile Include="..\Assets\Game\Core\*.cs" />
     <Compile Include="*.cs" />
+    <Compile Include="../Assets/Game/Demo/MatchClock.cs" />
     <None Include="../Assets/Resources/*.txt" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

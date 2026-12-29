@@ -23,9 +23,14 @@ internal static RuleConfig LoadRules(string? troops=null, string? upgrades=null)
     return RuleConfig.Read(troops ?? Table("Troops"), upgrades ?? Table("Upgrades"), Table("Spells"), Table("MatchRules"));
 }
 
-public static void Main()
+public static void Main(string[] args)
 {
 var rules = LoadRules();
+if (args.Length == 3 && args[0] == "--balance")
+{
+    BalanceMatches.Run(rules, int.Parse(args[1]), int.Parse(args[2]));
+    return;
+}
 
 AssertEx.True(rules.Validate(out var issues), string.Join("; ", issues));
 AssertEx.Equal(21, rules.Units.Count, "v0.3 unit count");
@@ -270,6 +275,7 @@ AssertEx.Equal(201, ranked[1].DamageDone, "mage damage total preserved");
 AssertEx.Equal(2, ranked[1].Spawned, "both mages counted");
 AssertEx.Equal(100.5, ranked[1].ImpactPerUnit, "keep fractional impact per unit");
 
+ComputerChecks.Run(rules);
 EvolutionChecks.Run(rules);
 }
 }

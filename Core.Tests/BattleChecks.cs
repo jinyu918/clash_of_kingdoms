@@ -15,9 +15,7 @@ internal static class BattleChecks
     public static void Run(RuleConfig rules)
     {
         MeleePursuit(rules);
-        HardPrioritizesUpgrade(rules);
-        HardBuildsBalancedArmy(rules);
-        HardUsesTactics(rules);
+        CheckComputer(rules);
         var race=Create(rules);
         foreach (var s in race.Sides.Values)
         {
@@ -84,21 +82,27 @@ internal static class BattleChecks
         True(group.All(x=>x.LockedId==guard.Id && x.Position.DistanceSquared(guard.Position)<=1.000001),
             "attackers stay within reach");
         Equal(new Vec2(10.9,3),guard.Position,"hold prevents repositioning");
+    }
 
+    internal static void CheckComputer(RuleConfig rules)
+    {
+        HardPrioritizesUpgrade(rules);
+        HardBuildsBalancedArmy(rules);
+        HardUsesTactics(rules);
         var ai=Create(rules);
         var enemy=ai.GetSide(Side.Computer);
         for(int r=1;r<=6;r++)
         for(int c=1;c<=8;c++)
         {
-            enemy.Gold=120;
+            enemy.Gold=rules.Units["H3"].Cost;
             True(ai.Build(Side.Computer,"H3",new Cell(r,c),out _),"fill board");
         }
-        enemy.Gold=59;
-        True(!ai.ComputerAct(Difficulty.Hard,out _) && enemy.Gold==59,"one short");
-        enemy.Gold=60;
+        int price=rules.Evolutions["H3"].Min(x=>x.Tiers[0].Price);
+        enemy.Gold=price-1;
+        True(!ai.ComputerAct(Difficulty.Hard,out _) && enemy.Gold==price-1,"one short");
+        enemy.Gold=price;
         True(ai.ComputerAct(Difficulty.Hard,out _) && enemy.Gold==0,"upgrade on full board");
         Equal(1,enemy.Statues.Values.Count(x=>x.EvolutionRouteId=="H3-B" && x.EvolutionTier==1),"one upgrade");
-        Console.WriteLine("Checked breach order, final wave, melee spacing and AI price boundaries");
     }
 
     private static void MeleePursuit(RuleConfig rules)
@@ -151,11 +155,12 @@ internal static class BattleChecks
     {
         var game=Create(rules);
         var enemy=game.GetSide(Side.Computer);
+        enemy.Gold=6*rules.Units["H4"].Cost;
         for (int row=1; row<=6; row++)
-        for (int col=1; col<=2; col++)
-            True(game.Build(Side.Computer,"H4",new Cell(row,col),out _),"hard upgrade statue");
+            True(game.Build(Side.Computer,"H4",new Cell(row,1),out _),"hard upgrade statue");
         game.SetDeckForTest(Side.Computer,new[]{"H1","H4","H5","H6","H7","E6","O7"});
-        enemy.Gold=110;
+        game.Advance(RuleConfig.PreparationMs + 3 * RuleConfig.RoundMs);
+        enemy.Gold=rules.Evolutions["H4"][0].Tiers[0].Price;
         True(game.ComputerAct(Difficulty.Hard,out _),"hard upgrade action");
         True(enemy.Statues.Values.Any(x=>x.EvolutionTier>0),"hard upgrades before another cheap statue");
     }

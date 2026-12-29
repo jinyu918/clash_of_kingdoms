@@ -361,9 +361,12 @@ public sealed partial class GameController
     {
         if (Phase != Phase.DeckSelection) { error = "卡组已确认"; return false; }
         if (!DeckValidator.Validate(_rules, playerDeck, out error)) return false;
-        var computerDeck = difficulty == Difficulty.Hard
-            ? DeckDrawer.DrawHard(_rules, playerDeck)
-            : DeckDrawer.Draw(_rules, _random);
+        var computerDeck = difficulty switch
+        {
+            Difficulty.Hard => DeckDrawer.DrawHard(_rules, playerDeck, _random),
+            Difficulty.Normal => DeckDrawer.DrawNormal(_rules, _random),
+            _ => DeckDrawer.Draw(_rules, _random)
+        };
         if (!DeckValidator.Validate(_rules, computerDeck, out error)) return false;
         _sides[Side.Player].Deck = playerDeck.ToArray(); _sides[Side.Computer].Deck = computerDeck;
         _sides[Side.Player].Gold = _rules.BaseGold * 7; _sides[Side.Computer].Gold = _rules.BaseGold * 7;
@@ -474,7 +477,7 @@ public sealed partial class GameController
         CloseRound();
         if (Wave >= RuleConfig.MaxRounds) { var hp = GetSide(Side.Player).Hp.CompareTo(GetSide(Side.Computer).Hp);
             Finish(OutcomeKind.Deadline, hp == 0 ? (Side?)null : hp > 0 ? Side.Player : Side.Computer); return; }
-        Wave++; Phase = Phase.Battle; SpawnWave();
+        Wave++; Phase = Phase.Battle; RecordWaveStart(); SpawnWave();
     }
     private void SpawnWave()
     {
@@ -672,7 +675,7 @@ public sealed partial class GameController
         var state = _sides[side];
         if (!state.Soldiers.Remove(soldier.Id)) return;
         var victim = side == Side.Player ? Side.Computer : Side.Player;
-        if (side == Side.Player) _threatRow = 7 - (int)Math.Ceiling(soldier.Position.Y);
+        if (side == Side.Player) RecordBreach(soldier);
         var damage = Economy.BreachDamage(soldier.Definition.Id);
         _sides[victim].Hp = Math.Max(0, _sides[victim].Hp - damage);
         _combatEvents.Add(new CombatEvent(_nowMs, side, soldier.Id, soldier.Definition.Id, soldier.Definition.Cost, true, null));
@@ -701,36 +704,52 @@ public static class DeckDrawer
         return melee.Take(meleeCount).Concat(ranged.Take(7 - meleeCount)).Select(x => x.Id).ToArray();
     }
 
-    public static string[] DrawHard(RuleConfig rules, IReadOnlyList<string> opponentDeck)
+    private static readonly string[][] Plans =
     {
-        var opponent = opponentDeck.Select(id => rules.Units[id]).ToArray();
-        var meleeCount = opponent.Count(x => x.Range == RangeClass.Ranged) >= 4 ? 4 : 3;
-        var meleePool = rules.Units.Values.Where(x => x.Range == RangeClass.Melee).ToArray();
-        var anchor = meleePool.Where(x => x.MaxHp >= 400)
-            .OrderByDescending(x => HardScore(x, opponent))
-            .ThenBy(x => x.Cost)
-            .First();
-        var melee = new[] { anchor }
-            .Concat(meleePool.Where(x => x.Id != anchor.Id)
-                .OrderByDescending(x => HardScore(x, opponent))
-                .ThenBy(x => x.Cost))
-            .Take(meleeCount)
-            .ToArray();
-        var ranged = rules.Units.Values.Where(x => x.Range == RangeClass.Ranged)
-            .OrderByDescending(x => HardScore(x, opponent))
-            .ThenBy(x => x.Cost)
-            .Take(7 - meleeCount)
-            .ToArray();
-        return melee.Concat(ranged).Select(x => x.Id).ToArray();
+        new[] { "H1", "H4", "H2", "H6" },
+        new[] { "E2", "H5", "E3", "E4" },
+        new[] { "O1", "O3", "O2", "O6" },
+        new[] { "H1", "E5", "H2", "E6" },
+        new[] { "O7", "E7", "H7", "E2" }
+    };
 
-        double HardScore(UnitDefinition unit, IReadOnlyList<UnitDefinition> enemies)
+    public static string[] DrawNormal(RuleConfig rules, Random random) =>
+        Complete(rules, random, Plans[random.Next(Plans.Length)].ToList());
+
+    public static string[] DrawHard(RuleConfig rules, IReadOnlyList<string> opponentDeck, Random? random = null)
+    {
+        random ??= new Random();
+        var enemies = opponentDeck.Select(id => rules.Units[id]).ToArray();
+        var plan = Plans[random.Next(Plans.Length)];
+        var hand = new List<string>();
+        void Add(string id)
         {
-            var counter = enemies.Count == 0 ? 1 : enemies.Average(enemy => rules.Counters[unit.AttackType][enemy.ArmorType]);
-            var efficiency = (unit.Attack * 1.5 + unit.MaxHp / 30d + unit.AttacksPerSecond * 20) / Math.Max(1, unit.Cost) * 100;
-            var role = unit.Id is "H2" or "E3" or "O2" ? 7 : unit.Id is "H5" or "H6" or "E5" or "O6" ? 5 : 0;
-            return counter * 30 + efficiency + role;
+            if (!hand.Contains(id) && hand.Count(x => rules.Units[x].Range == rules.Units[id].Range) < 4)
+                hand.Add(id);
         }
+        if (enemies.Any(x => x.Flying)) Add("O4");
+        if (enemies.Count(x => x.ArmorType == ArmorType.Heavy) >= 2) Add("H5");
+        if (enemies.Count(x => x.MaxHp >= 400) >= 2) Add("O3");
+        Add(plan.Where(x => rules.Units[x].Range == RangeClass.Melee).OrderBy(x => rules.Units[x].Cost).First());
+        Add(enemies.Count(x => x.AttackType == AttackType.Pierce) >= 2 ? "H2" :
+            plan.FirstOrDefault(x => rules.Units[x].MaxHp >= 400 && !rules.Units[x].Flying) ?? "E3");
+        Add(plan.First(x => rules.Units[x].Range == RangeClass.Ranged));
+        if (!hand.Any(x => rules.Units[x].Cost <= 160 && rules.Units[x].Range == RangeClass.Ranged))
+            Add(random.Next(2) == 0 ? "H4" : "E4");
+        foreach (var id in plan)
+            if (hand.Count < 7) Add(id);
+        return Complete(rules, random, hand);
+    }
+
+    private static string[] Complete(RuleConfig rules, Random random, List<string> hand)
+    {
+        foreach (var unit in rules.Units.Values.OrderBy(_ => random.Next()))
+        {
+            if (hand.Count == 7) break;
+            if (!hand.Contains(unit.Id) && hand.Count(x => rules.Units[x].Range == unit.Range) < 4)
+                hand.Add(unit.Id);
+        }
+        return hand.ToArray();
     }
 }
-
 }

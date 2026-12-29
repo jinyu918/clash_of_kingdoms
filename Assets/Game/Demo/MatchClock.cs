@@ -19,7 +19,7 @@ internal sealed class MatchClock
             if (game.NowMs>=nextAI && game.Wave<RuleConfig.MaxRounds)
             {
                 game.ComputerAct(difficulty,out _);
-                nextAI+=difficulty switch { Difficulty.Easy=>6500, Difficulty.Normal=>4000, _=>1500 };
+                nextAI+=difficulty switch { Difficulty.Easy=>6000, Difficulty.Normal=>3000, _=>1500 };
             }
         }
     }
