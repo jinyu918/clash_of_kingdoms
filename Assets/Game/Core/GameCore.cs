@@ -506,7 +506,7 @@ public sealed partial class GameController
                     NextAttackMs = _nowMs, Route = route, Tier = statue.EvolutionTier,
                     PassiveValue = tier?.Stat == Growth.Passive ? (int)tier.Value : 0,
                     BaseHealReadyAt = statue.UnitId == "E5" ? _nowMs + 6000 : 0,
-                    TotemReadyAt = statue.UnitId == "O6" ? _nowMs + 10000 : 0
+                    TotemReadyAt = statue.UnitId == "O6" ? _nowMs + 7000 : 0
                 };
                 switch (statue.UnitId)
                 {

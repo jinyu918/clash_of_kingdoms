@@ -306,17 +306,19 @@ internal sealed partial class Battlefield
                 return true;
             case "O1-A2":
                 if (t==null || a.Health>.5) return false;
-                Buff(a,Shield,Round(a.MaxHp*.2),3); Buff(a,Rate,35,3);
+                Buff(a,Shield,Round(a.MaxHp*.15),3); Buff(a,Rate,25,3);
                 Zone(a.Position,1,3000);
                 return true;
             case "O1-B1":
                 if (t!=null || !Close(10d/3)) return false;
-                Buff(a,Move,50,2); a.SprintAttack=true;
+                int sprintShield=Math.Min(135,Round(a.MaxHp*.22));
+                if (Army(enemy).Values.Any(x=>x.Alive && x!=nearest && a.Position.Within(x.Position,4))) sprintShield+=65;
+                Buff(a,Move,50,2); Buff(a,Shield,sprintShield,4); a.SprintAttack=true;
                 return true;
             case "O1-B2":
                 if (t!=null || nearest==null || !Close(2) || a.Has(Root)) return false;
                 a.Position=new Vec2(nearest.Position.X+(a.Side==Side.Player?-1:1),nearest.Position.Y);
-                Hit(nearest,90); Buff(nearest,Slow,30,2);
+                Hit(nearest,115); Buff(nearest,Slow,30,2);
                 a.Pounced=true;
                 return true;
             case "O1-B3":

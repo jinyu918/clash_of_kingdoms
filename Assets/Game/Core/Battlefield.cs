@@ -580,6 +580,9 @@ internal sealed partial class Battlefield
         }
         if (id=="O7")
         {
+            if (a.Hits==1 && a.Learned("O7-A",2) &&
+                Army(b.Side).Values.Any(x=>x.Alive && x!=b && b.Position.Within(x.Position,4d/3)))
+                a.Grant("O7-A2",Modifier.Shield,Round(a.MaxHp*.25),now,4000,a);
             BatHit(a,b,power,multiplier,marked);
             MarkBat(a,b);
             if (marked && a.Learned("O7-A"))
