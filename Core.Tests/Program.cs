@@ -71,7 +71,7 @@ foreach (var soldier in hardTactic.GetSide(Side.Player).Soldiers.Values.Concat(h
     soldier.HoldUntilMs = long.MaxValue;
 AssertEx.True(hardTactic.ComputerAct(Difficulty.Hard, out _), "hard tactic action");
 AssertEx.True(hardTactic.CombatEvents.Any(x => !x.Breach && x.AttackerSide == Side.Computer), "hard tactic lightning kill");
-AssertEx.Equal(702, rules.Evolutions["H1"][0].Tiers[1].Apply(rules.Units["H1"]).MaxHp, "H1 A2 health");
+AssertEx.Equal(1024, rules.Evolutions["H1"][0].Tiers[1].Apply(rules.Units["H1"]).MaxHp, "H1 A2 health");
 AssertEx.Equal(20, rules.Evolutions["H1"][0].Tiers[1].Apply(rules.Units["H1"]).Armor, "H1 A2 armor");
 AssertEx.Equal(50, rules.Evolutions["H1"][1].Tiers[2].Apply(rules.Units["H1"]).Attack, "H1 B3 attack");
 AssertEx.True(Math.Abs(rules.Evolutions["H1"][1].Tiers[2].Apply(rules.Units["H1"]).AttacksPerSecond - 1.25) < 0.000001, "H1 B3 rate");
@@ -152,10 +152,10 @@ var aLine = Start(rules);
 AssertEx.True(aLine.Build(Side.Player, "H1", new Cell(1, 1), out _), "build H1 A");
 AssertEx.True(aLine.Evolve(Side.Player, 1, "H1-A", 1, out _), "H1 A1");
 AssertEx.True(aLine.Evolve(Side.Player, 1, "H1-A", 2, out _), "H1 A2");
-AssertEx.Equal(450, 700 - aLine.GetSide(Side.Player).Gold, "H1 A total investment");
+AssertEx.Equal(700, 700 - aLine.GetSide(Side.Player).Gold, "H1 A total investment");
 aLine.Advance(RuleConfig.PreparationMs);
 var aSoldier = aLine.GetSide(Side.Player).Soldiers.Values.Single();
-AssertEx.Equal(702, aSoldier.MaxHp, "H1 A max hp");
+AssertEx.Equal(1024, aSoldier.MaxHp, "H1 A max hp");
 AssertEx.Equal(20, aSoldier.CurrentArmor, "H1 A armor");
 
 var bLine = Start(rules);

@@ -64,8 +64,15 @@ internal static class EvolutionChecks
 
         Equal(269,hunter.MaxHp,"passive keeps its extra parameter and adds health");
         Equal(42,hunter.Attack,"passive route adds attack");
-        var (_,archer)=Spawn(rules,"H4-A",2);
-        Equal(53,archer.Attack,"archer tier two uses cumulative attack");
+        foreach (var (route,cost,hp,attack) in new[]{
+            ("H1-A",700,1024,38),("H4-A",850,583,78),("O1-A",650,798,74),
+            ("O5-A",450,550,56),("E5-A",820,866,100)})
+        {
+            var (match,unit)=Spawn(rules,route,2);
+            Equal(cost,5000-match.GetSide(Side.Player).Gold,route+" full investment");
+            Equal(hp,unit.MaxHp,route+" full health");
+            Equal(attack,unit.Attack,route+" full attack");
+        }
         var (_,wolf)=Spawn(rules,"O1-B",3);
         Equal(884,wolf.MaxHp,"speed route gains cumulative health once");
 
@@ -97,7 +104,7 @@ internal static class EvolutionChecks
         Equal(13,routes.Count(r=>r.Tiers.Count==1),"single upgrades");
         Equal(26,routes.Count(r=>r.Tiers.Count==2),"two upgrades");
         Equal(3,routes.Count(r=>r.Tiers.Count==3),"three upgrades");
-        foreach (var pair in rules.Evolutions.Values.Where(pair=>pair.Any(route=>route.Tiers.Count==1)))
+        foreach (var pair in rules.Evolutions.Values)
             Equal(pair[0].Tiers.Sum(t=>t.Price),pair[1].Tiers.Sum(t=>t.Price),pair[0].Id+" full investment");
         Equal(770,rules.Evolutions["O2"][0].Tiers.Single().Price,"tauren single tier price");
         Equal(1050,rules.Evolutions["E7"][0].Tiers.Single().Price,"wind single tier price");
@@ -198,14 +205,14 @@ internal static class EvolutionChecks
         wall.Advance(5999);
         Equal(shield,warrior.TotalShield,"shield cannot refresh early");
         wall.Advance(1);
-        Equal(shield+70,warrior.TotalShield,"periodic shield after first damage");
+        Equal(shield+102,warrior.TotalShield,"periodic shield after first damage");
 
         var (rage,berserker)=Spawn(rules,"O1-A",2);
         berserker.Hp=berserker.MaxHp/2;
         Add(rage,rules,"H4",10.1);
         rage.Advance(25);
         Equal(55,berserker.BloodRageAttackPercent,"blood rage attack bonus");
-        Equal(87,berserker.TotalShield,"last stand shields 15 percent");
+        Equal(120,berserker.TotalShield,"last stand shields 15 percent");
         Equal(25,berserker.Sum(Rate),"last stand attack speed");
 
         foreach (var (tier,shieldHp) in new[]{(1,73),(3,135)})
