@@ -728,24 +728,30 @@ public static class DeckDrawer
     {
         random ??= new Random();
         var enemies = opponentDeck.Select(id => rules.Units[id]).ToArray();
-        var plan = Plans[random.Next(Plans.Length)];
-        var hand = new List<string>();
+        var melee = new[] { "H1", "H2", "H3", "E2", "E3", "O2", "O1" };
+        var ranged = new[] { "H4", "H5", "E1", "E5", "O4", "O5", "O6" };
+        var front = melee[random.Next(melee.Length)];
+        var back = enemies.Count(x => x.Flying) >= 2 ? "O4" : ranged[random.Next(ranged.Length)];
+        if (enemies.Any(x => x.Id == "H2") && back != "O4" && random.Next(2) == 0)
+        {
+            front = new[] { "E3", "O2", "H3" }[random.Next(3)];
+            back = "E5";
+        }
+        var hand = new List<string> { front, back };
         void Add(string id)
         {
-            if (!hand.Contains(id) && hand.Count(x => rules.Units[x].Range == rules.Units[id].Range) < 4)
+            if (hand.Count < 7 && !hand.Contains(id) &&
+                hand.Count(x => rules.Units[x].Range == rules.Units[id].Range) < 4)
                 hand.Add(id);
         }
+        if (back == "E5" && enemies.Any(x => x.Id == "H2")) Add("H2");
+        if (rules.Units[front].MaxHp < 400) Add(new[] { "H2", "E3", "O2" }[random.Next(3)]);
+        if (rules.Units[front].Cost > 130) Add(random.Next(2) == 0 ? "E2" : "H1");
         if (enemies.Any(x => x.Flying)) Add("O4");
-        if (enemies.Count(x => x.ArmorType == ArmorType.Heavy) >= 2) Add("H5");
-        if (enemies.Count(x => x.MaxHp >= 400) >= 2) Add("O3");
-        Add(plan.Where(x => rules.Units[x].Range == RangeClass.Melee).OrderBy(x => rules.Units[x].Cost).First());
-        Add(enemies.Count(x => x.AttackType == AttackType.Pierce) >= 2 ? "H2" :
-            plan.FirstOrDefault(x => rules.Units[x].MaxHp >= 400 && !rules.Units[x].Flying) ?? "E3");
-        Add(plan.First(x => rules.Units[x].Range == RangeClass.Ranged));
-        if (!hand.Any(x => rules.Units[x].Cost <= 160 && rules.Units[x].Range == RangeClass.Ranged))
-            Add(random.Next(2) == 0 ? "H4" : "E4");
-        foreach (var id in plan)
-            if (hand.Count < 7) Add(id);
+        if (enemies.Count(x => x.ArmorType == ArmorType.Heavy) >= 2)
+            Add(random.Next(2) == 0 ? "H5" : "E5");
+        if (enemies.Any(x => x.Id is "E5" or "E4")) Add(random.Next(2) == 0 ? "O5" : "H4");
+        if (enemies.Count(x => x.MaxHp >= 400) >= 2) Add(back == "E5" ? "H4" : "O3");
         return Complete(rules, random, hand);
     }
 

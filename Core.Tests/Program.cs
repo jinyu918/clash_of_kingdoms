@@ -26,9 +26,9 @@ internal static RuleConfig LoadRules(string? troops=null, string? upgrades=null)
 public static void Main(string[] args)
 {
 var rules = LoadRules();
-if (args.Length == 3 && args[0] == "--balance")
+if (args.Length == 3 && args[0] is "--balance" or "--recommended")
 {
-    BalanceMatches.Run(rules, int.Parse(args[1]), int.Parse(args[2]));
+    BalanceMatches.Run(rules, int.Parse(args[1]), int.Parse(args[2]), args[0] == "--recommended");
     return;
 }
 
