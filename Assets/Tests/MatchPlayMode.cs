@@ -779,6 +779,31 @@ public class MatchPlayMode
         Assert.AreEqual(2,team.Spawned);
     }
 
+    [Test]
+    public void SpellSheetsPreserveFrameGrid()
+    {
+        void Check(string name,int width,int height)
+        {
+            var texture=Resources.Load<Texture2D>("Art/Spells/"+name);
+            Assert.IsNotNull(texture,name);
+            Assert.AreEqual((width,height),(texture.width,texture.height),name);
+            Assert.AreEqual(FilterMode.Point,texture.filterMode,name);
+            Assert.AreEqual(1,texture.mipmapCount,name);
+        }
+        foreach (SpellKind kind in System.Enum.GetValues(typeof(SpellKind)))
+        {
+            Check(kind+"Icon",50,50);
+            Check(kind+"Aim",224,112);
+            Check(kind+"Invalid",224,112);
+            Check(kind+"Target",56,16);
+            Check(kind+"Ground",896,448);
+            Check(kind+"Cast",896,1024);
+            Check(kind+"Sparse",896,1024);
+            Check(kind+"Mark",384,576);
+        }
+        Check("BarrierBreak",384,192);
+    }
+
     [UnityTest]
     public IEnumerator SpellDragPauseAndRestart()
     {

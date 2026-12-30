@@ -192,7 +192,11 @@ tauren.Hp = 300;
 priest.Advance(6000);
 AssertEx.Equal(342, tauren.Hp, "priest moonwell base heal");
 AssertEx.True(priest.BuySpell(Side.Player, SpellKind.Heal, out _), "buy healing spell");
+var spellHits = new List<SoldierState[]>();
+priest.SpellCast += (card,point,targets) => spellHits.Add(targets);
 AssertEx.True(priest.CastSpell(Side.Player, SpellKind.Heal, tauren.Position, out _), "cast healing spell");
+AssertEx.True(!priest.CastSpell(Side.Player, SpellKind.Heal, tauren.Position, out _), "heal on cooldown");
+AssertEx.True(spellHits.Single().SequenceEqual(new[] { tauren }), "only successful casts notify wounded targets");
 AssertEx.Equal(412, tauren.Hp, "commander heal still restores health");
 AssertEx.Equal(0, tauren.HealingDone, "receiving a commander heal earns no unit contribution");
 AssertEx.Equal(42, priest.GetSide(Side.Player).Soldiers.Values.Single(x => x.Definition.Id == "E5").HealingDone,

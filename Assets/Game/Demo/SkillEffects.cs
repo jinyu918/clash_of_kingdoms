@@ -24,6 +24,8 @@ public sealed partial class KingdomsDemo
         sounds.Clear();
         effects.Clear();
         casts.Clear();
+        spellBursts.Clear();
+        spellMarks.Clear();
         twinArrows.Clear();
         wolfPoses.Clear();
         kings.Clear();

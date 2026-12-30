@@ -6,6 +6,12 @@ namespace ClashOfKingdoms
 {
 public sealed partial class GameController
 {
+    internal event Action<Spell,Vec2,SoldierState[]>? SpellCast;
+
+    internal static bool IsSpellTarget(Spell spell,Side caster,Vec2 point,SoldierState target) =>
+        target.Alive && (target.Side==caster)==spell.Friendly && target.Position.Within(point,spell.Radius) &&
+        (spell.Kind!=SpellKind.Heal || target.Hp<target.MaxHp);
+
     public bool Owns(Side side, SpellKind kind) => _sides[side].SpellReady.ContainsKey(kind);
     public long Remaining(Side side, SpellKind kind) =>
         _sides[side].SpellReady.TryGetValue(kind,out var end) ? Math.Max(0,end-_nowMs) : 0;
@@ -31,8 +37,7 @@ public sealed partial class GameController
         { error="目标超出战场"; return false; }
         var spell = _rules.Spells[kind];
         var targets = _sides[spell.Friendly ? side : Battlefield.Enemy(side)].Soldiers.Values
-            .Where(x=>x.Alive && x.Position.Within(point,spell.Radius) &&
-                (kind!=SpellKind.Heal || x.Hp<x.MaxHp)).ToArray();
+            .Where(x=>IsSpellTarget(spell,side,point,x)).ToArray();
         if (targets.Length==0) { error="范围内没有有效目标"; return false; }
         foreach (var target in targets)
         {
@@ -50,6 +55,7 @@ public sealed partial class GameController
         }
         _field.FlushHealing();
         _sides[side].SpellReady[kind] = _nowMs+spell.CooldownMs;
+        SpellCast?.Invoke(spell,point,targets);
         StateChanged?.Invoke();
         error = string.Empty;
         return true;

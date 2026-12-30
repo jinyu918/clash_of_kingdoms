@@ -63,9 +63,6 @@ public sealed partial class KingdomsDemo
         if (spell!=null)
         {
             if (!game.CastSpell(Side.Player,spell.Kind,WorldPoint,out var reason)) { Notify(reason); return; }
-            cast=spell;
-            castTime=game.NowMs;
-            effectAt=WorldPoint;
             Notify(spell.Name+" 已生效");
             ClearSelection();
             return;
@@ -136,13 +133,6 @@ public sealed partial class KingdomsDemo
                     DrawStatue(tower,CenterOf(tower.Side,tower.Cell));
             foreach (var fire in game.Fires) Circle(fire.Center,Battlefield.FireRadius,Red);
             DrawForces();
-            if (spell!=null && OnMap && CanTarget(WorldPoint))
-                Circle(WorldPoint,spell.Radius,spell.Friendly?Mint:Red);
-            if (cast!=null && game.NowMs-castTime<750)
-            {
-                Circle(effectAt,cast.Radius,cast.Friendly ? Mint : Red);
-                Icon((int)cast.Kind,MapX(effectAt.X)-32,MapY(effectAt.Y)-32,64);
-            }
             GUI.matrix=before;
         }
         Header();

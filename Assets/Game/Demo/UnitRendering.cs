@@ -194,11 +194,12 @@ public sealed partial class KingdomsDemo
         PreparePoses(time);
         wolfPoses.Clear();
         DrawGroundSkills(time);
+        DrawSpellGround(time);
         for (int i=0;i<visible.Count;i++)
         {
             var (s,_,form)=visible[i];
             var (clip,frame,facing,foot)=poses[i];
-            if (s.TotalShield>0)
+            if (s.TotalShield>0 && !s.Active(rules.Spells[SpellKind.Barrier].Name,Modifier.Shield))
             {
                 GUI.color=Mint;
                 GUI.DrawTexture(new Rect(foot.x-34,foot.y-form.height/2-34,68,68),circle);
@@ -224,6 +225,7 @@ public sealed partial class KingdomsDemo
             else if (time>=shot.Fired+100) DrawShot(shot,time-100,true);
         }
         DrawEffects(time,false);
+        DrawSpellEffects(time);
         foreach (var (s,foot,form) in visible)
         {
             var anchor=new Vector2(foot.x,foot.y-form.bar);

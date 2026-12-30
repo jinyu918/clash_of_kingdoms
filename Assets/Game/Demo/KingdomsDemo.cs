@@ -43,9 +43,6 @@ public sealed partial class KingdomsDemo : MonoBehaviour
     private SoldierState person=null!;
     private EvolutionRoute path=null!;
     private long quote;
-    private Vec2 effectAt;
-    private Spell? cast;
-    private long castTime;
     private static readonly Color Ink=Hex("101a2b"), Panel=Hex("19283c"), Border=Hex("40536a"),
         Text=Hex("fbf1d9"), Muted=Hex("afc2d0"), Gold=Hex("ffcc77"), Mint=Hex("62edcf"), Red=Hex("ff8e79");
     private static Color Hex(string hex) { ColorUtility.TryParseHtmlString("#"+hex,out var c); return c; }
@@ -72,6 +69,7 @@ public sealed partial class KingdomsDemo : MonoBehaviour
         if (!TryGetComponent<AudioListener>(out _)) gameObject.AddComponent<AudioListener>();
         sounds=new BattleSounds(gameObject);
         LoadMap();
+        LoadSpellArt();
         LoadHud();
         circle=Resources.Load<Texture2D>("Art/Circle");
         font=Font.CreateDynamicFontFromOSFont(new[] { "Microsoft YaHei UI","Microsoft YaHei","SimHei","Arial" },20);
@@ -138,10 +136,10 @@ public sealed partial class KingdomsDemo : MonoBehaviour
         fallen.Clear();
         ClearEffects();
         visible.Clear();
+        nearUnits.Clear();
         preview=null!;
         person=null!;
         statue=null!;
-        cast=null;
         ClearSelection();
     }
     private void Begin()
@@ -158,6 +156,7 @@ public sealed partial class KingdomsDemo : MonoBehaviour
         ClearEffects();
         game.PassiveTriggered+=OnPassive;
         game.SkillCast+=OnSkillCast;
+        game.SpellCast+=OnSpellCast;
         game.LightningJump+=(at,from,to)=>Chain("H7_Link",at,from,to,67);
         game.ShotFired+=OnShot;
         game.BasicImpact+=(source,target)=>sounds.Impact(source,MapX(target.Position.X));
@@ -361,6 +360,11 @@ public sealed partial class KingdomsDemo : MonoBehaviour
     private void Icon(int column,float x,float y,float size)
     {
         if (!repaint) return;
+        if (column<spellArt.Length)
+        {
+            GUI.DrawTexture(new Rect(x,y,size,size),spellArt[column].Icon);
+            return;
+        }
         GUI.DrawTextureWithTexCoords(new Rect(x,y,size,size),sheet,
             new Rect(column/7f,0,1f/7f,.25f));
     }
