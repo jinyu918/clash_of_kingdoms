@@ -78,6 +78,119 @@ public class MatchPlayMode
     }
 
     [Test]
+    public void LegacyAudioSettingsKeepMasterAndSaveSeparateMixLevels()
+    {
+        string file=Path.Combine(Application.temporaryCachePath,System.Guid.NewGuid()+".txt");
+        var store=new SettingsStore(file);
+        try
+        {
+            File.WriteAllText(file,"0.625|False|True|False|1280|720");
+            ui.LoadSettings(store);
+            var original=UserSettings.Default with { Volume=.625 };
+            Assert.AreEqual(original,store.Load());
+            viewport=new Vector2(1280,720);
+            Click(320,496);
+            Click(333,337);
+            Click(333,391);
+            Click(333,391);
+            for (int i=0;i<10;i++) Click(333,445);
+            Assert.AreEqual(original,store.Load());
+            Click(640,530);
+            Assert.AreEqual(original with { BattleVolume=90,MusicVolume=80,NoticeVolume=0 },store.Load());
+            Assert.IsFalse(store.Save(original with { MusicVolume=101 },out _));
+        }
+        finally { File.Delete(file); }
+    }
+
+    [Test]
+    public void CrowdMixSeparatesVolleyAndImpactAndResetsLimitsAtWaveStart()
+    {
+        var game=StartGame(1280);
+        var army=game.GetSide(Side.Player);
+        army.Gold=5000;
+        for (int row=1;row<=3;row++)
+        for (int col=1;col<=3;col++)
+            Assert.IsTrue(game.Build(Side.Player,"H3",new Cell(row,col),out _));
+        game.Advance(RuleConfig.PreparationMs);
+        var host=new GameObject();
+        float saved=AudioListener.volume;
+        try
+        {
+            AudioListener.volume=1;
+            var audio=new BattleSounds(host);
+            var sources=host.GetComponents<AudioSource>();
+            var attacker=army.Soldiers.Values.First();
+            audio.Update(game);
+            audio.Launch("H4",-1);
+            audio.Launch("H4",640);
+            Assert.AreEqual(.5f*.12f*.12f,sources.Single(s=>s.clip?.name=="volley").volume,.0001f);
+            audio.Impact(attacker,640);
+            Assert.AreEqual(.5f*.36f*.12f,sources.Single(s=>s.clip?.name=="clash2").volume,.0001f);
+            audio.Launch("H5",640);
+            Assert.IsFalse(sources.Any(s=>s.clip?.name=="fire"));
+            audio.SetClock(2,RuleConfig.RoundMs);
+            audio.Launch("H5",640);
+            Assert.IsTrue(sources.Any(s=>s.clip?.name=="fire"));
+            audio.Clear();
+            audio.Configure(UserSettings.Default with { BattleVolume=0 });
+            audio.Launch("H6",640);
+            Assert.IsFalse(sources.Any(s=>s.clip?.name=="gun"));
+        }
+        finally
+        {
+            AudioListener.volume=saved;
+            Object.DestroyImmediate(host);
+        }
+    }
+
+    [Test]
+    public void WaveClockOnlyTicksOncePerSecondAndResetsOnRestart()
+    {
+        var host=new GameObject();
+        try
+        {
+            var audio=new BattleSounds(host);
+            Assert.IsNull(audio.SetClock(0,3001));
+            foreach (int ms in new[]{3000,2000,1000})
+            {
+                Assert.AreEqual("Tick",audio.SetClock(0,ms));
+                Assert.IsNull(audio.SetClock(0,ms-25));
+            }
+            Assert.AreEqual("Wave",audio.SetClock(1,RuleConfig.RoundMs));
+            Assert.IsNull(audio.SetClock(1,RuleConfig.RoundMs));
+            Assert.AreEqual("Tick",audio.SetClock(1,2975));
+            audio.Clear();
+            Assert.IsNull(audio.SetClock(0,RuleConfig.PreparationMs));
+            Assert.AreEqual("Tick",audio.SetClock(0,3000));
+        }
+        finally { Object.DestroyImmediate(host); }
+    }
+
+    [Test]
+    public void MusicAndNoticesFollowTheMatchClockThroughPauseAndDoubleSpeed()
+    {
+        var game=StartGame(1280);
+        var sources=ui.GetComponents<AudioSource>();
+        var music=sources.Single(s=>s.loop);
+        Assert.AreEqual("Meadow",music.clip.name);
+        Assert.AreEqual(48,music.clip.length,.05f);
+        ui.AdvanceGame(32);
+        var notice=sources.Single(s=>s.clip!=null && s.clip.name=="Tick");
+        Assert.AreEqual(3000,game.UntilBoundary);
+        Click(1230,30);
+        ui.AdvanceGame(4);
+        Assert.AreEqual(3000,game.UntilBoundary);
+        Assert.IsFalse(music.isPlaying);
+        Click(570,230);
+        Click(1210,80);
+        ui.AdvanceGame(1.5);
+        Assert.AreEqual(1,game.Wave);
+        Assert.AreEqual("Wave",notice.clip.name);
+        ui.AdvanceGame(12);
+        Assert.AreEqual("Tick",notice.clip.name);
+    }
+
+    [Test]
     public void FullscreenAppliesImmediatelyWithoutSavingOtherDraftSettings()
     {
         string file=Path.Combine(Application.temporaryCachePath,System.Guid.NewGuid()+".txt");

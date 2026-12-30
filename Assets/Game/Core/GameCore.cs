@@ -64,10 +64,15 @@ public sealed record FinalReport(long DurationMs, int Wave, Outcome Outcome, IRe
     IReadOnlyList<LedgerEntry> Ledger, IReadOnlyList<CombatEvent> Events, IReadOnlyList<HeroCombatReport> Heroes);
 public sealed record UserSettings(double Volume, bool Fullscreen, bool ShowDamage, bool ScreenShake, int Width, int Height)
 {
+    public int BattleVolume { get; init; } = 100;
+    public int MusicVolume { get; init; } = 100;
+    public int NoticeVolume { get; init; } = 100;
     public static UserSettings Default => new(.8, false, true, false, 1280, 720);
     public bool Validate(out string error)
     {
-        if (double.IsNaN(Volume) || Volume < 0 || Volume > 1) { error = "音量必须在 0 到 1 之间"; return false; }
+        if (double.IsNaN(Volume) || Volume < 0 || Volume > 1 ||
+            BattleVolume is <0 or >100 || MusicVolume is <0 or >100 || NoticeVolume is <0 or >100)
+        { error = "音量超出范围"; return false; }
         if ((Width, Height) is not (1920, 1080) and not (1280, 720)) { error = "只支持 1920x1080 或 1280x720"; return false; }
         error = string.Empty; return true;
     }
@@ -82,9 +87,11 @@ public sealed class SettingsStore
         {
             if (!File.Exists(_path)) return UserSettings.Default;
             var parts = File.ReadAllText(_path).Split('|');
-            if (parts.Length != 6) return UserSettings.Default;
+            if (parts.Length is not (6 or 9)) return UserSettings.Default;
             var value = new UserSettings(double.Parse(parts[0], System.Globalization.CultureInfo.InvariantCulture),
                 bool.Parse(parts[1]), bool.Parse(parts[2]), bool.Parse(parts[3]), int.Parse(parts[4]), int.Parse(parts[5]));
+            if (parts.Length==9)
+                value=value with { BattleVolume=int.Parse(parts[6]),MusicVolume=int.Parse(parts[7]),NoticeVolume=int.Parse(parts[8]) };
             return value.Validate(out _) ? value : UserSettings.Default;
         }
         catch { return UserSettings.Default; }
@@ -95,7 +102,8 @@ public sealed class SettingsStore
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(_path)!);
-            File.WriteAllText(_path, string.Join("|", value.Volume.ToString(System.Globalization.CultureInfo.InvariantCulture), value.Fullscreen, value.ShowDamage, value.ScreenShake, value.Width, value.Height));
+            File.WriteAllText(_path, string.Join("|", value.Volume.ToString(System.Globalization.CultureInfo.InvariantCulture), value.Fullscreen, value.ShowDamage, value.ScreenShake, value.Width, value.Height,
+                value.BattleVolume, value.MusicVolume, value.NoticeVolume));
             return true;
         }
         catch (Exception exception) { error = exception.Message; return false; }

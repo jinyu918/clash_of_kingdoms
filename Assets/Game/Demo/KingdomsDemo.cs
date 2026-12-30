@@ -69,6 +69,7 @@ public sealed partial class KingdomsDemo : MonoBehaviour
         pass=Resources.Load<Texture2D>("Art/Pass");
         unitArt=new ForgeUnits();
         fx=new ForgeFx();
+        if (!TryGetComponent<AudioListener>(out _)) gameObject.AddComponent<AudioListener>();
         sounds=new BattleSounds(gameObject);
         LoadMap();
         LoadHud();
@@ -91,6 +92,7 @@ public sealed partial class KingdomsDemo : MonoBehaviour
     private void ApplySettings()
     {
         AudioListener.volume=(float)options.Volume;
+        sounds.Configure(options);
         if (Application.isEditor) return;
         if (options.Fullscreen)
         {
@@ -158,7 +160,7 @@ public sealed partial class KingdomsDemo : MonoBehaviour
         game.SkillCast+=OnSkillCast;
         game.LightningJump+=(at,from,to)=>Chain("H7_Link",at,from,to,67);
         game.ShotFired+=OnShot;
-        game.BasicImpact+=(source,target)=>sounds.Play(BattleSounds.Impact(source,target),MapX(target.Position.X));
+        game.BasicImpact+=(source,target)=>sounds.Impact(source,MapX(target.Position.X));
         page=Page.Match;
         offset=0;
         portalAlpha[0]=portalAlpha[1]=1;
@@ -215,9 +217,15 @@ public sealed partial class KingdomsDemo : MonoBehaviour
     }
     internal void AdvanceGame(double seconds)
     {
-        if (page!=Page.Match || game.Report!=null ||
-            popup is Popup.Pause or Popup.Leave or Popup.Options or Popup.Guide or Popup.Report or Popup.Analytics) return;
+        if (page!=Page.Match || game.Report!=null) return;
+        if (popup is Popup.Pause or Popup.Leave or Popup.Options or Popup.Guide or Popup.Report or Popup.Analytics)
+        {
+            sounds.Pause();
+            return;
+        }
+        sounds.Resume();
         matchClock.Advance(game,seconds,difficulty);
+        if (game.Report==null) sounds.Update(game);
         if (popup==Popup.Unit && !person.Alive) { popup=Popup.None; person=null!; Notify("该士兵已离场"); }
         if (moving!=null && moving.HasSpawned) { ClearSelection(); Notify("已首次出兵，石像位置锁定"); }
         if (popup==Popup.Sell && statue.QuoteVersion!=quote)
@@ -233,7 +241,7 @@ public sealed partial class KingdomsDemo : MonoBehaviour
             Notify(e.Side==Side.Player ? $"我军突破右门    敌方生命 −{loss}  →" : $"←  左门失守    我方生命 −{loss}");
             if (options.ScreenShake) shakeUntil=Time.unscaledTime+.2f;
         }
-        if (game.Report!=null) { popup=Popup.None; status=""; }
+        if (game.Report!=null) { sounds.Clear(); popup=Popup.None; status=""; }
     }
 
     private void OnGUI()

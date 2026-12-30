@@ -58,17 +58,10 @@ public sealed partial class KingdomsDemo
     private void OnShot(Shot shot)
     {
         var s=shot.Source;
-        string sound=s.Definition.Id switch
-        {
-            "H4" or "E1"=>"bow", "H5"=>"fire", "H6"=>"gun", "H7"=>s.Hits%3==2?"H7":"lightning",
-            "O4" or "O5"=>"spear", _=>"magic"
-        };
-        sounds.Play(sound,MapX(shot.Start.X));
-        if (s.Definition.Id=="H4" && s.ArrowHits+1>=(shot.Fired<s.RapidEnd?3:4))
-        {
-            twinArrows.Add(shot);
-            sounds.Play("H4",MapX(shot.Start.X));
-        }
+        float x=MapX(shot.Start.X);
+        sounds.Launch(s.Definition.Id,x);
+        if (s.Definition.Id=="H7" && s.Hits%3==2) sounds.Skill("H7",x);
+        if (s.Definition.Id=="H4" && s.ArrowHits+1>=(shot.Fired<s.RapidEnd?3:4)) twinArrows.Add(shot);
         if (s.Definition.Id=="O4" && s.Hits%4==3)
             Play("O4_Aim",shot.Fired,AimPoint(shot.Target),shot.Target,new Vector2(0,-unitArt.For(shot.Target).aim),150);
         if (s.Definition.Id=="H7")
@@ -95,7 +88,7 @@ public sealed partial class KingdomsDemo
             return null;
         }
 
-        sounds.Play(id,MapX(source.Position.X));
+        sounds.Skill(id,MapX(source.Position.X));
         int dir=Forward(source);
         var route=fx.Route(id switch
         {
@@ -176,19 +169,8 @@ public sealed partial class KingdomsDemo
         int dir=Forward(source);
         var foot=Foot(source);
         var chest=new Vector2(0,-unitArt.For(target).aim);
-        string? sound=kind switch
-        {
-            PassiveEvent.Shield when !source.Learned("H1-A")=>"H1",
-            PassiveEvent.Charge=>source.Learned("H3-B")?"H3-B1":"H3",
-            PassiveEvent.BurstStrike when source.Definition.Id=="H3" && source.Learned("H3-B",2)=>"H3-B2",
-            PassiveEvent.Burst=>"H5", PassiveEvent.ArmorPierce=>"H6", PassiveEvent.Pierce=>"E1",
-            PassiveEvent.Vines when !source.Learned("E2-A",2)=>"E2", PassiveEvent.Entangle=>"E3",
-            PassiveEvent.Bloom=>source.Learned("E4-B")?"E4-B1":source.Learned("E4-A")?"E4-A1":"E4",
-            PassiveEvent.Moon=>"E5", PassiveEvent.Transform=>"E6", PassiveEvent.Ricochet=>"E7",
-            PassiveEvent.BloodRage=>"O1", PassiveEvent.Roar=>"O2", PassiveEvent.Wound=>"O3",
-            PassiveEvent.Totem=>"O6", PassiveEvent.Mark=>"O7", _=>null
-        };
-        if (sound!=null) sounds.Play(sound,MapX(target.Position.X));
+        if (kind is PassiveEvent.Charge or PassiveEvent.Entangle or PassiveEvent.Transform or PassiveEvent.Roar)
+            sounds.Skill(source.Definition.Id,MapX(source.Position.X));
         switch (kind)
         {
             case PassiveEvent.Slash: OnSkillCast(at,"H1-B2",source,new[]{target},source.Position); break;
@@ -265,7 +247,6 @@ public sealed partial class KingdomsDemo
             var center=Foot(king);
             if (kings.Add(king.Id))
             {
-                sounds.Play("H2",center.x-Scroll);
                 Play("H2_Wave",time,center);
                 Play("H2_Fanfare",time,center,king,new Vector2(0,-32));
             }

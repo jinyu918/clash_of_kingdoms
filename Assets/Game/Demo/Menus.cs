@@ -57,7 +57,7 @@ public sealed partial class KingdomsDemo
                 if (Tap(x,y,158,139))
                 {
                     if (owned) hand.Remove(id);
-                    else if (hand.Count<7) hand.Add(id);
+                    else if (hand.Count<7) { hand.Add(id); sounds.Formation(false); }
                     else Notify("已满 7 张，先点选一张已选卡将其移除");
                 }
             }
@@ -68,7 +68,7 @@ public sealed partial class KingdomsDemo
         string prompt=melee>4 ? $"请替换 {melee-4} 张近战卡" : ranged>4 ? $"请替换 {ranged-4} 张远程卡" :
             legal ? "组牌完成，确认后开始 35 秒布阵" : $"还需 {7-hand.Count} 张   ·   至少再选 {Math.Max(0,3-melee)} 近战、{Math.Max(0,3-ranged)} 远程";
         Write(44,635,720,52,prompt,19,legal?Mint:Gold);
-        if (Button(775,635,178,52,"推荐阵容")) Recommend();
+        if (Button(775,635,178,52,"推荐阵容")) { Recommend(); sounds.Formation(false); }
         if (Button(968,635,270,52,"确认上阵     →",true,legal,20)) Begin();
     }
     private void Recommend()
@@ -119,17 +119,36 @@ public sealed partial class KingdomsDemo
                 if (Button(635,575,354,44,"知道了",true)) Cancel();
                 break;
             case Popup.Options:
-                PanelTitle("游戏设置");
-                Write(380,264,175,39,"窗口分辨率",18,Text);
-                if (Button(590,264,289,39,$"{edit.Width} × {edit.Height}"))
+                PanelTitle("游戏设置",960);
+                int Volume(string name,int value,int y)
+                {
+                    Write(210,y,104,38,name,17,Text);
+                    if (Button(312,y,42,38,"−",false,value>0)) value=Math.Max(0,value-10);
+                    Center(356,y,82,38,value+"%",17,Gold);
+                    if (Button(440,y,42,38,"+",false,value<100)) value=Math.Min(100,value+10);
+                    return value;
+                }
+                int percent=(int)Math.Round(edit.Volume*100);
+                int master=Volume("总音量",percent,264);
+                edit=edit with
+                {
+                    Volume=master==percent?edit.Volume:master/100d,
+                    BattleVolume=Volume("战斗音效",edit.BattleVolume,318),
+                    MusicVolume=Volume("战场配乐",edit.MusicVolume,372),
+                    NoticeVolume=Volume("回合提示",edit.NoticeVolume,426)
+                };
+                Write(210,199,272,38,"声音",19,Gold,TextAnchor.MiddleLeft,true);
+                Write(520,199,504,38,"显示与战斗",19,Gold,TextAnchor.MiddleLeft,true);
+                Write(520,264,132,39,"窗口分辨率",18,Text);
+                if (Button(660,264,364,39,$"{edit.Width} × {edit.Height}"))
                     edit=edit.Width==1280 ? edit with { Width=1920,Height=1080 } : edit with { Width=1280,Height=720 };
                 bool Toggle(string name,bool value,int y)
                 {
-                    Write(380,y,175,38,name,18,Text);
-                    return Button(590,y,289,38,value?"开启":"关闭",value) ? !value : value;
+                    Write(520,y,132,38,name,18,Text);
+                    return Button(660,y,364,38,value?"开启":"关闭",value) ? !value : value;
                 }
-                Write(380,318,175,38,"全屏    F11",18,Text);
-                if (Button(590,318,289,38,options.Fullscreen?"退出全屏":"进入全屏",options.Fullscreen))
+                Write(520,318,132,38,"全屏    F11",18,Text);
+                if (Button(660,318,364,38,options.Fullscreen?"退出全屏":"进入全屏",options.Fullscreen))
                     ToggleFullscreen();
                 edit=edit with { ShowDamage=Toggle("伤害数字",edit.ShowDamage,372),
                     ScreenShake=Toggle("突破震动",edit.ScreenShake,426) };

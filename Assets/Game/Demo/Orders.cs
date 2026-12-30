@@ -177,7 +177,7 @@ public sealed partial class KingdomsDemo
                 if (Button(621,454,330,51,$"支付 {tier.Price} 金并进化",true,game.Wave<50))
                 {
                     if (!game.Evolve(Side.Player,statue.Id,path.Id,statue.EvolutionTier+1,out string message)) Notify(message);
-                    else { popup=Popup.Statue; Notify(message); }
+                    else { sounds.Formation(true); popup=Popup.Statue; Notify(message); }
                 }
                 break;
             case Popup.Unit:

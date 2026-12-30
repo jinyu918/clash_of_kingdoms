@@ -83,6 +83,7 @@ public sealed partial class KingdomsDemo
                 : game.Build(Side.Player,selected,cell.Value,out message);
             if (!success) { Notify(message); return; }
             if (moving!=null) ClearSelection();
+            else sounds.Formation(false);
             preview=game.Preview(Side.Player);
             lastCell=null;
             if (preview.Values.Any(x=>x.Contains("Cover")) && guideStep==0) guideStep=1;
