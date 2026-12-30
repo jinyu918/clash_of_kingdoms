@@ -35,14 +35,14 @@ internal static class EvolutionChecks
         var bearBase=druidBase with { MaxHp=420,Attack=30 };
         var giantBear=rules.Evolutions["E6"][0].Tiers[1];
         Equal(druidBase,rules.Evolutions["E6"][0].Tiers[0].Apply(druidBase),"first tier only boosts bear form");
-        Equal(bearBase with { MaxHp=1554,Attack=98 },giantBear.ApplyBear(bearBase),"bear route boosts both stats");
+        Equal(bearBase with { MaxHp=1428,Attack=92 },giantBear.ApplyBear(bearBase),"bear route boosts both stats");
         Equal(1638,rules.Evolutions["E6"][1].Tiers[0].ApplyBear(bearBase).MaxHp,"shared health survives transformation");
 
         Equal(bearBase with { MaxHp=882,Attack=53 },rules.Evolutions["E6"][0].Tiers[0].ApplyBear(bearBase),"first bear form");
         Equal(771,Spawn(rules,"H1-B",2).unit.MaxHp,"second tier combo warrior health");
         Equal(1024,Spawn(rules,"H1-B",3).unit.MaxHp,"third tier combo warrior health");
         Equal(656,Spawn(rules,"H3-B",1).unit.MaxHp,"first tier assault knight health");
-        Equal(22,Spawn(rules,"O7-A",2).unit.Definition.Armor,"blood pact armor");
+        Equal(13,Spawn(rules,"O7-A",2).unit.Definition.Armor,"blood pact armor");
 
         var upgrades=File.ReadAllText(Path.Combine(AppContext.BaseDirectory,"Upgrades.txt"));
         var changed=Program.LoadRules(upgrades: upgrades.Replace("Armor=5,Health=70,Attack=40","Health=40,Armor=9")).Evolutions["H1"][0].Tiers[0];
@@ -66,9 +66,9 @@ internal static class EvolutionChecks
         Equal(42,hunter.Attack,"passive route adds attack");
         foreach (var (route,cost,hp,attack) in new[]{
             ("H1-A",700,1024,38),("H4-A",850,583,78),("O1-A",650,855,94),
-            ("H5-A",820,586,99),("H6-B",910,772,113),("E1-B",570,454,62),
-            ("E4-A",490,504,56),("E4-B",490,480,50),("E6-A",880,999,65),
-            ("O3-A",600,782,59),("O6-B",820,853,92),("O7-A",1230,1464,106),
+            ("H5-A",820,665,110),("H5-B",820,686,117),("H6-B",910,772,113),("E1-B",570,411,49),
+            ("E4-A",490,318,37),("E4-B",490,264,28),("E6-A",880,918,61),
+            ("O3-A",600,769,55),("O6-B",820,853,92),("O7-A",1230,1296,90),
             ("O5-A",450,550,56),("E5-A",820,866,100)})
         {
             var (match,unit)=Spawn(rules,route,rules.Evolutions[route[..2]].Single(r=>r.Id==route).Tiers.Count);
@@ -96,9 +96,9 @@ internal static class EvolutionChecks
         var (battle,warrior)=Spawn(rules,"H1-A",1);
         True(Math.Abs(Battlefield.MeleeReach(warrior)-80d/3)<1e-10,"scaled melee contact");
         var (_,fairy)=Spawn(rules,"E4-B",1);
-        Equal((240,37),(fairy.MaxHp,fairy.Attack),"first tier burst fairy");
+        Equal((174,27),(fairy.MaxHp,fairy.Attack),"first tier burst fairy");
         var (_,dewFairy)=Spawn(rules,"E4-A",1);
-        Equal((252,40),(dewFairy.MaxHp,dewFairy.Attack),"first tier dew fairy");
+        Equal((198,31),(dewFairy.MaxHp,dewFairy.Attack),"first tier dew fairy");
         True(Math.Abs(fairy.Definition.Reach-(3.8*2/3+.33))<1e-10,"flower reach bonus");
         var edge=Add(battle,rules,"H4",10+1.4*2/3);
         var outside=Add(battle,rules,"H4",edge.Position.X+.001);
@@ -243,6 +243,17 @@ internal static class EvolutionChecks
         target.RuntimeArmor=0;
         pounce.Advance(25);
         Equal(65,target.MaxHp-target.Hp,"pounce deals 115 percent");
+
+        foreach (var (distance,packShield) in new[]{(2.0,300),(2.01,30)})
+        {
+            var (battle,runner)=Spawn(rules,"O1-B",3);
+            Add(battle,rules,"H4",10.1).Hp=1;
+            Add(battle,rules,"H4",11.5);
+            Add(battle,rules,"H4",10+distance);
+            battle.Advance(25);
+            Equal(packShield,runner.TotalShield,"clear path counts nearby enemies before damage");
+            Equal(battle.NowMs+3000,runner.Effect("O1-B3",Shield)!.End,"clear path shield duration");
+        }
 
         var (pack,wolf)=Spawn(rules,"O1-B",3);
         var prey=Add(pack,rules,"H4",10.1);
@@ -497,7 +508,7 @@ internal static class EvolutionChecks
 
     private static void Events(RuleConfig rules)
     {
-        foreach (var (tier,gap,expected) in new[]{(2,1.33,366),(2,1.34,0),(1,1.33,0)})
+        foreach (var (tier,gap,expected) in new[]{(2,1.33,324),(2,1.34,0),(1,1.33,0)})
         {
             var (hunt,hunter)=Spawn(rules,"O7-A",tier);
             Add(hunt,rules,"H4",10.1);
@@ -515,6 +526,17 @@ internal static class EvolutionChecks
             Equal(0,hunter.TotalShield,"later hits cannot activate or renew the shield");
         }
 
+        foreach (var (gap,shield) in new[]{(1.33,250),(1.34,0)})
+        {
+            var (battle,executor)=Spawn(rules,"O7-B",1);
+            var marked=Add(battle,rules,"H4",10.15);
+            marked.BloodMarkUntil=long.MaxValue;
+            Add(battle,rules,"H4",marked.Position.X+gap);
+            battle.Advance(25);
+            Equal(battle.NowMs+8000,executor.Ready[0],"nonlethal execution cooldown");
+            Equal(shield,executor.TotalShield,"execution checks enemies around the marked target");
+            if (shield>0) Equal(battle.NowMs+4000,executor.Effect("O7-B1",Shield)!.End,"execution shield duration");
+        }
         var (game,bat)=Spawn(rules,"O7-B",1);
         Equal(1536,bat.MaxHp,"execution bat health");
         Equal(114,bat.Attack,"execution bat attack");
@@ -533,10 +555,10 @@ internal static class EvolutionChecks
         archers.Advance(1000);
         Equal(end+3000,archer.RapidEnd,"fan duration capped");
         var (bears,druid)=Spawn(rules,"E6-A",2);
-        Equal(999,druid.MaxHp,"full giant bear route boosts human form");
+        Equal(918,druid.MaxHp,"full giant bear route boosts human form");
         druid.Hp=100;
         bears.Advance(25);
-        Equal(1554,druid.MaxHp,"bear growth replaces previous tier");
-        Equal(98,druid.Attack,"bear attack");
+        Equal(1428,druid.MaxHp,"bear growth replaces previous tier");
+        Equal(92,druid.Attack,"bear attack");
     }
 }

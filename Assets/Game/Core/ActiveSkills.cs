@@ -323,9 +323,10 @@ internal sealed partial class Battlefield
                 return true;
             case "O1-B3":
                 if (t==null) return false;
+                int packShield=Army(enemy).Values.Count(x=>x.Alive && a.Position.Within(x.Position,2))>=3?300:30;
                 foreach (var x in Enemies(1,3)) { Hit(x,80); if (a.Pounced) Buff(x,Root,1,1); }
                 a.Pounced=false;
-                Buff(a,Shield,30,3);
+                Buff(a,Shield,packShield,3);
                 return true;
             case "O2-A1":
                 group=Enemies(2,3,null,x=>x.TauntTargetId!=a.Id || x.TauntUntil<=now);
@@ -429,6 +430,8 @@ internal sealed partial class Battlefield
             case "O7-B1":
                 if (t==null || !Marked(t)) return false;
                 Affect(t);
+                if (Army(enemy).Values.Any(x=>x.Alive && x!=t && t.Position.Within(x.Position,4d/3)))
+                    Buff(a,Shield,250,4);
                 bool execution=t.Health<=.3;
                 if (execution) Trigger(PassiveEvent.Execute,a,t);
                 BatHit(a,t,power,execution?2.6:1.6,true);
